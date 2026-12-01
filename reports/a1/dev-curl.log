@@ -1,0 +1,2 @@
+GET http://localhost:5173/ -> HTTP 200 (see dev-response.html snippet)
+Note: vite picked default port 5173 (pnpm --filter passthrough of -- --port was swallowed as literal arg by this pnpm version); re-verified against actual bound port with curl, 200 OK confirmed, then dev server process killed (netstat PID 24076 terminated, follow-up curl -> connection refused).
