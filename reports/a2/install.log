@@ -1,0 +1,14 @@
+Scope: all 12 workspace projects
+(node:11300) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+devDependencies:
++ @eslint/js 9.39.5 (10.0.1 is available)
++ eslint 9.39.5 (10.16.0 is available) deprecated
++ eslint-config-prettier 9.1.2 (10.1.9 is available)
++ eslint-plugin-i18next 6.1.5
++ prettier 3.10.1
++ typescript 5.9.3 (7.0.2 is available)
++ typescript-eslint 8.74.0
+
+Done in 12.2s

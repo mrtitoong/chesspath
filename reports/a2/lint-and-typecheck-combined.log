@@ -1,0 +1,8 @@
+
+> chesspath@ typecheck C:\Users\GameOH\.openmausbot\task-workspaces\e7495f88-33f8-46a5-bb25-d88b1965b6bf\ab50c36c-ab0a-498d-87ee-bb3b6813cc87\chesspath
+> tsc -b && pnpm --filter web run typecheck
+
+
+> @chesspath/web@0.0.0 typecheck C:\Users\GameOH\.openmausbot\task-workspaces\e7495f88-33f8-46a5-bb25-d88b1965b6bf\ab50c36c-ab0a-498d-87ee-bb3b6813cc87\chesspath\apps\web
+> tsc --noEmit
+

@@ -1,12 +1,25 @@
 {
   "name": "chesspath",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "pnpm -r build",
-    "dev": "pnpm --filter web dev"
+    "dev": "pnpm --filter web dev",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -b && pnpm --filter web run typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "eslint": "^9.15.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-i18next": "^6.1.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.15.0"
   }
 }

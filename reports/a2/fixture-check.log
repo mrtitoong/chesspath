@@ -1,0 +1,5 @@
+OK: i18next-violation.tsx -> i18next/no-literal-string (as expected).
+OK: boundary-violation.ts -> no-restricted-imports (as expected).
+All lint fixtures failed lint as expected.
+(node:3200) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
