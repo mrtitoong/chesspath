@@ -1,10 +1,55 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "common.schema.json",
-  "title": "Common",
-  "type": "object",
-  "properties": {
-    "id": { "type": "string" }
-  },
-  "required": ["id"]
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/common.schema.json",
+  "title": "ChessPath common types",
+  "$defs": {
+    "Id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "LocalizedText": {
+      "type": "object",
+      "properties": {
+        "vi": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "required": ["vi"],
+      "additionalProperties": false
+    },
+    "Fen": {
+      "type": "string",
+      "pattern": "^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|K?Q?k?q?) (-|[a-h][36]) \\d+ \\d+$"
+    },
+    "UciMove": { "type": "string", "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$" },
+    "Square": { "type": "string", "pattern": "^[a-h][1-8]$" },
+    "Color": { "enum": ["green", "red", "blue", "yellow"] },
+    "BoardAnnotation": {
+      "type": "object",
+      "properties": {
+        "arrows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "$ref": "#/$defs/Square" },
+              "to": { "$ref": "#/$defs/Square" },
+              "color": { "$ref": "#/$defs/Color" }
+            },
+            "required": ["from", "to"],
+            "additionalProperties": false
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "square": { "$ref": "#/$defs/Square" },
+              "color": { "$ref": "#/$defs/Color" }
+            },
+            "required": ["square"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

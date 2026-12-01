@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03",
+  "levelId": "level-0",
+  "order": 3,
+  "contentVersion": 1,
+  "title": { "vi": "Quân Vua đi như thế nào" },
+  "estimatedMinutes": 8,
+  "explanation": [
+    { "type": "text", "text": { "vi": "Vua là quân quan trọng nhất. Mất Vua là thua cả ván! Vua đi được 1 ô, theo mọi hướng: ngang, dọc, hoặc chéo." } },
+    { "type": "board", "fen": "8/8/8/8/4K3/8/8/8 w - - 0 1" }
+  ],
+  "exerciseIds": ["l0-king-03-ex1", "l0-king-03-ex2", "l0-king-03-ex3", "l0-king-03-ex4", "l0-king-03-ex5", "l0-king-03-ex6"],
+  "test": { "exerciseIds": ["l0-king-03-t1", "l0-king-03-t2", "l0-king-03-t3"], "blocking": false, "hintsAllowed": false },
+  "review": { "status": "draft" }
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/level.schema.json",
+  "title": "Level (R-001, R-004, R-057)",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/Id" },
+    "order": { "type": "integer", "minimum": 0, "maximum": 9 },
+    "title": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "description": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "eloRange": {
+      "type": "object",
+      "properties": {
+        "min": { "type": "integer", "minimum": 0, "maximum": 3000 },
+        "max": { "type": "integer", "minimum": 0, "maximum": 3000 }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "tier": { "enum": ["free", "premium"] },
+    "audience": { "enum": ["kids7plus", "all"] },
+    "contentStatus": {
+      "enum": ["available", "coming-soon"],
+      "default": "available",
+      "$comment": "First Playable: levels 1-9 are coming-soon (shown locked, not enterable)."
+    },
+    "plannedLessonCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 15,
+      "$comment": "Total lessons planned for the level (e.g. 12 for level 0), used for the '3/12' label."
+    },
+    "lessonIds": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/Id" },
+      "minItems": 0,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "$comment": "Release build enforces 8..15 lessons (R-002) in tools/validate-content; First Playable may use --allow-partial"
+    },
+    "levelTestExerciseIds": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/Id" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "checkpoints": {
+      "type": "array",
+      "$comment": "Short tests after a group of lessons (GDD first-playable section 3).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/Id" },
+          "afterLessonIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Id" }, "minItems": 1, "uniqueItems": true },
+          "exerciseIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Id" }, "minItems": 1, "uniqueItems": true },
+          "passPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+          "hintsAllowed": { "type": "boolean", "default": false },
+          "onPass": {
+            "enum": ["unlock-next-level", "show-message"],
+            "$comment": "show-message = First Playable placeholder: congratulate and offer the practice game, unlock nothing."
+          }
+        },
+        "required": ["id", "afterLessonIds", "exerciseIds", "passPercent", "onPass"],
+        "additionalProperties": false
+      }
+    },
+    "practice": {
+      "type": "object",
+      "$comment": "Practice game vs AI (R-009). Never rated, saved to history only if the learner chooses to.",
+      "properties": {
+        "aiLevelId": { "$ref": "common.schema.json#/$defs/Id" },
+        "drawPolicy": { "enum": ["casual", "fide"], "default": "casual" },
+        "timeControl": { "enum": ["none"], "default": "none" }
+      },
+      "required": ["aiLevelId"],
+      "additionalProperties": false
+    },
+    "unlock": {
+      "type": "object",
+      "properties": {
+        "requiresLevelId": { "oneOf": [{ "$ref": "common.schema.json#/$defs/Id" }, { "type": "null" }] },
+        "passPercent": { "type": "number", "minimum": 0, "maximum": 100, "default": 80 }
+      },
+      "required": ["requiresLevelId", "passPercent"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "id", "order", "title", "eloRange", "tier", "audience", "lessonIds", "unlock"],
+  "if": { "properties": { "contentStatus": { "const": "available" } } },
+  "then": { "properties": { "lessonIds": { "minItems": 1 } } },
+  "additionalProperties": false
+}

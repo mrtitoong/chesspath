@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "level-0",
+  "order": 0,
+  "title": { "vi": "Cấp 0 — Làm quen", "en": "Level 0 — Getting started" },
+  "eloRange": { "min": 0, "max": 350 },
+  "tier": "free",
+  "audience": "kids7plus",
+  "contentStatus": "available",
+  "plannedLessonCount": 12,
+  "lessonIds": ["l0-board-01", "l0-setup-02", "l0-king-03"],
+  "checkpoints": [
+    {
+      "id": "l0-checkpoint-1",
+      "afterLessonIds": ["l0-board-01", "l0-setup-02", "l0-king-03"],
+      "exerciseIds": ["l0-cp1-q01", "l0-cp1-q02", "l0-cp1-q03", "l0-cp1-q04", "l0-cp1-q05", "l0-cp1-q06", "l0-cp1-q07", "l0-cp1-q08", "l0-cp1-q09", "l0-cp1-q10"],
+      "passPercent": 80,
+      "hintsAllowed": false,
+      "onPass": "show-message"
+    }
+  ],
+  "practice": { "aiLevelId": "ai-1", "drawPolicy": "casual", "timeControl": "none" },
+  "unlock": { "requiresLevelId": null, "passPercent": 80 }
+}

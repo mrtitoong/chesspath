@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/exercise.schema.json",
+  "title": "Exercise (R-003) - aligned with docs/gdd/first-playable.md section 2 data frame",
+  "$comment": "Mapping from GDD frame: id->id, fen->fen, prompt->prompt.vi, type->type, correct->correct (structured per type), hint_after_2_wrong->hint (+hintAfterWrongAttempts, default 2), feedback_correct/feedback_wrong->feedback.correct/.wrong (optional; UI falls back to locale key exercise.feedback.generic_wrong).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/Id" },
+    "type": { "enum": ["click_square", "move", "true_false"] },
+    "fen": { "$ref": "common.schema.json#/$defs/Fen" },
+    "boardMode": {
+      "enum": ["standard", "teaching"],
+      "default": "standard",
+      "$comment": "standard: FEN must be a legal position (both kings) and moves are checked by chess-core. teaching: any piece set (e.g. empty board, lone king); allowed only when no move legality is needed (click_square, true_false, move with placePiece)."
+    },
+    "orientation": { "enum": ["white", "black"], "default": "white" },
+    "prompt": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "annotations": { "$ref": "common.schema.json#/$defs/BoardAnnotation" },
+    "placePiece": {
+      "type": "string",
+      "pattern": "^[KQRBNPkqrbnp]$",
+      "$comment": "type=move only: piece offered off-board (tray) to be placed on the board; FEN letter, uppercase = White."
+    },
+    "options": {
+      "type": "object",
+      "$comment": "type=true_false: labels of the two buttons, e.g. {true:'Sang', false:'Toi'} or {true:'Dung', false:'Sai'}.",
+      "properties": {
+        "true": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+        "false": { "$ref": "common.schema.json#/$defs/LocalizedText" }
+      },
+      "required": ["true", "false"],
+      "additionalProperties": false
+    },
+    "correct": {
+      "type": "object",
+      "properties": {
+        "squares": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/Square" },
+          "minItems": 1,
+          "uniqueItems": true,
+          "$comment": "click_square or placement: any listed square is correct (e.g. 'rank 2' = a2..h2)."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "accepted": {
+                "type": "array",
+                "items": { "$ref": "common.schema.json#/$defs/UciMove" },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "reply": { "$ref": "common.schema.json#/$defs/UciMove" }
+            },
+            "required": ["accepted"],
+            "additionalProperties": false
+          },
+          "$comment": "move (without placePiece): one step per player move; GDD 'correct: e4f5' = steps:[{accepted:['e4f5']}]."
+        },
+        "answer": { "type": "boolean", "$comment": "true_false: which option is correct." }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false
+    },
+    "hint": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+    "hintAfterWrongAttempts": { "type": "integer", "minimum": 1, "default": 2 },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "correct": { "$ref": "common.schema.json#/$defs/LocalizedText" },
+        "wrong": { "$ref": "common.schema.json#/$defs/LocalizedText" }
+      },
+      "additionalProperties": false
+    },
+    "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["schemaVersion", "id", "type", "fen", "prompt", "correct", "hint"],
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "click_square" } } },
+      "then": {
+        "properties": { "correct": { "required": ["squares"] } },
+        "not": { "anyOf": [{ "required": ["placePiece"] }, { "required": ["options"] }] }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "true_false" } } },
+      "then": {
+        "required": ["options"],
+        "properties": { "correct": { "required": ["answer"] } },
+        "not": { "required": ["placePiece"] }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "move" } }, "required": ["placePiece"] },
+      "then": { "properties": { "correct": { "required": ["squares"] } }, "not": { "required": ["options"] } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "move" } }, "not": { "required": ["placePiece"] } },
+      "then": {
+        "properties": { "correct": { "required": ["steps"] }, "boardMode": { "const": "standard" } },
+        "not": { "required": ["options"] }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

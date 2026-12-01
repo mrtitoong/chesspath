@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/tiebreak-config.schema.json",
+  "title": "Tie-break configuration per tournament (R-042, R-044) - FIDE C.07 applied from 2026-03-01",
+  "$comment": "Codes follow C.07 Table 5 and TRF-2026 'Mandatory Tie-Breaks' notation (modifier written /C1). trfCode is derived, e.g. BH + cut 1 -> 'BH/C1', written to TRF record 202. Article 16 (unplayed rounds) applies to Swiss only; round-robin uses Article 15.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/Id" },
+    "regulation": {
+      "type": "object",
+      "properties": {
+        "code": { "const": "FIDE-C07" },
+        "appliedFrom": { "const": "2026-03-01" }
+      },
+      "required": ["code", "appliedFrom"],
+      "additionalProperties": false
+    },
+    "tournamentType": { "enum": ["swiss-dutch", "round-robin"] },
+    "scoring": {
+      "type": "object",
+      "properties": {
+        "win": { "type": "number", "minimum": 0 },
+        "draw": { "type": "number", "minimum": 0 },
+        "loss": { "type": "number", "minimum": 0 }
+      },
+      "required": ["win", "draw", "loss"],
+      "additionalProperties": false
+    },
+    "tieBreaks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "$comment": "Order = priority chosen by the organiser (R-042). Each code at most once (checked in code: uniqueness by 'code').",
+      "items": { "$ref": "#/$defs/TieBreak" }
+    }
+  },
+  "required": ["schemaVersion", "id", "regulation", "tournamentType", "scoring", "tieBreaks"],
+  "allOf": [
+    {
+      "$comment": "C.07 Article 8 note: Buchholz family must not be used in round-robins (GWT-TB-03).",
+      "if": { "properties": { "tournamentType": { "const": "round-robin" } } },
+      "then": {
+        "properties": {
+          "tieBreaks": { "not": { "contains": { "properties": { "code": { "const": "BH" } }, "required": ["code"] } } }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "TieBreak": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": ["BH", "SB", "DE", "WIN", "WON", "BPG"],
+          "$comment": "R-042 set: BH(-C1) 8.1+14.1.1, SB 9.1, DE 6, WIN 7.1, BPG 7.3. WON 7.2 kept only pending the GDD choice between WIN (counts unplayed rounds) and WON (over-the-board only)."
+        },
+        "cut": { "type": "integer", "minimum": 0, "maximum": 1, "default": 0, "$comment": "Cut-n modifier (14.1); only Cut-1 is in scope." }
+      },
+      "required": ["code"],
+      "allOf": [
+        {
+          "if": { "properties": { "code": { "enum": ["DE", "WIN", "WON", "BPG"] } } },
+          "then": { "properties": { "cut": { "const": 0 } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "RoundResultCode": {
+      "$comment": "TRF16 / TRF-2026 record 001 result field (position 99, +10 per round). Opponent '0000' and colour '-' for byes. Mapping to C.07 16.2: U,F -> 16.2.1; + -> 16.2.2; H,Z -> 16.2.3 or 16.2.5 (decided by later rounds); - -> 16.2.4. W/D/L = game lasted < 1 move (not rated).",
+      "enum": ["1", "=", "0", "+", "-", "W", "D", "L", "H", "F", "U", "Z"]
+    }
+  }
+}
