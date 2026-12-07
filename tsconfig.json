@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "apps/api" },
+    { "path": "apps/realtime" },
+    { "path": "apps/worker" },
+    { "path": "packages/chess-core" },
+    { "path": "packages/lesson-engine" },
+    { "path": "packages/engine-adapter" },
+    { "path": "packages/rating" },
+    { "path": "packages/content-schema" },
+    { "path": "packages/protocol" },
+    { "path": "packages/tournament" }
+  ]
+}
