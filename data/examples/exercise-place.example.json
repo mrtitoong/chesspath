@@ -8,5 +8,8 @@
   "prompt": { "vi": "Đặt Vua Trắng vào đúng ô ban đầu của nó." },
   "correct": { "squares": ["e1"] },
   "hint": { "vi": "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu." },
-  "feedback": { "correct": { "vi": "Đúng rồi, Vua Trắng ở e1!" }, "wrong": { "vi": "Chưa đúng, thử lại nhé!" } }
+  "feedback": {
+    "correct": { "vi": "Đúng rồi, Vua Trắng ở e1!" },
+    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
+  }
 }

@@ -35,14 +35,28 @@
       "items": { "$ref": "#/$defs/TieBreak" }
     }
   },
-  "required": ["schemaVersion", "id", "regulation", "tournamentType", "scoring", "tieBreaks"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "regulation",
+    "tournamentType",
+    "scoring",
+    "tieBreaks"
+  ],
   "allOf": [
     {
       "$comment": "C.07 Article 8 note: Buchholz family must not be used in round-robins (GWT-TB-03).",
       "if": { "properties": { "tournamentType": { "const": "round-robin" } } },
       "then": {
         "properties": {
-          "tieBreaks": { "not": { "contains": { "properties": { "code": { "const": "BH" } }, "required": ["code"] } } }
+          "tieBreaks": {
+            "not": {
+              "contains": {
+                "properties": { "code": { "const": "BH" } },
+                "required": ["code"]
+              }
+            }
+          }
         }
       }
     }
@@ -56,12 +70,20 @@
           "enum": ["BH", "SB", "DE", "WIN", "WON", "BPG"],
           "$comment": "R-042 set: BH(-C1) 8.1+14.1.1, SB 9.1, DE 6, WIN 7.1, BPG 7.3. WON 7.2 kept only pending the GDD choice between WIN (counts unplayed rounds) and WON (over-the-board only)."
         },
-        "cut": { "type": "integer", "minimum": 0, "maximum": 1, "default": 0, "$comment": "Cut-n modifier (14.1); only Cut-1 is in scope." }
+        "cut": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0,
+          "$comment": "Cut-n modifier (14.1); only Cut-1 is in scope."
+        }
       },
       "required": ["code"],
       "allOf": [
         {
-          "if": { "properties": { "code": { "enum": ["DE", "WIN", "WON", "BPG"] } } },
+          "if": {
+            "properties": { "code": { "enum": ["DE", "WIN", "WON", "BPG"] } }
+          },
           "then": { "properties": { "cut": { "const": 0 } } }
         }
       ],

@@ -31,6 +31,14 @@
       "additionalProperties": false
     }
   },
-  "required": ["schemaVersion", "id", "fen", "moves", "rating", "themes", "source"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "fen",
+    "moves",
+    "rating",
+    "themes",
+    "source"
+  ],
   "additionalProperties": false
 }

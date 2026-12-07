@@ -6,6 +6,12 @@ POS lesson: OK
 POS level: OK
 POS puzzle: OK
 POS tiebreak-config: OK
+POS level level 0 without unlock: OK
+POS level top level open-ended eloRange.max: OK
+POS lesson teaching empty board (TDD 15.1.1): OK
+NEG level level >= 1 without unlock: rejected OK
+NEG lesson unknown boardMode on explanation board: rejected OK
+NEG lesson explanation board with moves in teaching mode: rejected OK
 NEG lesson <5 exercises (R-002): rejected OK
 NEG lesson missing vi text (R-053): rejected OK
 NEG lesson blocking test without passPercent: rejected OK

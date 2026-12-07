@@ -4,13 +4,32 @@
   "title": "Lesson (R-002, R-059)",
   "type": "object",
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "id": { "$ref": "common.schema.json#/$defs/Id" },
-    "levelId": { "$ref": "common.schema.json#/$defs/Id" },
-    "order": { "type": "integer", "minimum": 1, "maximum": 15 },
-    "contentVersion": { "type": "integer", "minimum": 1 },
-    "title": { "$ref": "common.schema.json#/$defs/LocalizedText" },
-    "estimatedMinutes": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "levelId": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 15
+    },
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/LocalizedText"
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
     "explanation": {
       "type": "array",
       "minItems": 1,
@@ -19,8 +38,12 @@
           {
             "type": "object",
             "properties": {
-              "type": { "const": "text" },
-              "text": { "$ref": "common.schema.json#/$defs/LocalizedText" }
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "$ref": "common.schema.json#/$defs/LocalizedText"
+              }
             },
             "required": ["type", "text"],
             "additionalProperties": false
@@ -28,59 +51,135 @@
           {
             "type": "object",
             "properties": {
-              "type": { "const": "board" },
-              "fen": { "$ref": "common.schema.json#/$defs/Fen" },
-              "orientation": { "enum": ["white", "black"] },
-              "annotations": { "$ref": "common.schema.json#/$defs/BoardAnnotation" },
-              "caption": { "$ref": "common.schema.json#/$defs/LocalizedText" },
-              "moves": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/UciMove" } }
+              "type": {
+                "const": "board"
+              },
+              "fen": {
+                "$ref": "common.schema.json#/$defs/Fen"
+              },
+              "boardMode": {
+                "$ref": "common.schema.json#/$defs/BoardMode"
+              },
+              "orientation": {
+                "enum": ["white", "black"]
+              },
+              "annotations": {
+                "$ref": "common.schema.json#/$defs/BoardAnnotation"
+              },
+              "caption": {
+                "$ref": "common.schema.json#/$defs/LocalizedText"
+              },
+              "moves": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/UciMove"
+                }
+              }
             },
             "required": ["type", "fen"],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "if": {
+              "required": ["moves"]
+            },
+            "then": {
+              "properties": {
+                "boardMode": {
+                  "const": "standard"
+                }
+              },
+              "$comment": "Boards that play moves need a legal position."
+            }
           }
         ]
       }
     },
     "exerciseIds": {
       "type": "array",
-      "items": { "$ref": "common.schema.json#/$defs/Id" },
+      "items": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
       "minItems": 5,
       "uniqueItems": true
     },
     "test": {
       "type": "object",
       "properties": {
-        "exerciseIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/Id" }, "minItems": 1, "uniqueItems": true },
-        "passPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "exerciseIds": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "passPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
         "blocking": {
           "type": "boolean",
           "default": false,
           "$comment": "GDD first-playable: end-of-lesson test does not block progress; wrong items go to the review queue (R-007 later)."
         },
-        "hintsAllowed": { "type": "boolean", "default": true }
+        "hintsAllowed": {
+          "type": "boolean",
+          "default": true
+        }
       },
       "required": ["exerciseIds"],
-      "if": { "properties": { "blocking": { "const": true } }, "required": ["blocking"] },
-      "then": { "required": ["passPercent"] },
+      "if": {
+        "properties": {
+          "blocking": {
+            "const": true
+          }
+        },
+        "required": ["blocking"]
+      },
+      "then": {
+        "required": ["passPercent"]
+      },
       "additionalProperties": false
     },
     "review": {
       "type": "object",
       "properties": {
-        "status": { "enum": ["draft", "in-review", "approved"] },
-        "reviewer": { "type": "string" },
-        "reviewerTitle": { "enum": ["FM", "IM", "GM", "WFM", "WIM", "WGM", "none"] },
-        "reviewedAt": { "type": "string", "format": "date" }
+        "status": {
+          "enum": ["draft", "in-review", "approved"]
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewerTitle": {
+          "enum": ["FM", "IM", "GM", "WFM", "WIM", "WGM", "none"]
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date"
+        }
       },
       "required": ["status"],
       "additionalProperties": false
     },
     "references": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "$comment": "Structure references only (RK-01); no copied text or positions"
     }
   },
-  "required": ["schemaVersion", "id", "levelId", "order", "contentVersion", "title", "explanation", "exerciseIds", "test", "review"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "levelId",
+    "order",
+    "contentVersion",
+    "title",
+    "explanation",
+    "exerciseIds",
+    "test",
+    "review"
+  ],
   "additionalProperties": false
 }

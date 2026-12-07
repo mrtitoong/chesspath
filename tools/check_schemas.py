@@ -1,7 +1,9 @@
-"""Validate data/examples/*.example.json against data/schemas (prototype of tools/validate-content, card A7).
-Example file name prefix selects the schema: exercise-place.example.json -> exercise.schema.json.
-Also runs negative cases to prove the schemas reject bad content.
-Usage: python tools/check_schemas.py <repo-root>"""
+"""Validate data/examples/*.example.json and data/content/** against data/schemas
+(prototype of validate-content, card A7; schema v1.2).
+- Examples: file name prefix selects the schema (exercise-place.example.json -> exercise.schema.json).
+- Content: the parent folder selects the schema (levels/, lessons/, exercises/, puzzles/).
+- Negative cases prove the schemas reject bad content.
+Usage: python -I tools/check_schemas.py <repo-root>"""
 import json, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator
@@ -38,7 +40,24 @@ def neg(name, mutate, label):
     print(f"NEG {name} {label}: {'rejected OK' if rejected else 'NOT rejected (FAIL)'}")
     fails += not rejected
 
+# schema v1.2 relaxations must stay accepted
+def pos(name, mutate, label):
+    global fails
+    kind = name.split("-")[0] if name.split("-")[0] in ("level", "lesson", "exercise", "puzzle") else name
+    doc = load(name)
+    mutate(doc)
+    errs = list(validator(kind).iter_errors(doc))
+    print(f"POS {name} {label}: {'OK' if not errs else 'FAIL ' + '; '.join(e.message for e in errs)}")
+    fails += bool(errs)
+
+pos("level", lambda d: d.pop("unlock"), "level 0 without unlock")
+pos("level", lambda d: d.update(order=9, eloRange={"min": 2000, "max": None}, unlock={"requiresLevelId": "level-8", "passPercent": 80}), "top level open-ended eloRange.max")
+pos("lesson", lambda d: d["explanation"][1].update(fen="8/8/8/8/8/8/8/8 w - - 0 1", boardMode="teaching"), "teaching empty board (TDD 15.1.1)")
+
 # lesson / level
+neg("level", lambda d: d.update(order=1, unlock=None) or d.pop("unlock"), "level >= 1 without unlock")
+neg("lesson", lambda d: d["explanation"][1].update(boardMode="loose"), "unknown boardMode on explanation board")
+neg("lesson", lambda d: d["explanation"][1].update(boardMode="teaching", moves=["e4e5"]), "explanation board with moves in teaching mode")
 neg("lesson", lambda d: d.update(exerciseIds=d["exerciseIds"][:4]), "<5 exercises (R-002)")
 neg("lesson", lambda d: d["title"].pop("vi"), "missing vi text (R-053)")
 neg("lesson", lambda d: d["test"].update(blocking=True), "blocking test without passPercent")
@@ -66,5 +85,32 @@ neg("tiebreak-config", lambda d: d.update(tournamentType="round-robin"), "BH in 
 neg("tiebreak-config", lambda d: d["tieBreaks"].append({"code": "ARO"}), "code outside R-042 / >5 items")
 neg("tiebreak-config", lambda d: d["tieBreaks"][2].update(cut=1), "cut on DE")
 neg("tiebreak-config", lambda d: d["regulation"].update(appliedFrom="2024-08-01"), "old C.07 version")
+# authored content (C12 and later); folder name selects the schema
+CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise", "puzzles": "puzzle"}
+content_root = root / "data/content"
+if content_root.is_dir():
+    checked = 0
+    for p in sorted(content_root.rglob("*.json")):
+        rel = p.relative_to(root).as_posix()
+        kind = CONTENT_KINDS.get(p.parent.name)
+        if kind is None:
+            print(f"CONTENT {rel}: FAIL no schema for folder '{p.parent.name}'")
+            fails += 1
+            continue
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"CONTENT {rel}: FAIL invalid JSON ({exc})")
+            fails += 1
+            continue
+        errs = sorted(validator(kind).iter_errors(doc), key=lambda e: list(e.absolute_path))
+        checked += 1
+        if errs:
+            fails += 1
+            for e in errs:
+                where = "/".join(map(str, e.absolute_path)) or "<root>"
+                print(f"CONTENT {rel}: FAIL {where}: {e.message}")
+    print(f"CONTENT checked {checked} file(s)")
+
 print("RESULT:", "PASS" if fails == 0 else f"{fails} FAIL")
 sys.exit(1 if fails else 0)

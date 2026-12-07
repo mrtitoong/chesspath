@@ -8,6 +8,11 @@
   "prompt": { "vi": "Ô e4 có màu sáng hay màu tối? Chạm vào đáp án đúng." },
   "options": { "true": { "vi": "Sáng" }, "false": { "vi": "Tối" } },
   "correct": { "answer": true },
-  "hint": { "vi": "Đếm từ góc a1 (màu tối), các ô đổi màu xen kẽ mỗi ô một bên." },
-  "feedback": { "correct": { "vi": "Đúng, e4 là ô sáng!" }, "wrong": { "vi": "Chưa đúng, thử lại nhé!" } }
+  "hint": {
+    "vi": "Đếm từ góc a1 (màu tối), các ô đổi màu xen kẽ mỗi ô một bên."
+  },
+  "feedback": {
+    "correct": { "vi": "Đúng, e4 là ô sáng!" },
+    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
+  }
 }

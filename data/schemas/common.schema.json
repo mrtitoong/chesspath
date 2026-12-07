@@ -3,12 +3,22 @@
   "$id": "https://chesspath.local/schemas/common.schema.json",
   "title": "ChessPath common types",
   "$defs": {
-    "Id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
     "LocalizedText": {
       "type": "object",
       "properties": {
-        "vi": { "type": "string", "minLength": 1 },
-        "en": { "type": "string", "minLength": 1 }
+        "vi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "required": ["vi"],
       "additionalProperties": false
@@ -17,9 +27,22 @@
       "type": "string",
       "pattern": "^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|K?Q?k?q?) (-|[a-h][36]) \\d+ \\d+$"
     },
-    "UciMove": { "type": "string", "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$" },
-    "Square": { "type": "string", "pattern": "^[a-h][1-8]$" },
-    "Color": { "enum": ["green", "red", "blue", "yellow"] },
+    "UciMove": {
+      "type": "string",
+      "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
+    },
+    "Square": {
+      "type": "string",
+      "pattern": "^[a-h][1-8]$"
+    },
+    "BoardMode": {
+      "enum": ["standard", "teaching"],
+      "default": "standard",
+      "$comment": "standard: FEN must be a legal position (both kings) and moves are checked by chess-core. teaching: any piece set (e.g. empty board, lone king); allowed only when no move legality is needed (click_square, true_false, move with placePiece, explanation boards without moves). TDD 15.1.1."
+    },
+    "Color": {
+      "enum": ["green", "red", "blue", "yellow"]
+    },
     "BoardAnnotation": {
       "type": "object",
       "properties": {
@@ -28,9 +51,15 @@
           "items": {
             "type": "object",
             "properties": {
-              "from": { "$ref": "#/$defs/Square" },
-              "to": { "$ref": "#/$defs/Square" },
-              "color": { "$ref": "#/$defs/Color" }
+              "from": {
+                "$ref": "#/$defs/Square"
+              },
+              "to": {
+                "$ref": "#/$defs/Square"
+              },
+              "color": {
+                "$ref": "#/$defs/Color"
+              }
             },
             "required": ["from", "to"],
             "additionalProperties": false
@@ -41,8 +70,12 @@
           "items": {
             "type": "object",
             "properties": {
-              "square": { "$ref": "#/$defs/Square" },
-              "color": { "$ref": "#/$defs/Color" }
+              "square": {
+                "$ref": "#/$defs/Square"
+              },
+              "color": {
+                "$ref": "#/$defs/Color"
+              }
             },
             "required": ["square"],
             "additionalProperties": false
