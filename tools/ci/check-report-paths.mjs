@@ -1,8 +1,9 @@
 // Warns (does not fail the build) when a committed reports/ evidence file
 // contains an absolute path tied to one developer's machine (Windows drive
 // paths, or a Unix home directory other than the CI runner's own).
-// Repo is public: such paths should read `<repo>` instead. Old evidence
-// predating this rule is left as-is; this only flags new/changed files.
+// Repo is public: such paths should read `<repo>` instead. Scans every
+// tracked file under reports/, including evidence predating this rule —
+// warn-only, so old logs are never required to be rewritten.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
