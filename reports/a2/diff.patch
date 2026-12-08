@@ -1,0 +1,239 @@
+diff --git a/.gitattributes b/.gitattributes
+new file mode 100644
+index 0000000..6313b56
+--- /dev/null
++++ b/.gitattributes
+@@ -0,0 +1 @@
++* text=auto eol=lf
+diff --git a/.prettierignore b/.prettierignore
+new file mode 100644
+index 0000000..1a548a7
+--- /dev/null
++++ b/.prettierignore
+@@ -0,0 +1,5 @@
++node_modules/
++dist/
++pnpm-lock.yaml
++reports/
++*.patch
+diff --git a/.prettierrc.json b/.prettierrc.json
+new file mode 100644
+index 0000000..7229070
+--- /dev/null
++++ b/.prettierrc.json
+@@ -0,0 +1,5 @@
++{
++  "semi": true,
++  "singleQuote": false,
++  "trailingComma": "all"
++}
+diff --git a/apps/web/package.json b/apps/web/package.json
+index 21a7ede..0874857 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -6,7 +6,8 @@
+   "scripts": {
+     "dev": "vite",
+     "build": "tsc --noEmit && vite build",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
+     "react": "^19.0.0",
+diff --git a/eslint.config.js b/eslint.config.js
+new file mode 100644
+index 0000000..4160bdf
+--- /dev/null
++++ b/eslint.config.js
+@@ -0,0 +1,71 @@
++import js from "@eslint/js";
++import tseslint from "typescript-eslint";
++import i18next from "eslint-plugin-i18next";
++import prettier from "eslint-config-prettier";
++
++const boundaryMessage = {
++  packages: "packages/* không được import apps/* (TDD §3.2).",
++  web: "apps/web không được import apps/api (TDD §3.2).",
++};
++
++export default tseslint.config(
++  { ignores: ["**/dist/**", "**/node_modules/**", "**/*.tsbuildinfo"] },
++  js.configs.recommended,
++  ...tseslint.configs.recommended,
++  prettier,
++  {
++    files: ["**/*.{mjs,cjs}", "eslint.config.js"],
++    languageOptions: {
++      globals: {
++        process: "readonly",
++        console: "readonly",
++        __dirname: "readonly",
++      },
++    },
++  },
++  {
++    files: ["packages/**/*.{ts,tsx}"],
++    rules: {
++      "no-restricted-imports": [
++        "error",
++        {
++          patterns: [
++            {
++              group: [
++                "**/apps/**",
++                "@chesspath/web",
++                "@chesspath/api",
++                "@chesspath/realtime",
++                "@chesspath/worker",
++              ],
++              message: boundaryMessage.packages,
++            },
++          ],
++        },
++      ],
++    },
++  },
++  {
++    files: ["apps/web/**/*.{ts,tsx}"],
++    rules: {
++      "no-restricted-imports": [
++        "error",
++        {
++          patterns: [
++            {
++              group: ["**/apps/api/**", "@chesspath/api"],
++              message: boundaryMessage.web,
++            },
++          ],
++        },
++      ],
++    },
++  },
++  {
++    files: ["apps/web/src/**/*.{ts,tsx}"],
++    plugins: { i18next },
++    rules: {
++      "i18next/no-literal-string": "error",
++    },
++  },
++);
+diff --git a/package.json b/package.json
+index 5847097..bfb872e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,12 +1,26 @@
+ {
+   "name": "chesspath",
+   "private": true,
++  "type": "module",
+   "packageManager": "pnpm@9.15.0",
+   "engines": {
+     "node": ">=22"
+   },
+   "scripts": {
+     "build": "pnpm -r build",
+-    "dev": "pnpm --filter web dev"
++    "dev": "pnpm --filter web dev",
++    "lint": "eslint .",
++    "lint:fixtures": "node tests/lint-fixtures/check-fixtures-fail.mjs",
++    "format:check": "prettier --check .",
++    "typecheck": "tsc -b && pnpm --filter web run typecheck"
++  },
++  "devDependencies": {
++    "@eslint/js": "^9.15.0",
++    "eslint": "^9.15.0",
++    "eslint-config-prettier": "^9.1.0",
++    "eslint-plugin-i18next": "^6.1.0",
++    "prettier": "^3.3.3",
++    "typescript": "^5.6.0",
++    "typescript-eslint": "^8.15.0"
+   }
+ }
+diff --git a/tests/lint-fixtures/boundary-violation.ts b/tests/lint-fixtures/boundary-violation.ts
+new file mode 100644
+index 0000000..690fe34
+--- /dev/null
++++ b/tests/lint-fixtures/boundary-violation.ts
+@@ -0,0 +1,3 @@
++import App from "../../apps/web/src/App";
++
++export const fixture = App;
+diff --git a/tests/lint-fixtures/check-fixtures-fail.mjs b/tests/lint-fixtures/check-fixtures-fail.mjs
+new file mode 100644
+index 0000000..0ecec9f
+--- /dev/null
++++ b/tests/lint-fixtures/check-fixtures-fail.mjs
+@@ -0,0 +1,63 @@
++// Asserts each lint fixture DOES trigger its expected rule error.
++// Each fixture is linted via stdin under a virtual path matching the
++// eslint.config.js globs, so fixtures stay out of the real app tree.
++import { execFileSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import { fileURLToPath } from "node:url";
++import path from "node:path";
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, "../..");
++
++const cases = [
++  {
++    file: "i18next-violation.tsx",
++    virtualPath: "apps/web/src/__fixture__.tsx",
++    expectedRule: "i18next/no-literal-string",
++  },
++  {
++    file: "boundary-violation.ts",
++    virtualPath: "packages/chess-core/src/__fixture__.ts",
++    expectedRule: "no-restricted-imports",
++  },
++];
++
++let failures = 0;
++
++for (const { file, virtualPath, expectedRule } of cases) {
++  const content = readFileSync(path.join(here, file), "utf-8");
++  let output = "";
++  let exitCode = 0;
++  // Windows requires shell:true to invoke a .cmd shim (pnpm.cmd) directly;
++  // safe here since all arguments are fixed literals, not external input.
++  try {
++    output = execFileSync(
++      "pnpm",
++      ["exec", "eslint", "--stdin", "--stdin-filename", virtualPath, "-"],
++      { cwd: root, input: content, encoding: "utf-8", shell: true },
++    );
++  } catch (err) {
++    exitCode = err.status ?? 1;
++    output = (err.stdout ?? "") + (err.stderr ?? "");
++  }
++
++  if (exitCode === 0) {
++    console.error(`FAIL: ${file} expected to error but passed clean.`);
++    failures++;
++    continue;
++  }
++  if (!output.includes(expectedRule)) {
++    console.error(
++      `FAIL: ${file} errored but not with rule '${expectedRule}'.\n${output}`,
++    );
++    failures++;
++    continue;
++  }
++  console.log(`OK: ${file} -> ${expectedRule} (as expected).`);
++}
++
++if (failures > 0) {
++  console.error(`${failures} fixture check(s) failed.`);
++  process.exit(1);
++}
++console.log("All lint fixtures failed lint as expected.");
+diff --git a/tests/lint-fixtures/i18next-violation.tsx b/tests/lint-fixtures/i18next-violation.tsx
+new file mode 100644
+index 0000000..f1f2d71
+--- /dev/null
++++ b/tests/lint-fixtures/i18next-violation.tsx
+@@ -0,0 +1,3 @@
++export function Fixture() {
++  return <p>Xin chào</p>;
++}

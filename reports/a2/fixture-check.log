@@ -1,0 +1,9 @@
+
+> chesspath@ lint:fixtures C:\Users\GameOH\.openmausbot\task-workspaces\e7495f88-33f8-46a5-bb25-d88b1965b6bf\ab50c36c-ab0a-498d-87ee-bb3b6813cc87\chesspath
+> node tests/lint-fixtures/check-fixtures-fail.mjs
+
+OK: i18next-violation.tsx -> i18next/no-literal-string (as expected).
+OK: boundary-violation.ts -> no-restricted-imports (as expected).
+All lint fixtures failed lint as expected.
+(node:20068) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
