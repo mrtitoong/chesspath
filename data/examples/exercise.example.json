@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03-ex1",
+  "type": "move",
+  "fen": "k7/8/8/8/4K3/8/8/8 w - - 0 1",
+  "orientation": "white",
+  "prompt": { "vi": "Đưa Vua từ e4 đến f5." },
+  "correct": { "steps": [{ "accepted": ["e4f5"] }] },
+  "hint": { "vi": "Vua đi 1 ô theo đường chéo lên bên phải." },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": { "vi": "Đúng rồi, nước đi hợp lệ!" },
+    "wrong": { "vi": "Chưa đúng, Vua chỉ đi được 1 ô — thử lại nhé!" }
+  },
+  "difficulty": 1,
+  "tags": ["king"]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "swiss-default",
+  "regulation": { "code": "FIDE-C07", "appliedFrom": "2026-03-01" },
+  "tournamentType": "swiss-dutch",
+  "scoring": { "win": 1, "draw": 0.5, "loss": 0 },
+  "tieBreaks": [
+    { "code": "BH", "cut": 1 },
+    { "code": "SB" },
+    { "code": "DE" },
+    { "code": "WIN" },
+    { "code": "BPG" }
+  ]
+}

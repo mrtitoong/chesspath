@@ -1,0 +1,39 @@
+POS exercise-click-square: OK
+POS exercise-place: OK
+POS exercise-true-false: OK
+POS exercise: OK
+POS lesson: OK
+POS level: OK
+POS puzzle: OK
+POS tiebreak-config: OK
+POS level level 0 without unlock: OK
+POS level top level open-ended eloRange.max: OK
+POS lesson teaching empty board (TDD 15.1.1): OK
+NEG level level >= 1 without unlock: rejected OK
+NEG lesson unknown boardMode on explanation board: rejected OK
+NEG lesson explanation board with moves in teaching mode: rejected OK
+NEG lesson <5 exercises (R-002): rejected OK
+NEG lesson missing vi text (R-053): rejected OK
+NEG lesson blocking test without passPercent: rejected OK
+NEG level order > 9: rejected OK
+NEG level unknown tier: rejected OK
+NEG level available level with 0 lessons: rejected OK
+NEG level unknown checkpoint onPass: rejected OK
+NEG exercise bad FEN: rejected OK
+NEG exercise bad UCI move: rejected OK
+NEG exercise missing correct: rejected OK
+NEG exercise missing hint: rejected OK
+NEG exercise move check in teaching mode (needs legal FEN): rejected OK
+NEG exercise unknown type: rejected OK
+NEG exercise-click-square bad square: rejected OK
+NEG exercise-click-square click_square with boolean answer: rejected OK
+NEG exercise-true-false true_false without options: rejected OK
+NEG exercise-place bad piece letter: rejected OK
+NEG exercise-place placement with move steps: rejected OK
+NEG puzzle non-CC0 puzzle (R-059): rejected OK
+NEG puzzle unknown field: rejected OK
+NEG tiebreak-config BH in round-robin (GWT-TB-03): rejected OK
+NEG tiebreak-config code outside R-042 / >5 items: rejected OK
+NEG tiebreak-config cut on DE: rejected OK
+NEG tiebreak-config old C.07 version: rejected OK
+RESULT: PASS

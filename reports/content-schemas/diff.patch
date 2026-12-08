@@ -1,0 +1,1298 @@
+diff --git a/data/examples/exercise-click-square.example.json b/data/examples/exercise-click-square.example.json
+new file mode 100644
+index 0000000..e332580
+--- /dev/null
++++ b/data/examples/exercise-click-square.example.json
+@@ -0,0 +1,16 @@
++{
++  "schemaVersion": 1,
++  "id": "l0-board-01-ex1",
++  "type": "click_square",
++  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
++  "boardMode": "teaching",
++  "prompt": { "vi": "Chạm vào ô e4." },
++  "correct": { "squares": ["e4"] },
++  "hint": {
++    "vi": "Cột e là cột thứ 5 tính từ bên trái. Hàng 4 là hàng thứ 4 tính từ dưới lên."
++  },
++  "feedback": {
++    "correct": { "vi": "Đúng rồi! Đây là ô e4." },
++    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
++  }
++}
+diff --git a/data/examples/exercise-place.example.json b/data/examples/exercise-place.example.json
+new file mode 100644
+index 0000000..46abe53
+--- /dev/null
++++ b/data/examples/exercise-place.example.json
+@@ -0,0 +1,15 @@
++{
++  "schemaVersion": 1,
++  "id": "l0-setup-02-ex1",
++  "type": "move",
++  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
++  "boardMode": "teaching",
++  "placePiece": "K",
++  "prompt": { "vi": "Đặt Vua Trắng vào đúng ô ban đầu của nó." },
++  "correct": { "squares": ["e1"] },
++  "hint": { "vi": "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu." },
++  "feedback": {
++    "correct": { "vi": "Đúng rồi, Vua Trắng ở e1!" },
++    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
++  }
++}
+diff --git a/data/examples/exercise-true-false.example.json b/data/examples/exercise-true-false.example.json
+new file mode 100644
+index 0000000..d9c5416
+--- /dev/null
++++ b/data/examples/exercise-true-false.example.json
+@@ -0,0 +1,18 @@
++{
++  "schemaVersion": 1,
++  "id": "l0-board-01-ex6",
++  "type": "true_false",
++  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
++  "boardMode": "teaching",
++  "annotations": { "highlights": [{ "square": "e4", "color": "yellow" }] },
++  "prompt": { "vi": "Ô e4 có màu sáng hay màu tối? Chạm vào đáp án đúng." },
++  "options": { "true": { "vi": "Sáng" }, "false": { "vi": "Tối" } },
++  "correct": { "answer": true },
++  "hint": {
++    "vi": "Đếm từ góc a1 (màu tối), các ô đổi màu xen kẽ mỗi ô một bên."
++  },
++  "feedback": {
++    "correct": { "vi": "Đúng, e4 là ô sáng!" },
++    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
++  }
++}
+diff --git a/data/examples/exercise.example.json b/data/examples/exercise.example.json
+new file mode 100644
+index 0000000..231ea7f
+--- /dev/null
++++ b/data/examples/exercise.example.json
+@@ -0,0 +1,17 @@
++{
++  "schemaVersion": 1,
++  "id": "l0-king-03-ex1",
++  "type": "move",
++  "fen": "k7/8/8/8/4K3/8/8/8 w - - 0 1",
++  "orientation": "white",
++  "prompt": { "vi": "Đưa Vua từ e4 đến f5." },
++  "correct": { "steps": [{ "accepted": ["e4f5"] }] },
++  "hint": { "vi": "Vua đi 1 ô theo đường chéo lên bên phải." },
++  "hintAfterWrongAttempts": 2,
++  "feedback": {
++    "correct": { "vi": "Đúng rồi, nước đi hợp lệ!" },
++    "wrong": { "vi": "Chưa đúng, Vua chỉ đi được 1 ô — thử lại nhé!" }
++  },
++  "difficulty": 1,
++  "tags": ["king"]
++}
+diff --git a/data/examples/lesson.example.json b/data/examples/lesson.example.json
+new file mode 100644
+index 0000000..bcf7f04
+--- /dev/null
++++ b/data/examples/lesson.example.json
+@@ -0,0 +1,40 @@
++{
++  "schemaVersion": 1,
++  "id": "l0-king-03",
++  "levelId": "level-0",
++  "order": 3,
++  "contentVersion": 1,
++  "title": {
++    "vi": "Quân Vua đi như thế nào"
++  },
++  "estimatedMinutes": 8,
++  "explanation": [
++    {
++      "type": "text",
++      "text": {
++        "vi": "Vua là quân quan trọng nhất. Mất Vua là thua cả ván! Vua đi được 1 ô, theo mọi hướng: ngang, dọc, hoặc chéo."
++      }
++    },
++    {
++      "type": "board",
++      "fen": "8/8/8/8/4K3/8/8/8 w - - 0 1",
++      "boardMode": "teaching"
++    }
++  ],
++  "exerciseIds": [
++    "l0-king-03-ex1",
++    "l0-king-03-ex2",
++    "l0-king-03-ex3",
++    "l0-king-03-ex4",
++    "l0-king-03-ex5",
++    "l0-king-03-ex6"
++  ],
++  "test": {
++    "exerciseIds": ["l0-king-03-t1", "l0-king-03-t2", "l0-king-03-t3"],
++    "blocking": false,
++    "hintsAllowed": false
++  },
++  "review": {
++    "status": "draft"
++  }
++}
+diff --git a/data/examples/level.example.json b/data/examples/level.example.json
+new file mode 100644
+index 0000000..26a721e
+--- /dev/null
++++ b/data/examples/level.example.json
+@@ -0,0 +1,39 @@
++{
++  "schemaVersion": 1,
++  "id": "level-0",
++  "order": 0,
++  "title": { "vi": "Cấp 0 — Làm quen", "en": "Level 0 — Getting started" },
++  "eloRange": { "min": 0, "max": 350 },
++  "tier": "free",
++  "audience": "kids7plus",
++  "contentStatus": "available",
++  "plannedLessonCount": 12,
++  "lessonIds": ["l0-board-01", "l0-setup-02", "l0-king-03"],
++  "checkpoints": [
++    {
++      "id": "l0-checkpoint-1",
++      "afterLessonIds": ["l0-board-01", "l0-setup-02", "l0-king-03"],
++      "exerciseIds": [
++        "l0-cp1-q01",
++        "l0-cp1-q02",
++        "l0-cp1-q03",
++        "l0-cp1-q04",
++        "l0-cp1-q05",
++        "l0-cp1-q06",
++        "l0-cp1-q07",
++        "l0-cp1-q08",
++        "l0-cp1-q09",
++        "l0-cp1-q10"
++      ],
++      "passPercent": 80,
++      "hintsAllowed": false,
++      "onPass": "show-message"
++    }
++  ],
++  "practice": {
++    "aiLevelId": "ai-1",
++    "drawPolicy": "casual",
++    "timeControl": "none"
++  },
++  "unlock": { "requiresLevelId": null, "passPercent": 80 }
++}
+diff --git a/data/examples/puzzle.example.json b/data/examples/puzzle.example.json
+new file mode 100644
+index 0000000..c8a3175
+--- /dev/null
++++ b/data/examples/puzzle.example.json
+@@ -0,0 +1,12 @@
++{
++  "schemaVersion": 1,
++  "id": "00008",
++  "fen": "r6k/pp2r2p/4Rp1Q/3p4/8/1N1P2R1/PqP2bPP/7K b - - 0 24",
++  "moves": ["f2g3", "e6e7", "b2b1", "b3c1", "b1c1", "h6c1"],
++  "rating": 1900,
++  "ratingDeviation": 80,
++  "popularity": 95,
++  "nbPlays": 1000,
++  "themes": ["crushing", "middlegame"],
++  "source": { "dataset": "lichess", "license": "CC0-1.0" }
++}
+diff --git a/data/examples/tiebreak-config.example.json b/data/examples/tiebreak-config.example.json
+new file mode 100644
+index 0000000..88133ff
+--- /dev/null
++++ b/data/examples/tiebreak-config.example.json
+@@ -0,0 +1,14 @@
++{
++  "schemaVersion": 1,
++  "id": "swiss-default",
++  "regulation": { "code": "FIDE-C07", "appliedFrom": "2026-03-01" },
++  "tournamentType": "swiss-dutch",
++  "scoring": { "win": 1, "draw": 0.5, "loss": 0 },
++  "tieBreaks": [
++    { "code": "BH", "cut": 1 },
++    { "code": "SB" },
++    { "code": "DE" },
++    { "code": "WIN" },
++    { "code": "BPG" }
++  ]
++}
+diff --git a/data/schemas/common.schema.json b/data/schemas/common.schema.json
+index 6d84ffd..b0d8757 100644
+--- a/data/schemas/common.schema.json
++++ b/data/schemas/common.schema.json
+@@ -1,10 +1,88 @@
+ {
+-  "$schema": "http://json-schema.org/draft-07/schema#",
+-  "$id": "common.schema.json",
+-  "title": "Common",
+-  "type": "object",
+-  "properties": {
+-    "id": { "type": "string" }
+-  },
+-  "required": ["id"]
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/common.schema.json",
++  "title": "ChessPath common types",
++  "$defs": {
++    "Id": {
++      "type": "string",
++      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
++      "maxLength": 64
++    },
++    "LocalizedText": {
++      "type": "object",
++      "properties": {
++        "vi": {
++          "type": "string",
++          "minLength": 1
++        },
++        "en": {
++          "type": "string",
++          "minLength": 1
++        }
++      },
++      "required": ["vi"],
++      "additionalProperties": false
++    },
++    "Fen": {
++      "type": "string",
++      "pattern": "^([pnbrqkPNBRQK1-8]{1,8}/){7}[pnbrqkPNBRQK1-8]{1,8} [wb] (-|K?Q?k?q?) (-|[a-h][36]) \\d+ \\d+$"
++    },
++    "UciMove": {
++      "type": "string",
++      "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$"
++    },
++    "Square": {
++      "type": "string",
++      "pattern": "^[a-h][1-8]$"
++    },
++    "BoardMode": {
++      "enum": ["standard", "teaching"],
++      "default": "standard",
++      "$comment": "standard: FEN must be a legal position (both kings) and moves are checked by chess-core. teaching: any piece set (e.g. empty board, lone king); allowed only when no move legality is needed (click_square, true_false, move with placePiece, explanation boards without moves). TDD 15.1.1."
++    },
++    "Color": {
++      "enum": ["green", "red", "blue", "yellow"]
++    },
++    "BoardAnnotation": {
++      "type": "object",
++      "properties": {
++        "arrows": {
++          "type": "array",
++          "items": {
++            "type": "object",
++            "properties": {
++              "from": {
++                "$ref": "#/$defs/Square"
++              },
++              "to": {
++                "$ref": "#/$defs/Square"
++              },
++              "color": {
++                "$ref": "#/$defs/Color"
++              }
++            },
++            "required": ["from", "to"],
++            "additionalProperties": false
++          }
++        },
++        "highlights": {
++          "type": "array",
++          "items": {
++            "type": "object",
++            "properties": {
++              "square": {
++                "$ref": "#/$defs/Square"
++              },
++              "color": {
++                "$ref": "#/$defs/Color"
++              }
++            },
++            "required": ["square"],
++            "additionalProperties": false
++          }
++        }
++      },
++      "additionalProperties": false
++    }
++  }
+ }
+diff --git a/data/schemas/exercise.schema.json b/data/schemas/exercise.schema.json
+new file mode 100644
+index 0000000..02900e5
+--- /dev/null
++++ b/data/schemas/exercise.schema.json
+@@ -0,0 +1,231 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/exercise.schema.json",
++  "title": "Exercise (R-003) - aligned with docs/gdd/first-playable.md section 2 data frame",
++  "$comment": "Mapping from GDD frame: id->id, fen->fen, prompt->prompt.vi, type->type, correct->correct (structured per type), hint_after_2_wrong->hint (+hintAfterWrongAttempts, default 2), feedback_correct/feedback_wrong->feedback.correct/.wrong (optional; UI falls back to locale key exercise.feedback.generic_wrong).",
++  "type": "object",
++  "properties": {
++    "schemaVersion": {
++      "const": 1
++    },
++    "id": {
++      "$ref": "common.schema.json#/$defs/Id"
++    },
++    "type": {
++      "enum": ["click_square", "move", "true_false"]
++    },
++    "fen": {
++      "$ref": "common.schema.json#/$defs/Fen"
++    },
++    "boardMode": {
++      "$ref": "common.schema.json#/$defs/BoardMode"
++    },
++    "orientation": {
++      "enum": ["white", "black"],
++      "default": "white"
++    },
++    "prompt": {
++      "$ref": "common.schema.json#/$defs/LocalizedText"
++    },
++    "annotations": {
++      "$ref": "common.schema.json#/$defs/BoardAnnotation"
++    },
++    "placePiece": {
++      "type": "string",
++      "pattern": "^[KQRBNPkqrbnp]$",
++      "$comment": "type=move only: piece offered off-board (tray) to be placed on the board; FEN letter, uppercase = White."
++    },
++    "options": {
++      "type": "object",
++      "$comment": "type=true_false: labels of the two buttons, e.g. {true:'Sang', false:'Toi'} or {true:'Dung', false:'Sai'}.",
++      "properties": {
++        "true": {
++          "$ref": "common.schema.json#/$defs/LocalizedText"
++        },
++        "false": {
++          "$ref": "common.schema.json#/$defs/LocalizedText"
++        }
++      },
++      "required": ["true", "false"],
++      "additionalProperties": false
++    },
++    "correct": {
++      "type": "object",
++      "properties": {
++        "squares": {
++          "type": "array",
++          "items": {
++            "$ref": "common.schema.json#/$defs/Square"
++          },
++          "minItems": 1,
++          "uniqueItems": true,
++          "$comment": "click_square or placement: any listed square is correct (e.g. 'rank 2' = a2..h2)."
++        },
++        "steps": {
++          "type": "array",
++          "minItems": 1,
++          "items": {
++            "type": "object",
++            "properties": {
++              "accepted": {
++                "type": "array",
++                "items": {
++                  "$ref": "common.schema.json#/$defs/UciMove"
++                },
++                "minItems": 1,
++                "uniqueItems": true
++              },
++              "reply": {
++                "$ref": "common.schema.json#/$defs/UciMove"
++              }
++            },
++            "required": ["accepted"],
++            "additionalProperties": false
++          },
++          "$comment": "move (without placePiece): one step per player move; GDD 'correct: e4f5' = steps:[{accepted:['e4f5']}]."
++        },
++        "answer": {
++          "type": "boolean",
++          "$comment": "true_false: which option is correct."
++        }
++      },
++      "minProperties": 1,
++      "maxProperties": 1,
++      "additionalProperties": false
++    },
++    "hint": {
++      "$ref": "common.schema.json#/$defs/LocalizedText"
++    },
++    "hintAfterWrongAttempts": {
++      "type": "integer",
++      "minimum": 1,
++      "default": 2
++    },
++    "feedback": {
++      "type": "object",
++      "properties": {
++        "correct": {
++          "$ref": "common.schema.json#/$defs/LocalizedText"
++        },
++        "wrong": {
++          "$ref": "common.schema.json#/$defs/LocalizedText"
++        }
++      },
++      "additionalProperties": false
++    },
++    "difficulty": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 5
++    },
++    "tags": {
++      "type": "array",
++      "items": {
++        "type": "string"
++      }
++    }
++  },
++  "required": [
++    "schemaVersion",
++    "id",
++    "type",
++    "fen",
++    "prompt",
++    "correct",
++    "hint"
++  ],
++  "allOf": [
++    {
++      "if": {
++        "properties": {
++          "type": {
++            "const": "click_square"
++          }
++        }
++      },
++      "then": {
++        "properties": {
++          "correct": {
++            "required": ["squares"]
++          }
++        },
++        "not": {
++          "anyOf": [
++            {
++              "required": ["placePiece"]
++            },
++            {
++              "required": ["options"]
++            }
++          ]
++        }
++      }
++    },
++    {
++      "if": {
++        "properties": {
++          "type": {
++            "const": "true_false"
++          }
++        }
++      },
++      "then": {
++        "required": ["options"],
++        "properties": {
++          "correct": {
++            "required": ["answer"]
++          }
++        },
++        "not": {
++          "required": ["placePiece"]
++        }
++      }
++    },
++    {
++      "if": {
++        "properties": {
++          "type": {
++            "const": "move"
++          }
++        },
++        "required": ["placePiece"]
++      },
++      "then": {
++        "properties": {
++          "correct": {
++            "required": ["squares"]
++          }
++        },
++        "not": {
++          "required": ["options"]
++        }
++      }
++    },
++    {
++      "if": {
++        "properties": {
++          "type": {
++            "const": "move"
++          }
++        },
++        "not": {
++          "required": ["placePiece"]
++        }
++      },
++      "then": {
++        "properties": {
++          "correct": {
++            "required": ["steps"]
++          },
++          "boardMode": {
++            "const": "standard"
++          }
++        },
++        "not": {
++          "required": ["options"]
++        }
++      }
++    }
++  ],
++  "additionalProperties": false
++}
+diff --git a/data/schemas/lesson.schema.json b/data/schemas/lesson.schema.json
+new file mode 100644
+index 0000000..7109658
+--- /dev/null
++++ b/data/schemas/lesson.schema.json
+@@ -0,0 +1,185 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/lesson.schema.json",
++  "title": "Lesson (R-002, R-059)",
++  "type": "object",
++  "properties": {
++    "schemaVersion": {
++      "const": 1
++    },
++    "id": {
++      "$ref": "common.schema.json#/$defs/Id"
++    },
++    "levelId": {
++      "$ref": "common.schema.json#/$defs/Id"
++    },
++    "order": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 15
++    },
++    "contentVersion": {
++      "type": "integer",
++      "minimum": 1
++    },
++    "title": {
++      "$ref": "common.schema.json#/$defs/LocalizedText"
++    },
++    "estimatedMinutes": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 30
++    },
++    "explanation": {
++      "type": "array",
++      "minItems": 1,
++      "items": {
++        "oneOf": [
++          {
++            "type": "object",
++            "properties": {
++              "type": {
++                "const": "text"
++              },
++              "text": {
++                "$ref": "common.schema.json#/$defs/LocalizedText"
++              }
++            },
++            "required": ["type", "text"],
++            "additionalProperties": false
++          },
++          {
++            "type": "object",
++            "properties": {
++              "type": {
++                "const": "board"
++              },
++              "fen": {
++                "$ref": "common.schema.json#/$defs/Fen"
++              },
++              "boardMode": {
++                "$ref": "common.schema.json#/$defs/BoardMode"
++              },
++              "orientation": {
++                "enum": ["white", "black"]
++              },
++              "annotations": {
++                "$ref": "common.schema.json#/$defs/BoardAnnotation"
++              },
++              "caption": {
++                "$ref": "common.schema.json#/$defs/LocalizedText"
++              },
++              "moves": {
++                "type": "array",
++                "items": {
++                  "$ref": "common.schema.json#/$defs/UciMove"
++                }
++              }
++            },
++            "required": ["type", "fen"],
++            "additionalProperties": false,
++            "if": {
++              "required": ["moves"]
++            },
++            "then": {
++              "properties": {
++                "boardMode": {
++                  "const": "standard"
++                }
++              },
++              "$comment": "Boards that play moves need a legal position."
++            }
++          }
++        ]
++      }
++    },
++    "exerciseIds": {
++      "type": "array",
++      "items": {
++        "$ref": "common.schema.json#/$defs/Id"
++      },
++      "minItems": 5,
++      "uniqueItems": true
++    },
++    "test": {
++      "type": "object",
++      "properties": {
++        "exerciseIds": {
++          "type": "array",
++          "items": {
++            "$ref": "common.schema.json#/$defs/Id"
++          },
++          "minItems": 1,
++          "uniqueItems": true
++        },
++        "passPercent": {
++          "type": "number",
++          "minimum": 0,
++          "maximum": 100
++        },
++        "blocking": {
++          "type": "boolean",
++          "default": false,
++          "$comment": "GDD first-playable: end-of-lesson test does not block progress; wrong items go to the review queue (R-007 later)."
++        },
++        "hintsAllowed": {
++          "type": "boolean",
++          "default": true
++        }
++      },
++      "required": ["exerciseIds"],
++      "if": {
++        "properties": {
++          "blocking": {
++            "const": true
++          }
++        },
++        "required": ["blocking"]
++      },
++      "then": {
++        "required": ["passPercent"]
++      },
++      "additionalProperties": false
++    },
++    "review": {
++      "type": "object",
++      "properties": {
++        "status": {
++          "enum": ["draft", "in-review", "approved"]
++        },
++        "reviewer": {
++          "type": "string"
++        },
++        "reviewerTitle": {
++          "enum": ["FM", "IM", "GM", "WFM", "WIM", "WGM", "none"]
++        },
++        "reviewedAt": {
++          "type": "string",
++          "format": "date"
++        }
++      },
++      "required": ["status"],
++      "additionalProperties": false
++    },
++    "references": {
++      "type": "array",
++      "items": {
++        "type": "string"
++      },
++      "$comment": "Structure references only (RK-01); no copied text or positions"
++    }
++  },
++  "required": [
++    "schemaVersion",
++    "id",
++    "levelId",
++    "order",
++    "contentVersion",
++    "title",
++    "explanation",
++    "exerciseIds",
++    "test",
++    "review"
++  ],
++  "additionalProperties": false
++}
+diff --git a/data/schemas/level.schema.json b/data/schemas/level.schema.json
+new file mode 100644
+index 0000000..ba74ec8
+--- /dev/null
++++ b/data/schemas/level.schema.json
+@@ -0,0 +1,212 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/level.schema.json",
++  "title": "Level (R-001, R-004, R-057)",
++  "type": "object",
++  "properties": {
++    "schemaVersion": {
++      "const": 1
++    },
++    "id": {
++      "$ref": "common.schema.json#/$defs/Id"
++    },
++    "order": {
++      "type": "integer",
++      "minimum": 0,
++      "maximum": 9
++    },
++    "title": {
++      "$ref": "common.schema.json#/$defs/LocalizedText"
++    },
++    "description": {
++      "$ref": "common.schema.json#/$defs/LocalizedText"
++    },
++    "eloRange": {
++      "type": "object",
++      "properties": {
++        "min": {
++          "type": "integer",
++          "minimum": 0,
++          "maximum": 3000
++        },
++        "max": {
++          "type": ["integer", "null"],
++          "minimum": 0,
++          "maximum": 3000,
++          "$comment": "null = open-ended (e.g. 'Cấp 9 — 2000+'). Only the highest-order level may use null; max >= min. Both cross-checks live in validate-content (card A7)."
++        }
++      },
++      "required": ["min", "max"],
++      "additionalProperties": false
++    },
++    "tier": {
++      "enum": ["free", "premium"]
++    },
++    "audience": {
++      "enum": ["kids7plus", "all"]
++    },
++    "contentStatus": {
++      "enum": ["available", "coming-soon"],
++      "default": "available",
++      "$comment": "First Playable: levels 1-9 are coming-soon (shown locked, not enterable)."
++    },
++    "plannedLessonCount": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 15,
++      "$comment": "Total lessons planned for the level (e.g. 12 for level 0), used for the '3/12' label."
++    },
++    "lessonIds": {
++      "type": "array",
++      "items": {
++        "$ref": "common.schema.json#/$defs/Id"
++      },
++      "minItems": 0,
++      "maxItems": 15,
++      "uniqueItems": true,
++      "$comment": "Release build enforces 8..15 lessons (R-002) in tools/validate-content; First Playable may use --allow-partial"
++    },
++    "levelTestExerciseIds": {
++      "type": "array",
++      "items": {
++        "$ref": "common.schema.json#/$defs/Id"
++      },
++      "minItems": 1,
++      "uniqueItems": true
++    },
++    "checkpoints": {
++      "type": "array",
++      "$comment": "Short tests after a group of lessons (GDD first-playable section 3).",
++      "items": {
++        "type": "object",
++        "properties": {
++          "id": {
++            "$ref": "common.schema.json#/$defs/Id"
++          },
++          "afterLessonIds": {
++            "type": "array",
++            "items": {
++              "$ref": "common.schema.json#/$defs/Id"
++            },
++            "minItems": 1,
++            "uniqueItems": true
++          },
++          "exerciseIds": {
++            "type": "array",
++            "items": {
++              "$ref": "common.schema.json#/$defs/Id"
++            },
++            "minItems": 1,
++            "uniqueItems": true
++          },
++          "passPercent": {
++            "type": "number",
++            "minimum": 0,
++            "maximum": 100
++          },
++          "hintsAllowed": {
++            "type": "boolean",
++            "default": false
++          },
++          "onPass": {
++            "enum": ["unlock-next-level", "show-message"],
++            "$comment": "show-message = First Playable placeholder: congratulate and offer the practice game, unlock nothing."
++          }
++        },
++        "required": [
++          "id",
++          "afterLessonIds",
++          "exerciseIds",
++          "passPercent",
++          "onPass"
++        ],
++        "additionalProperties": false
++      }
++    },
++    "practice": {
++      "type": "object",
++      "$comment": "Practice game vs AI (R-009). Never rated, saved to history only if the learner chooses to.",
++      "properties": {
++        "aiLevelId": {
++          "$ref": "common.schema.json#/$defs/Id"
++        },
++        "drawPolicy": {
++          "enum": ["casual", "fide"],
++          "default": "casual"
++        },
++        "timeControl": {
++          "enum": ["none"],
++          "default": "none"
++        }
++      },
++      "required": ["aiLevelId"],
++      "additionalProperties": false
++    },
++    "unlock": {
++      "type": "object",
++      "properties": {
++        "requiresLevelId": {
++          "oneOf": [
++            {
++              "$ref": "common.schema.json#/$defs/Id"
++            },
++            {
++              "type": "null"
++            }
++          ]
++        },
++        "passPercent": {
++          "type": "number",
++          "minimum": 0,
++          "maximum": 100,
++          "default": 80
++        }
++      },
++      "required": ["requiresLevelId", "passPercent"],
++      "additionalProperties": false
++    }
++  },
++  "required": [
++    "schemaVersion",
++    "id",
++    "order",
++    "title",
++    "eloRange",
++    "tier",
++    "audience",
++    "lessonIds"
++  ],
++  "allOf": [
++    {
++      "if": {
++        "properties": {
++          "contentStatus": {
++            "const": "available"
++          }
++        }
++      },
++      "then": {
++        "properties": {
++          "lessonIds": {
++            "minItems": 1
++          }
++        }
++      }
++    },
++    {
++      "if": {
++        "properties": {
++          "order": {
++            "minimum": 1
++          }
++        },
++        "required": ["order"]
++      },
++      "then": {
++        "required": ["unlock"]
++      },
++      "$comment": "Level 0 is always open, so unlock is optional there."
++    }
++  ],
++  "additionalProperties": false
++}
+diff --git a/data/schemas/puzzle.schema.json b/data/schemas/puzzle.schema.json
+new file mode 100644
+index 0000000..1a1a928
+--- /dev/null
++++ b/data/schemas/puzzle.schema.json
+@@ -0,0 +1,44 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/puzzle.schema.json",
++  "title": "Puzzle (R-008, R-059), mirrors the Lichess puzzle CSV columns",
++  "type": "object",
++  "properties": {
++    "schemaVersion": { "const": 1 },
++    "id": { "type": "string", "pattern": "^[A-Za-z0-9]{5,8}$" },
++    "fen": { "$ref": "common.schema.json#/$defs/Fen" },
++    "moves": {
++      "type": "array",
++      "items": { "$ref": "common.schema.json#/$defs/UciMove" },
++      "minItems": 2,
++      "$comment": "moves[0] is played by the opponent; the learner plays moves[1], moves[3], and so on"
++    },
++    "rating": { "type": "integer", "minimum": 0, "maximum": 4000 },
++    "ratingDeviation": { "type": "integer", "minimum": 0 },
++    "popularity": { "type": "integer", "minimum": -100, "maximum": 100 },
++    "nbPlays": { "type": "integer", "minimum": 0 },
++    "themes": { "type": "array", "items": { "type": "string" } },
++    "openingTags": { "type": "array", "items": { "type": "string" } },
++    "source": {
++      "type": "object",
++      "properties": {
++        "dataset": { "const": "lichess" },
++        "license": { "const": "CC0-1.0" },
++        "gameUrl": { "type": "string" },
++        "importedAt": { "type": "string", "format": "date" }
++      },
++      "required": ["dataset", "license"],
++      "additionalProperties": false
++    }
++  },
++  "required": [
++    "schemaVersion",
++    "id",
++    "fen",
++    "moves",
++    "rating",
++    "themes",
++    "source"
++  ],
++  "additionalProperties": false
++}
+diff --git a/data/schemas/tiebreak-config.schema.json b/data/schemas/tiebreak-config.schema.json
+new file mode 100644
+index 0000000..ef34bed
+--- /dev/null
++++ b/data/schemas/tiebreak-config.schema.json
+@@ -0,0 +1,97 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://chesspath.local/schemas/tiebreak-config.schema.json",
++  "title": "Tie-break configuration per tournament (R-042, R-044) - FIDE C.07 applied from 2026-03-01",
++  "$comment": "Codes follow C.07 Table 5 and TRF-2026 'Mandatory Tie-Breaks' notation (modifier written /C1). trfCode is derived, e.g. BH + cut 1 -> 'BH/C1', written to TRF record 202. Article 16 (unplayed rounds) applies to Swiss only; round-robin uses Article 15.",
++  "type": "object",
++  "properties": {
++    "schemaVersion": { "const": 1 },
++    "id": { "$ref": "common.schema.json#/$defs/Id" },
++    "regulation": {
++      "type": "object",
++      "properties": {
++        "code": { "const": "FIDE-C07" },
++        "appliedFrom": { "const": "2026-03-01" }
++      },
++      "required": ["code", "appliedFrom"],
++      "additionalProperties": false
++    },
++    "tournamentType": { "enum": ["swiss-dutch", "round-robin"] },
++    "scoring": {
++      "type": "object",
++      "properties": {
++        "win": { "type": "number", "minimum": 0 },
++        "draw": { "type": "number", "minimum": 0 },
++        "loss": { "type": "number", "minimum": 0 }
++      },
++      "required": ["win", "draw", "loss"],
++      "additionalProperties": false
++    },
++    "tieBreaks": {
++      "type": "array",
++      "minItems": 1,
++      "maxItems": 5,
++      "$comment": "Order = priority chosen by the organiser (R-042). Each code at most once (checked in code: uniqueness by 'code').",
++      "items": { "$ref": "#/$defs/TieBreak" }
++    }
++  },
++  "required": [
++    "schemaVersion",
++    "id",
++    "regulation",
++    "tournamentType",
++    "scoring",
++    "tieBreaks"
++  ],
++  "allOf": [
++    {
++      "$comment": "C.07 Article 8 note: Buchholz family must not be used in round-robins (GWT-TB-03).",
++      "if": { "properties": { "tournamentType": { "const": "round-robin" } } },
++      "then": {
++        "properties": {
++          "tieBreaks": {
++            "not": {
++              "contains": {
++                "properties": { "code": { "const": "BH" } },
++                "required": ["code"]
++              }
++            }
++          }
++        }
++      }
++    }
++  ],
++  "additionalProperties": false,
++  "$defs": {
++    "TieBreak": {
++      "type": "object",
++      "properties": {
++        "code": {
++          "enum": ["BH", "SB", "DE", "WIN", "WON", "BPG"],
++          "$comment": "R-042 set: BH(-C1) 8.1+14.1.1, SB 9.1, DE 6, WIN 7.1, BPG 7.3. WON 7.2 kept only pending the GDD choice between WIN (counts unplayed rounds) and WON (over-the-board only)."
++        },
++        "cut": {
++          "type": "integer",
++          "minimum": 0,
++          "maximum": 1,
++          "default": 0,
++          "$comment": "Cut-n modifier (14.1); only Cut-1 is in scope."
++        }
++      },
++      "required": ["code"],
++      "allOf": [
++        {
++          "if": {
++            "properties": { "code": { "enum": ["DE", "WIN", "WON", "BPG"] } }
++          },
++          "then": { "properties": { "cut": { "const": 0 } } }
++        }
++      ],
++      "additionalProperties": false
++    },
++    "RoundResultCode": {
++      "$comment": "TRF16 / TRF-2026 record 001 result field (position 99, +10 per round). Opponent '0000' and colour '-' for byes. Mapping to C.07 16.2: U,F -> 16.2.1; + -> 16.2.2; H,Z -> 16.2.3 or 16.2.5 (decided by later rounds); - -> 16.2.4. W/D/L = game lasted < 1 move (not rated).",
++      "enum": ["1", "=", "0", "+", "-", "W", "D", "L", "H", "F", "U", "Z"]
++    }
++  }
++}
+diff --git a/tools/check_schemas.py b/tools/check_schemas.py
+index 5a0485e..64ea444 100644
+--- a/tools/check_schemas.py
++++ b/tools/check_schemas.py
+@@ -1,59 +1,116 @@
+-# Minimal stdlib-only validator: data/*.json vs data/schemas/*.schema.json.
+-# Placeholder for the real Ajv validator (card A7); matches by filename prefix
+-# and checks "required" top-level keys only. Safe to run with `python -I`.
+-import json
+-import sys
++"""Validate data/examples/*.example.json and data/content/** against data/schemas
++(prototype of validate-content, card A7; schema v1.2).
++- Examples: file name prefix selects the schema (exercise-place.example.json -> exercise.schema.json).
++- Content: the parent folder selects the schema (levels/, lessons/, exercises/, puzzles/).
++- Negative cases prove the schemas reject bad content.
++Usage: python -I tools/check_schemas.py <repo-root>"""
++import json, sys
+ from pathlib import Path
++from jsonschema import Draft202012Validator
++from referencing import Registry, Resource
+ 
++root = Path(sys.argv[1])
++schemas = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (root / "data/schemas").glob("*.json")}
++registry = Registry()
++for s in schemas.values():
++    registry = registry.with_resource(s["$id"], Resource.from_contents(s))
++for s in schemas.values():
++    Draft202012Validator.check_schema(s)
+ 
+-def load_schemas(schemas_dir: Path) -> dict[str, dict]:
+-    if not schemas_dir.is_dir():
+-        return {}
+-    schemas = {}
+-    for schema_path in schemas_dir.glob("*.schema.json"):
+-        name = schema_path.name.removesuffix(".schema.json")
+-        schemas[name] = json.loads(schema_path.read_text(encoding="utf-8"))
+-    return schemas
++def validator(kind):
++    return Draft202012Validator(schemas[f"{kind}.schema.json"], registry=registry)
+ 
++def load(name):
++    return json.loads((root / f"data/examples/{name}.example.json").read_text(encoding="utf-8"))
+ 
+-def find_schema_for(data_path: Path, schemas: dict[str, dict]) -> dict | None:
+-    for name, schema in schemas.items():
+-        if data_path.stem.startswith(name):
+-            return schema
+-    return None
++fails = 0
++for p in sorted((root / "data/examples").glob("*.example.json")):
++    name = p.name[: -len(".example.json")]
++    kind = name.split("-")[0] if name.split("-")[0] in ("level", "lesson", "exercise", "puzzle") else name
++    errs = list(validator(kind).iter_errors(load(name)))
++    print(f"POS {name}: {'OK' if not errs else 'FAIL ' + '; '.join(e.message for e in errs)}")
++    fails += bool(errs)
+ 
++def neg(name, mutate, label):
++    global fails
++    kind = name.split("-")[0] if name.split("-")[0] in ("level", "lesson", "exercise", "puzzle") else name
++    doc = load(name)
++    mutate(doc)
++    rejected = any(True for _ in validator(kind).iter_errors(doc))
++    print(f"NEG {name} {label}: {'rejected OK' if rejected else 'NOT rejected (FAIL)'}")
++    fails += not rejected
+ 
+-def main(root: str) -> int:
+-    data_dir = Path(root) / "data"
+-    schemas_dir = data_dir / "schemas"
+-    schemas = load_schemas(schemas_dir)
+-    errors: list[str] = []
++# schema v1.2 relaxations must stay accepted
++def pos(name, mutate, label):
++    global fails
++    kind = name.split("-")[0] if name.split("-")[0] in ("level", "lesson", "exercise", "puzzle") else name
++    doc = load(name)
++    mutate(doc)
++    errs = list(validator(kind).iter_errors(doc))
++    print(f"POS {name} {label}: {'OK' if not errs else 'FAIL ' + '; '.join(e.message for e in errs)}")
++    fails += bool(errs)
++
++pos("level", lambda d: d.pop("unlock"), "level 0 without unlock")
++pos("level", lambda d: d.update(order=9, eloRange={"min": 2000, "max": None}, unlock={"requiresLevelId": "level-8", "passPercent": 80}), "top level open-ended eloRange.max")
++pos("lesson", lambda d: d["explanation"][1].update(fen="8/8/8/8/8/8/8/8 w - - 0 1", boardMode="teaching"), "teaching empty board (TDD 15.1.1)")
++
++# lesson / level
++neg("level", lambda d: d.update(order=1, unlock=None) or d.pop("unlock"), "level >= 1 without unlock")
++neg("lesson", lambda d: d["explanation"][1].update(boardMode="loose"), "unknown boardMode on explanation board")
++neg("lesson", lambda d: d["explanation"][1].update(boardMode="teaching", moves=["e4e5"]), "explanation board with moves in teaching mode")
++neg("lesson", lambda d: d.update(exerciseIds=d["exerciseIds"][:4]), "<5 exercises (R-002)")
++neg("lesson", lambda d: d["title"].pop("vi"), "missing vi text (R-053)")
++neg("lesson", lambda d: d["test"].update(blocking=True), "blocking test without passPercent")
++neg("level", lambda d: d.update(order=10), "order > 9")
++neg("level", lambda d: d.update(tier="gold"), "unknown tier")
++neg("level", lambda d: d.update(lessonIds=[]), "available level with 0 lessons")
++neg("level", lambda d: d["checkpoints"][0].update(onPass="unlock-everything"), "unknown checkpoint onPass")
++# exercise (GDD first-playable frame)
++neg("exercise", lambda d: d.update(fen="not a fen"), "bad FEN")
++neg("exercise", lambda d: d["correct"]["steps"][0].update(accepted=["a1a9"]), "bad UCI move")
++neg("exercise", lambda d: d.pop("correct"), "missing correct")
++neg("exercise", lambda d: d.pop("hint"), "missing hint")
++neg("exercise", lambda d: d.update(boardMode="teaching"), "move check in teaching mode (needs legal FEN)")
++neg("exercise", lambda d: d.update(type="quiz"), "unknown type")
++neg("exercise-click-square", lambda d: d.update(correct={"squares": ["i9"]}), "bad square")
++neg("exercise-click-square", lambda d: d.update(correct={"answer": True}), "click_square with boolean answer")
++neg("exercise-true-false", lambda d: d.pop("options"), "true_false without options")
++neg("exercise-place", lambda d: d.update(placePiece="X"), "bad piece letter")
++neg("exercise-place", lambda d: d.update(correct={"steps": [{"accepted": ["e1e2"]}]}), "placement with move steps")
++# puzzle
++neg("puzzle", lambda d: d["source"].update(license="CC-BY"), "non-CC0 puzzle (R-059)")
++neg("puzzle", lambda d: d.update(extra=1), "unknown field")
++# tie-break config (R-042)
++neg("tiebreak-config", lambda d: d.update(tournamentType="round-robin"), "BH in round-robin (GWT-TB-03)")
++neg("tiebreak-config", lambda d: d["tieBreaks"].append({"code": "ARO"}), "code outside R-042 / >5 items")
++neg("tiebreak-config", lambda d: d["tieBreaks"][2].update(cut=1), "cut on DE")
++neg("tiebreak-config", lambda d: d["regulation"].update(appliedFrom="2024-08-01"), "old C.07 version")
++# authored content (C12 and later); folder name selects the schema
++CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise", "puzzles": "puzzle"}
++content_root = root / "data/content"
++if content_root.is_dir():
+     checked = 0
++    for p in sorted(content_root.rglob("*.json")):
++        rel = p.relative_to(root).as_posix()
++        kind = CONTENT_KINDS.get(p.parent.name)
++        if kind is None:
++            print(f"CONTENT {rel}: FAIL no schema for folder '{p.parent.name}'")
++            fails += 1
++            continue
++        try:
++            doc = json.loads(p.read_text(encoding="utf-8"))
++        except json.JSONDecodeError as exc:
++            print(f"CONTENT {rel}: FAIL invalid JSON ({exc})")
++            fails += 1
++            continue
++        errs = sorted(validator(kind).iter_errors(doc), key=lambda e: list(e.absolute_path))
++        checked += 1
++        if errs:
++            fails += 1
++            for e in errs:
++                where = "/".join(map(str, e.absolute_path)) or "<root>"
++                print(f"CONTENT {rel}: FAIL {where}: {e.message}")
++    print(f"CONTENT checked {checked} file(s)")
+ 
+-    if data_dir.is_dir():
+-        for json_path in data_dir.rglob("*.json"):
+-            if schemas_dir in json_path.parents:
+-                continue
+-            checked += 1
+-            try:
+-                content = json.loads(json_path.read_text(encoding="utf-8"))
+-            except json.JSONDecodeError as exc:
+-                errors.append(f"{json_path}: invalid JSON ({exc})")
+-                continue
+-            schema = find_schema_for(json_path, schemas)
+-            if schema and isinstance(content, dict):
+-                for key in schema.get("required", []):
+-                    if key not in content:
+-                        errors.append(f"{json_path}: missing required key '{key}'")
+-
+-    if errors:
+-        for err in errors:
+-            print(f"SCHEMA ERROR: {err}", file=sys.stderr)
+-        print(f"{len(errors)} error(s) across {checked} file(s) checked.")
+-        return 1
+-    print(f"OK: {checked} data file(s) checked, 0 errors.")
+-    return 0
+-
+-
+-if __name__ == "__main__":
+-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))
++print("RESULT:", "PASS" if fails == 0 else f"{fails} FAIL")
++sys.exit(1 if fails else 0)
+diff --git a/tools/requirements.txt b/tools/requirements.txt
+new file mode 100644
+index 0000000..be60205
+--- /dev/null
++++ b/tools/requirements.txt
+@@ -0,0 +1,2 @@
++jsonschema==4.25.1
++referencing==0.37.0

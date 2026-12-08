@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/puzzle.schema.json",
+  "title": "Puzzle (R-008, R-059), mirrors the Lichess puzzle CSV columns",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9]{5,8}$" },
+    "fen": { "$ref": "common.schema.json#/$defs/Fen" },
+    "moves": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/UciMove" },
+      "minItems": 2,
+      "$comment": "moves[0] is played by the opponent; the learner plays moves[1], moves[3], and so on"
+    },
+    "rating": { "type": "integer", "minimum": 0, "maximum": 4000 },
+    "ratingDeviation": { "type": "integer", "minimum": 0 },
+    "popularity": { "type": "integer", "minimum": -100, "maximum": 100 },
+    "nbPlays": { "type": "integer", "minimum": 0 },
+    "themes": { "type": "array", "items": { "type": "string" } },
+    "openingTags": { "type": "array", "items": { "type": "string" } },
+    "source": {
+      "type": "object",
+      "properties": {
+        "dataset": { "const": "lichess" },
+        "license": { "const": "CC0-1.0" },
+        "gameUrl": { "type": "string" },
+        "importedAt": { "type": "string", "format": "date" }
+      },
+      "required": ["dataset", "license"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "fen",
+    "moves",
+    "rating",
+    "themes",
+    "source"
+  ],
+  "additionalProperties": false
+}

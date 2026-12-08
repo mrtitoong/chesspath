@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-ex1",
+  "type": "move",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "placePiece": "K",
+  "prompt": { "vi": "Đặt Vua Trắng vào đúng ô ban đầu của nó." },
+  "correct": { "squares": ["e1"] },
+  "hint": { "vi": "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu." },
+  "feedback": {
+    "correct": { "vi": "Đúng rồi, Vua Trắng ở e1!" },
+    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex1",
+  "type": "click_square",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": { "vi": "Chạm vào ô e4." },
+  "correct": { "squares": ["e4"] },
+  "hint": {
+    "vi": "Cột e là cột thứ 5 tính từ bên trái. Hàng 4 là hàng thứ 4 tính từ dưới lên."
+  },
+  "feedback": {
+    "correct": { "vi": "Đúng rồi! Đây là ô e4." },
+    "wrong": { "vi": "Chưa đúng, thử lại nhé!" }
+  }
+}
