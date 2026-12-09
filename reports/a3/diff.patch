@@ -1,0 +1,751 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+new file mode 100644
+index 0000000..111644e
+--- /dev/null
++++ b/.github/workflows/ci.yml
+@@ -0,0 +1,62 @@
++name: CI
++
++on:
++  pull_request:
++  push:
++    branches: [main]
++
++jobs:
++  ci:
++    name: ci
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          fetch-depth: 0
++
++      - uses: pnpm/action-setup@v4
++        with:
++          version: 9.15.0
++
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++          cache: pnpm
++
++      - name: Install dependencies
++        run: pnpm install --frozen-lockfile
++
++      - name: Lint
++        run: pnpm run lint
++
++      - name: Format check
++        run: pnpm run format:check
++
++      - name: Type check
++        run: pnpm run typecheck
++
++      - name: Unit tests (Vitest)
++        run: pnpm run test
++
++      - name: Lint fixtures (boundary + i18next proof)
++        run: pnpm run lint:fixtures
++
++      - uses: actions/setup-python@v5
++        with:
++          python-version: "3.12"
++
++      - name: Install content schema validator deps
++        run: pip install -r tools/requirements.txt
++
++      - name: Content schema check (data/examples + data/content/**)
++        run: python -I tools/check_schemas.py .
++
++      - name: Build
++        run: pnpm -r build
++
++      - name: PR size (ADR-007, warn only)
++        if: github.event_name == 'pull_request'
++        run: node tools/ci/pr-size.mjs "${{ github.event.pull_request.base.sha }}"
++
++      - name: Warn on absolute local-machine paths in reports/
++        run: node tools/ci/check-report-paths.mjs
+diff --git a/apps/api/src/index.test.ts b/apps/api/src/index.test.ts
+new file mode 100644
+index 0000000..6daf853
+--- /dev/null
++++ b/apps/api/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { placeholder } from "./index";
++
++describe("@chesspath/api placeholder", () => {
++  it("returns the app name until real logic lands", () => {
++    expect(placeholder()).toBe("api");
++  });
++});
+diff --git a/apps/realtime/src/index.test.ts b/apps/realtime/src/index.test.ts
+new file mode 100644
+index 0000000..be29e15
+--- /dev/null
++++ b/apps/realtime/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { placeholder } from "./index";
++
++describe("@chesspath/realtime placeholder", () => {
++  it("returns the app name until real logic lands", () => {
++    expect(placeholder()).toBe("realtime");
++  });
++});
+diff --git a/apps/worker/src/index.test.ts b/apps/worker/src/index.test.ts
+new file mode 100644
+index 0000000..a77e2eb
+--- /dev/null
++++ b/apps/worker/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { placeholder } from "./index";
++
++describe("@chesspath/worker placeholder", () => {
++  it("returns the app name until real logic lands", () => {
++    expect(placeholder()).toBe("worker");
++  });
++});
+diff --git a/package.json b/package.json
+index bfb872e..0bd3766 100644
+--- a/package.json
++++ b/package.json
+@@ -12,7 +12,8 @@
+     "lint": "eslint .",
+     "lint:fixtures": "node tests/lint-fixtures/check-fixtures-fail.mjs",
+     "format:check": "prettier --check .",
+-    "typecheck": "tsc -b && pnpm --filter web run typecheck"
++    "typecheck": "tsc -b && pnpm --filter web run typecheck",
++    "test": "vitest run"
+   },
+   "devDependencies": {
+     "@eslint/js": "^9.15.0",
+@@ -21,6 +22,7 @@
+     "eslint-plugin-i18next": "^6.1.0",
+     "prettier": "^3.3.3",
+     "typescript": "^5.6.0",
+-    "typescript-eslint": "^8.15.0"
++    "typescript-eslint": "^8.15.0",
++    "vitest": "^5.1.2"
+   }
+ }
+diff --git a/packages/chess-core/src/index.test.ts b/packages/chess-core/src/index.test.ts
+new file mode 100644
+index 0000000..d35f14b
+--- /dev/null
++++ b/packages/chess-core/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { chessCorePlaceholder } from "./index";
++
++describe("@chesspath/chess-core placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(chessCorePlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/content-schema/src/index.test.ts b/packages/content-schema/src/index.test.ts
+new file mode 100644
+index 0000000..c1b3502
+--- /dev/null
++++ b/packages/content-schema/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { contentSchemaPlaceholder } from "./index";
++
++describe("@chesspath/content-schema placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(contentSchemaPlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/engine-adapter/src/index.test.ts b/packages/engine-adapter/src/index.test.ts
+new file mode 100644
+index 0000000..f083503
+--- /dev/null
++++ b/packages/engine-adapter/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { engineAdapterPlaceholder } from "./index";
++
++describe("@chesspath/engine-adapter placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(engineAdapterPlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/lesson-engine/src/index.test.ts b/packages/lesson-engine/src/index.test.ts
+new file mode 100644
+index 0000000..43b1dbf
+--- /dev/null
++++ b/packages/lesson-engine/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { lessonEnginePlaceholder } from "./index";
++
++describe("@chesspath/lesson-engine placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(lessonEnginePlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/protocol/src/index.test.ts b/packages/protocol/src/index.test.ts
+new file mode 100644
+index 0000000..1065148
+--- /dev/null
++++ b/packages/protocol/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { protocolPlaceholder } from "./index";
++
++describe("@chesspath/protocol placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(protocolPlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/rating/src/index.test.ts b/packages/rating/src/index.test.ts
+new file mode 100644
+index 0000000..8ea66e9
+--- /dev/null
++++ b/packages/rating/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { ratingPlaceholder } from "./index";
++
++describe("@chesspath/rating placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(ratingPlaceholder).toBe(true);
++  });
++});
+diff --git a/packages/tournament/src/index.test.ts b/packages/tournament/src/index.test.ts
+new file mode 100644
+index 0000000..e386945
+--- /dev/null
++++ b/packages/tournament/src/index.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { tournamentPlaceholder } from "./index";
++
++describe("@chesspath/tournament placeholder", () => {
++  it("exports a truthy placeholder until real logic lands", () => {
++    expect(tournamentPlaceholder).toBe(true);
++  });
++});
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 6d6c326..9eb6c1b 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -29,6 +29,9 @@ importers:
+       typescript-eslint:
+         specifier: ^8.15.0
+         version: 8.74.0(eslint@9.39.5)(typescript@5.9.3)
++      vitest:
++        specifier: ^5.1.2
++        version: 5.1.2(vite@6.4.6)
+ 
+   apps/api: {}
+ 
+@@ -538,6 +541,12 @@ packages:
+   '@types/babel__traverse@7.28.0':
+     resolution: {integrity: sha512-8PvcXf70gTDZBgt9ptxJ8elBeBjcLOAcOtoO/mPJjtji1+CdGbHgm77om1GrsPxsiE+uXIpNSK64UYaIwQXd4Q==}
+ 
++  '@types/chai@5.2.3':
++    resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
++
++  '@types/deep-eql@4.0.2':
++    resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
++
+   '@types/estree@1.0.11':
+     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+ 
+@@ -621,6 +630,20 @@ packages:
+     peerDependencies:
+       vite: ^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
+ 
++  '@vitest/mocker@5.1.2':
++    resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
++    peerDependencies:
++      msw: ^2.4.9 || ^3.0.0
++      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
++    peerDependenciesMeta:
++      msw:
++        optional: true
++      vite:
++        optional: true
++
++  '@vitest/spy@5.1.2':
++    resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
++
+   acorn-jsx@5.3.2:
+     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
+     peerDependencies:
+@@ -641,6 +664,10 @@ packages:
+   argparse@2.0.1:
+     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+ 
++  assertion-error@2.0.1:
++    resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
++    engines: {node: '>=12'}
++
+   balanced-match@1.0.2:
+     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
+ 
+@@ -672,6 +699,10 @@ packages:
+   caniuse-lite@1.0.30001829:
+     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
+ 
++  chai@6.3.0:
++    resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
++    engines: {node: '>=18'}
++
+   chalk@4.1.2:
+     resolution: {integrity: sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==}
+     engines: {node: '>=10'}
+@@ -711,6 +742,9 @@ packages:
+   electron-to-chromium@1.5.496:
+     resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
+ 
++  es-module-lexer@2.3.2:
++    resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
++
+   esbuild@0.25.12:
+     resolution: {integrity: sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==}
+     engines: {node: '>=18'}
+@@ -777,10 +811,17 @@ packages:
+     resolution: {integrity: sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==}
+     engines: {node: '>=4.0'}
+ 
++  estree-walker@3.0.3:
++    resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
++
+   esutils@2.0.3:
+     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
+     engines: {node: '>=0.10.0'}
+ 
++  expect-type@1.4.0:
++    resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
++    engines: {node: '>=12.0.0'}
++
+   fast-deep-equal@3.1.3:
+     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+ 
+@@ -905,6 +946,9 @@ packages:
+   lru-cache@5.1.1:
+     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+ 
++  magic-string@1.4.5:
++    resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
++
+   minimatch@11.0.10:
+     resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+     engines: {node: 20 || >=22}
+@@ -927,6 +971,10 @@ packages:
+     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
+     engines: {node: '>=18'}
+ 
++  obug@3.0.0:
++    resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
++    engines: {node: '>=12.20.0'}
++
+   optionator@0.9.4:
+     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
+     engines: {node: '>= 0.8.0'}
+@@ -1025,6 +1073,9 @@ packages:
+     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+     engines: {node: '>=6.0.0'}
+ 
++  std-env@4.3.0:
++    resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
++
+   strip-json-comments@3.1.1:
+     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
+     engines: {node: '>=8'}
+@@ -1033,6 +1084,14 @@ packages:
+     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
+     engines: {node: '>=8'}
+ 
++  tinybench@6.2.5:
++    resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
++    engines: {node: '>=20.0.0'}
++
++  tinyexec@1.5.1:
++    resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
++    engines: {node: '>=18'}
++
+   tinyglobby@0.2.17:
+     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
+     engines: {node: '>=12.0.0'}
+@@ -1108,11 +1167,57 @@ packages:
+       yaml:
+         optional: true
+ 
++  vitest@5.1.2:
++    resolution: {integrity: sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==}
++    engines: {node: ^22.12.0 || ^24.0.0 || >=26.0.0}
++    hasBin: true
++    peerDependencies:
++      '@edge-runtime/vm': '*'
++      '@opentelemetry/api': ^1.9.0
++      '@types/node': ^22.0.0 || >=24.0.0
++      '@vitest/browser-playwright': 5.1.2
++      '@vitest/browser-preview': 5.1.2
++      '@vitest/browser-webdriverio': ^5.0.0-beta.5 || >=5.0.0
++      '@vitest/coverage-istanbul': 5.1.2
++      '@vitest/coverage-v8': 5.1.2
++      '@vitest/ui': 5.1.2
++      happy-dom: '*'
++      jsdom: '*'
++      vite: ^6.4.0 || ^7.0.0 || ^8.0.0
++    peerDependenciesMeta:
++      '@edge-runtime/vm':
++        optional: true
++      '@opentelemetry/api':
++        optional: true
++      '@types/node':
++        optional: true
++      '@vitest/browser-playwright':
++        optional: true
++      '@vitest/browser-preview':
++        optional: true
++      '@vitest/browser-webdriverio':
++        optional: true
++      '@vitest/coverage-istanbul':
++        optional: true
++      '@vitest/coverage-v8':
++        optional: true
++      '@vitest/ui':
++        optional: true
++      happy-dom:
++        optional: true
++      jsdom:
++        optional: true
++
+   which@2.0.2:
+     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
+     engines: {node: '>= 8'}
+     hasBin: true
+ 
++  why-is-node-running@3.2.1:
++    resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
++    engines: {node: '>=20.11'}
++    hasBin: true
++
+   word-wrap@1.2.5:
+     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
+     engines: {node: '>=0.10.0'}
+@@ -1500,6 +1605,13 @@ snapshots:
+     dependencies:
+       '@babel/types': 7.29.15
+ 
++  '@types/chai@5.2.3':
++    dependencies:
++      '@types/deep-eql': 4.0.2
++      assertion-error: 2.0.1
++
++  '@types/deep-eql@4.0.2': {}
++
+   '@types/estree@1.0.11': {}
+ 
+   '@types/json-schema@7.0.15': {}
+@@ -1619,6 +1731,17 @@ snapshots:
+     transitivePeerDependencies:
+       - supports-color
+ 
++  '@vitest/mocker@5.1.2(vite@6.4.6)':
++    dependencies:
++      '@jridgewell/trace-mapping': 0.3.31
++      '@vitest/spy': 5.1.2
++      estree-walker: 3.0.3
++      magic-string: 1.4.5
++    optionalDependencies:
++      vite: 6.4.6
++
++  '@vitest/spy@5.1.2': {}
++
+   acorn-jsx@5.3.2(acorn@8.19.0):
+     dependencies:
+       acorn: 8.19.0
+@@ -1638,6 +1761,8 @@ snapshots:
+ 
+   argparse@2.0.1: {}
+ 
++  assertion-error@2.0.1: {}
++
+   balanced-match@1.0.2: {}
+ 
+   balanced-match@4.0.4: {}
+@@ -1665,6 +1790,8 @@ snapshots:
+ 
+   caniuse-lite@1.0.30001829: {}
+ 
++  chai@6.3.0: {}
++
+   chalk@4.1.2:
+     dependencies:
+       ansi-styles: 4.3.0
+@@ -1696,6 +1823,8 @@ snapshots:
+ 
+   electron-to-chromium@1.5.496: {}
+ 
++  es-module-lexer@2.3.2: {}
++
+   esbuild@0.25.12:
+     optionalDependencies:
+       '@esbuild/aix-ppc64': 0.25.12
+@@ -1803,8 +1932,14 @@ snapshots:
+ 
+   estraverse@5.3.0: {}
+ 
++  estree-walker@3.0.3:
++    dependencies:
++      '@types/estree': 1.0.11
++
+   esutils@2.0.3: {}
+ 
++  expect-type@1.4.0: {}
++
+   fast-deep-equal@3.1.3: {}
+ 
+   fast-json-stable-stringify@2.1.0: {}
+@@ -1898,6 +2033,10 @@ snapshots:
+     dependencies:
+       yallist: 3.1.1
+ 
++  magic-string@1.4.5:
++    dependencies:
++      '@jridgewell/sourcemap-codec': 1.6.0
++
+   minimatch@11.0.10:
+     dependencies:
+       '@isaacs/nonrecursive-glob-match': 1.1.0
+@@ -1915,6 +2054,8 @@ snapshots:
+ 
+   node-releases@2.0.66: {}
+ 
++  obug@3.0.0: {}
++
+   optionator@0.9.4:
+     dependencies:
+       deep-is: 0.1.4
+@@ -2015,12 +2156,18 @@ snapshots:
+ 
+   source-map-js@1.3.0: {}
+ 
++  std-env@4.3.0: {}
++
+   strip-json-comments@3.1.1: {}
+ 
+   supports-color@7.2.0:
+     dependencies:
+       has-flag: 4.0.0
+ 
++  tinybench@6.2.5: {}
++
++  tinyexec@1.5.1: {}
++
+   tinyglobby@0.2.17:
+     dependencies:
+       fdir: 6.5.0(picomatch@4.0.7)
+@@ -2069,10 +2216,31 @@ snapshots:
+     optionalDependencies:
+       fsevents: 2.3.3
+ 
++  vitest@5.1.2(vite@6.4.6):
++    dependencies:
++      '@types/chai': 5.2.3
++      '@vitest/mocker': 5.1.2(vite@6.4.6)
++      chai: 6.3.0
++      es-module-lexer: 2.3.2
++      expect-type: 1.4.0
++      magic-string: 1.4.5
++      obug: 3.0.0
++      picomatch: 4.0.7
++      std-env: 4.3.0
++      tinybench: 6.2.5
++      tinyexec: 1.5.1
++      tinyglobby: 0.2.17
++      vite: 6.4.6
++      why-is-node-running: 3.2.1
++    transitivePeerDependencies:
++      - msw
++
+   which@2.0.2:
+     dependencies:
+       isexe: 2.0.0
+ 
++  why-is-node-running@3.2.1: {}
++
+   word-wrap@1.2.5: {}
+ 
+   yallist@3.1.1: {}
+diff --git a/reports/a3/test-fixed.log b/reports/a3/test-fixed.log
+new file mode 100644
+index 0000000..a273e4d
+--- /dev/null
++++ b/reports/a3/test-fixed.log
+@@ -0,0 +1,13 @@
++
++> chesspath@ test <repo>
++> vitest run
++
++
++ RUN  v5.1.2 <repo>
++
++
++ Test Files  10 passed (10)
++      Tests  10 passed (10)
++   Start at  15:56:38
++   Duration  660ms (import 40%, transform 29%, worker 24%, tests 7%, environment 1%)
++
+diff --git a/reports/a3/test-red-demo.log b/reports/a3/test-red-demo.log
+new file mode 100644
+index 0000000..422b609
+--- /dev/null
++++ b/reports/a3/test-red-demo.log
+@@ -0,0 +1,39 @@
++
++> chesspath@ test <repo>
++> vitest run
++
++
++ RUN  v5.1.2 <repo>
++
++ ❯ packages/chess-core/src/intentional-fail.test.ts (1 test | 1 failed) 20ms
++   ❯ intentional failure demo (A3 AC: red test blocks merge) (1)
++     × is wrong on purpose 16ms
++
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++
++ FAIL  packages/chess-core/src/intentional-fail.test.ts > intentional failure demo (A3 AC: red test blocks merge) > is wrong on purpose
++AssertionError: expected 2 to be 3 // Object.is equality
++
++- Expected
+++ Received
++
++- 3
+++ 2
++
++ ❯ packages/chess-core/src/intentional-fail.test.ts:5:19
++      3| describe("intentional failure demo (A3 AC: red test blocks merge)", ()…
++      4|   it("is wrong on purpose", () => {
++      5|     expect(1 + 1).toBe(3);
++       |                   ^
++      6|   });
++      7| });
++
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
++
++
++ Test Files  1 failed | 10 passed (11)
++      Tests  1 failed | 10 passed (11)
++   Start at  15:56:28
++   Duration  953ms (import 39%, transform 32%, worker 19%, tests 9%, environment 1%)
++
++ ELIFECYCLE  Test failed. See above for more details.
+diff --git a/tools/ci/check-report-paths.mjs b/tools/ci/check-report-paths.mjs
+new file mode 100644
+index 0000000..81a573a
+--- /dev/null
++++ b/tools/ci/check-report-paths.mjs
+@@ -0,0 +1,43 @@
++// Warns (does not fail the build) when a committed reports/ evidence file
++// contains an absolute path tied to one developer's machine (Windows drive
++// paths, or a Unix home directory other than the CI runner's own).
++// Repo is public: such paths should read `<repo>` instead. Old evidence
++// predating this rule is left as-is; this only flags new/changed files.
++import { execFileSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++
++const WINDOWS_DRIVE = /[A-Za-z]:\\/;
++const FOREIGN_HOME = /\/(?:home|Users)\/(?!runner\/)[^/]+\//;
++
++const trackedReportFiles = execFileSync("git", ["ls-files", "reports/"], {
++  encoding: "utf-8",
++})
++  .split("\n")
++  .filter(Boolean);
++
++let flagged = 0;
++for (const file of trackedReportFiles) {
++  let content;
++  try {
++    content = readFileSync(file, "utf-8");
++  } catch {
++    continue; // binary or unreadable, skip
++  }
++  const lines = content.split("\n");
++  lines.forEach((line, i) => {
++    if (WINDOWS_DRIVE.test(line) || FOREIGN_HOME.test(line)) {
++      flagged++;
++      console.log(
++        `::warning file=${file},line=${i + 1}::Absolute local-machine path in evidence log — use <repo> instead.`,
++      );
++    }
++  });
++}
++
++if (flagged > 0) {
++  console.log(
++    `${flagged} line(s) with an absolute local-machine path in reports/.`,
++  );
++} else {
++  console.log("No absolute local-machine paths found in reports/.");
++}
+diff --git a/tools/ci/pr-size.mjs b/tools/ci/pr-size.mjs
+new file mode 100644
+index 0000000..764a1ba
+--- /dev/null
++++ b/tools/ci/pr-size.mjs
+@@ -0,0 +1,40 @@
++// Prints the hand-written code/config line count of a PR (ADR-007 counting
++// rule) and warns, without failing the build, when it exceeds 400 lines.
++// Usage: node tools/ci/pr-size.mjs <base-sha>
++import { execFileSync } from "node:child_process";
++
++const base = process.argv[2];
++if (!base) {
++  console.error("Usage: node tools/ci/pr-size.mjs <base-sha>");
++  process.exit(0);
++}
++
++// ADR-007 #2-3: lockfile, reports/ evidence, and design data (data/**,
++// locales/**, tests/fixtures/**/*.json) are excluded from the 400-line cap.
++const excludePathspecs = [
++  ":!pnpm-lock.yaml",
++  ":!reports/**",
++  ":!data/**",
++  ":!locales/**",
++  ":!tests/fixtures/**/*.json",
++];
++
++const diffOutput = execFileSync(
++  "git",
++  ["diff", "--numstat", `${base}...HEAD`, "--", ".", ...excludePathspecs],
++  { encoding: "utf-8" },
++);
++
++let total = 0;
++for (const line of diffOutput.split("\n").filter(Boolean)) {
++  const [added, deleted] = line.split("\t");
++  if (added === "-" || deleted === "-") continue; // binary file
++  total += Number(added) + Number(deleted);
++}
++
++console.log(`PR size (code/config, ADR-007 counting): ${total} lines`);
++if (total > 400) {
++  console.log(
++    `::warning::PR size is ${total} lines of code/config, over the 400-line guideline (ADR-007). Not blocking — TD decides case by case.`,
++  );
++}
+diff --git a/vitest.config.ts b/vitest.config.ts
+new file mode 100644
+index 0000000..5279112
+--- /dev/null
++++ b/vitest.config.ts
+@@ -0,0 +1,8 @@
++import { defineConfig } from "vitest/config";
++
++export default defineConfig({
++  test: {
++    include: ["packages/*/src/**/*.test.ts", "apps/*/src/**/*.test.ts"],
++    exclude: ["**/node_modules/**", "**/dist/**"],
++  },
++});
