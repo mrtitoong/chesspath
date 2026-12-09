@@ -1,3 +1,4 @@
+# Tái tạo: python tools/generate_c12_content.py && pnpm exec prettier --write data/content
 import json
 import os
 
@@ -206,14 +207,18 @@ write("content/level-0/lessons/l0-board-01.json", {
 # LESSON 2 — "Cách đặt quân cờ ban đầu"
 # ---------------------------------------------------------------------------
 
-FEN_L2_EX1 = "k7/8/8/8/8/8/8/7K w - - 0 1"
+# FEN_L2_EX1: không có Vua Trắng trên bàn (Vua lấy từ khay qua placePiece) — sửa theo TDD v1.7 §15.1.1
+# sau khi Khoa phát hiện bản cũ (move h1->e1, boardMode standard) không giải được: Vua chỉ đi 1 ô,
+# chess-core từ chối nước h1e1 (phát hiện khi review PR #5).
+FEN_L2_EX1 = "4k3/pppppppp/8/8/8/8/PPPPPPPP/8 w - - 0 1"
 FEN_L2_AMBIENT = "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1"
 FEN_L2_ILLUSTRATION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 l2_exercises = [
-    ex_move("l0-setup-02-ex1", FEN_L2_EX1, "Vua Trắng đang đứng sai ở h1. Hãy đưa Vua về đúng ô ban đầu của nó.",
-            ["h1e1"], "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu, tại ô e1.",
-            "Đúng rồi, Vua Trắng về đúng ô e1!", "Chưa đúng, thử lại nhé!"),
+    ex_move("l0-setup-02-ex1", FEN_L2_EX1, "Đặt Vua Trắng vào đúng ô ban đầu.", None,
+            "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu, tại ô e1.",
+            "Đúng rồi, Vua Trắng ở đúng ô e1!", "Chưa đúng, thử lại nhé!",
+            place_piece="K", squares=["e1"], board_mode="teaching"),
     ex_move("l0-setup-02-ex2", FEN_L2_AMBIENT, "Đặt Hậu Trắng vào đúng ô ban đầu.", None,
             "Hậu đứng cạnh Vua, về phía cột d.",
             "Chính xác, Hậu Trắng ở d1!", "Chưa đúng, thử lại nhé!",
