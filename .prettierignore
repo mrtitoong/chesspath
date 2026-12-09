@@ -4,3 +4,4 @@ pnpm-lock.yaml
 reports/
 *.patch
 results.sarif
+tests/fixtures/**/*.json

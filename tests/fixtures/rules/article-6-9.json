@@ -1,0 +1,170 @@
+[
+  {
+    "id": "a69-timeout-w-opponent-queen",
+    "group": "article-6-9",
+    "fen": "q3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+Hậu, đủ lực chiếu bí bằng một số chuỗi nước đi hợp lệ -> Trắng thua."
+  },
+  {
+    "id": "a69-timeout-b-opponent-rook",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Xe, đủ lực chiếu bí -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-w-opponent-bare-king",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen chỉ còn Vua trơ, không thể chiếu bí bằng bất kỳ chuỗi nước đi nào -> hòa, bất kể vật chất của Trắng."
+  },
+  {
+    "id": "a69-timeout-b-opponent-bishop-only",
+    "group": "article-6-9",
+    "fen": "4k2q/8/8/8/8/8/8/B3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng chỉ còn Vua+Tượng (không đủ lực chiếu bí dưới mọi chuỗi nước đi) -> hòa dù Đen còn Hậu."
+  },
+  {
+    "id": "a69-timeout-w-opponent-knight-only",
+    "group": "article-6-9",
+    "fen": "n3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen chỉ còn Vua+Mã (không đủ lực chiếu bí) -> hòa."
+  },
+  {
+    "id": "a69-timeout-b-opponent-two-bishops-same-color",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/B1B1K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+2 Tượng cùng màu ô (a1, c1 cùng ô sáng) — không thể tạo ra thế chiếu bí vì mọi quân chỉ phủ 1 màu ô -> hòa."
+  },
+  {
+    "id": "a69-timeout-w-opponent-two-bishops-opposite-color",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/2bbK3 b - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+2 Tượng khác màu ô (a1 ô tối, c1 ô sáng) -> ĐỦ lực chiếu bí (kỹ thuật chiếu bí 2 Tượng chuẩn) -> Trắng thua. Đối chứng với a69-timeout-b-opponent-two-bishops-same-color: engine phải phân biệt màu ô Tượng, không chỉ đếm số lượng (nhiều thư viện mã nguồn mở, ví dụ hàm has_insufficient_material của python-chess, gộp chung 2 trường hợp và báo sai case này — cần Nam/Khoa xác nhận engine của ta xử lý đúng)."
+  },
+  {
+    "id": "a69-timeout-b-opponent-rook-and-pawn",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Xe+Tốt+Vua, đủ lực chiếu bí -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-w-flagged-side-has-queen-and-rook",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/b2QKR2 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ dù còn Hậu+Xe — vật chất của bên hết giờ KHÔNG liên quan, chỉ xét lực của ĐỐI THỦ; Đen chỉ còn Vua+Tượng, không đủ lực chiếu bí -> hòa."
+  },
+  {
+    "id": "a69-timeout-w-opponent-two-knights",
+    "group": "article-6-9",
+    "fen": "nn2k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+2 Mã. Luật xét theo bất kỳ chuỗi nước đi hợp lệ nào, kể cả chơi vụng về nhất (even with the most unskilled play) -> 2 Mã có thể phối hợp (với sự hợp tác/vụng về của Vua Trắng) tạo ra một thế chiếu bí (kiểu helpmate), nên vẫn tính ĐỦ lực -> Trắng thua, mặc dù 2 Mã KHÔNG thể ÉP chiếu bí trước đối thủ chơi đúng (khác khái niệm 'forced mate', để phân biệt với trường hợp Vua+1 Mã không đủ lực ở a69-timeout-w-opponent-knight-only). python-chess has_insufficient_material cũng xác nhận sufficient cho tổ hợp này, nhất quán với phân tích."
+  },
+  {
+    "id": "a69-timeout-b-opponent-bishop-and-knight",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/BN2K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Tượng+Mã — tổ hợp 2 quân nhẹ KHÁC loại đủ lực ÉP chiếu bí theo kỹ thuật chuẩn (khác hẳn trường hợp chỉ có 1 Tượng hoặc 1 Mã riêng lẻ, đều KHÔNG đủ lực ở các case *-bishop-only / *-knight-only) -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-b-opponent-lone-pawn-promotable",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng chỉ còn Vua+1 Tốt (đường thăng cấp e2-e8 không bị cản) — một Tốt đơn vẫn ĐỦ lực vì có thể thăng Hậu rồi chiếu bí theo luật, dù hiện tại CHƯA thăng cấp -> Đen thua. Ca 'cố tình phá' cho engine lầm tưởng trái với trực giác thông thường 'chỉ có 1 Tốt = không đủ lực'."
+  },
+  {
+    "id": "a69-timeout-b-opponent-blocked-pawn-still-sufficient",
+    "group": "article-6-9",
+    "fen": "8/8/8/8/8/k7/P7/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Tốt a2, Tốt đang bị chính Vua Đen (a3) chặn ngay trước mặt — nhưng Điều 6.9 xét theo BẤT KỲ chuỗi nước đi hợp lệ nào (Vua Đen không thể mãi đứng chặn vĩnh viễn), nên Tốt vẫn tính ĐỦ lực (có thể thăng cấp) -> Đen thua. Ca 'cố tình phá': engine chỉ xét trạng thái bị chặn HIỆN TẠI (false negative, báo sai 'không đủ lực') sẽ sai ở case này."
+  },
+  {
+    "id": "a69-timeout-w-both-bare-kings",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; cả hai bên chỉ còn Vua trơ (không bên nào còn quân nào khác) -> rõ ràng KHÔNG bên nào đủ lực chiếu bí dưới bất kỳ chuỗi nước đi nào -> hòa. Ca nền (sanity check) đối chứng với các case có ít nhất 1 quân ở mỗi bên."
+  }
+]

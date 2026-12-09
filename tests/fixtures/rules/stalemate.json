@@ -1,0 +1,114 @@
+[
+  {
+    "id": "sm-corner-a8-queen",
+    "group": "stalemate",
+    "fen": "k7/8/1QK5/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước cổ điển góc a8: Hậu trắng b6 khống chế a7/b7/b8, Vua trắng c6 hỗ trợ, Vua đen không bị chiếu. (Sửa lỗi tự kiểm: bản trước đặt Hậu/Vua ở hàng 3, quá xa a8 — đã dời lên hàng 6.)"
+  },
+  {
+    "id": "sm-corner-h8-queen",
+    "group": "stalemate",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc h8 (đối xứng gương với a8), Hậu trắng g6 khống chế g7/g8/h7. (Sửa lỗi tự kiểm tương tự bản a8.)"
+  },
+  {
+    "id": "sm-corner-a1-queen",
+    "group": "stalemate",
+    "fen": "8/8/8/8/8/1QK5/8/k7 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc a1 (đối xứng gương với a8 theo hàng), Hậu trắng b3 khống chế a2/b1/b2."
+  },
+  {
+    "id": "sm-corner-h1-queen",
+    "group": "stalemate",
+    "fen": "8/8/8/8/8/5KQ1/8/7k b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc h1, Hậu trắng g3 khống chế g1/g2/h2."
+  },
+  {
+    "id": "sm-edge-a5-queen",
+    "group": "stalemate",
+    "fen": "8/8/2Q5/k1K5/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước ở cạnh bàn cờ (không phải góc) a5: Vua trắng c5 khống chế b4/b5/b6, Hậu trắng c6 khống chế a4 (chéo) và a6 (hàng 6)."
+  },
+  {
+    "id": "sm-edge-h5-queen",
+    "group": "stalemate",
+    "fen": "8/8/5Q2/5K1k/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước cạnh bàn cờ h5 (đối xứng gương với a5)."
+  },
+  {
+    "id": "sm-edge-e8-two-rooks",
+    "group": "stalemate",
+    "fen": "4k3/R5K1/8/8/8/8/8/3R4 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước cạnh bàn cờ e8 (5 ô thoát) dùng 2 Xe + Vua: Xe a7 khống chế hàng 7, Xe d1 khống chế cột d, Vua g7 khống chế f7/f8."
+  },
+  {
+    "id": "sm-king-pawn-classic",
+    "group": "stalemate",
+    "fen": "7k/5K2/6P1/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Bẫy hết nước cổ điển Vua+Tốt: Vua trắng f7 khống chế g7/g8, Tốt g6 khống chế h7."
+  },
+  {
+    "id": "sm-corner-a8-rook-king",
+    "group": "stalemate",
+    "fen": "k7/8/K7/1R6/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc a8 dùng Xe+Vua: Vua trắng a6 khống chế a7/b7, Xe trắng b5 khống chế cột b (b7,b8), không cắt ngang hàng 8 nên không chiếu. (Sửa lỗi tự kiểm: bản trước đặt Vua/Xe ở hàng 6/1, quá xa và không khống đủ 3 ô thoát.)"
+  },
+  {
+    "id": "sm-corner-h1-rook-king",
+    "group": "stalemate",
+    "fen": "8/8/8/8/6R1/7K/8/7k b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc h1 dùng Xe+Vua (đối xứng gương với a8 bản Xe+Vua, lật cả hàng và cột). (Sửa lỗi tự kiểm tương tự bản a8.)"
+  },
+  {
+    "id": "sm-corner-a1-rook-king",
+    "group": "stalemate",
+    "fen": "8/8/8/8/1R6/K7/8/k7 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc a1 dùng Xe+Vua (đối xứng gương theo hàng với bản a8). (Sửa lỗi tự kiểm tương tự bản a8.)"
+  },
+  {
+    "id": "sm-corner-h8-rook-king",
+    "group": "stalemate",
+    "fen": "7k/8/7K/6R1/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc h8 dùng Xe+Vua (đối xứng gương theo cột với bản a8). (Sửa lỗi tự kiểm tương tự bản a8.)"
+  },
+  {
+    "id": "sm-extra-piece-pawn-knight",
+    "group": "stalemate",
+    "fen": "k7/1p1N4/1K6/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước có quân phụ: Vua đen a8 và Tốt đen b7 đều không còn nước đi nào (Tốt bị Vua trắng b6 chặn thẳng, không có mục tiêu bắt chéo; Mã trắng d7 khống chế b8; Vua trắng b6 khống chế a7), không bị chiếu."
+  },
+  {
+    "id": "sm-edge-e1-queen-king",
+    "group": "stalemate",
+    "fen": "8/8/8/8/8/5Q2/2K5/4k3 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước cạnh bàn cờ e1 (5 ô thoát): Vua trắng c2 khống chế d1/d2, Hậu trắng f3 khống chế e2/f1/f2, không quân nào chiếu trực tiếp e1."
+  },
+  {
+    "id": "sm-edge-e8-queen-king",
+    "group": "stalemate",
+    "fen": "4k3/2K5/5Q2/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước cạnh bàn cờ e8: Vua trắng c7 khống chế d7, Hậu trắng f6 khống chế d8/e7/f7/f8 qua đường chéo và cột f."
+  },
+  {
+    "id": "sm-corner-a8-bishop-knight",
+    "group": "stalemate",
+    "fen": "k7/8/B1N5/8/8/8/8/7K b - - 0 1",
+    "expect": { "status": "stalemate" },
+    "source": "Hết nước góc a8 dùng Tượng+Mã: Mã trắng c6 khống chế a7/b8, Tượng trắng a6 khống chế b7 theo đường chéo a6-b7-c8."
+  }
+]
