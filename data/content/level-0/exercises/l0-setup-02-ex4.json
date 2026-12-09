@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-ex4",
+  "fen": "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Đặt Mã Đen (gần Hậu) vào đúng ô ban đầu."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Mã đứng cạnh Xe, phía trong một chút."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Giỏi lắm, Mã Đen ở b8!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  },
+  "placePiece": "n",
+  "correct": {
+    "squares": ["b8"]
+  }
+}

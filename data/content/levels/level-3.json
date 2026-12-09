@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-3",
+  "order": 3,
+  "title": {
+    "vi": "Cấp 3 — Khai cuộc & kế hoạch"
+  },
+  "eloRange": {
+    "min": 850,
+    "max": 1050
+  },
+  "tier": "free",
+  "audience": "kids7plus",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 12,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-2",
+    "passPercent": 80
+  }
+}

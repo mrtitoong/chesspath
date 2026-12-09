@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-test2",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô b7."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["b7"]
+  },
+  "hint": {
+    "vi": "Cột b là cột thứ 2. Hàng 7 gần phía trên."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Chính xác, đó là b7!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

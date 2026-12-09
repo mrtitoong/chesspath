@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-9",
+  "order": 9,
+  "title": {
+    "vi": "Cấp 9 — 2000+"
+  },
+  "eloRange": {
+    "min": 2000,
+    "max": null
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 10,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-8",
+    "passPercent": 80
+  }
+}

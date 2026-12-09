@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex4",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô d4."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["d4"]
+  },
+  "hint": {
+    "vi": "d4 nằm ngay giữa bàn cờ, lệch một chút sang trái."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Giỏi lắm, đúng d4!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

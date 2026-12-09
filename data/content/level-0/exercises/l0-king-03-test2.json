@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03-test2",
+  "fen": "k7/8/8/3K4/8/8/8/8 w - - 0 1",
+  "boardMode": "standard",
+  "prompt": {
+    "vi": "Đưa Vua từ d5 đến e4."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Vua đi 1 ô theo đường chéo xuống bên phải."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Chính xác!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  },
+  "correct": {
+    "steps": [
+      {
+        "accepted": ["d5e4"]
+      }
+    ]
+  }
+}

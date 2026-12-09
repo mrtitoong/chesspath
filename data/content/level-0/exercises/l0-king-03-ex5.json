@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03-ex5",
+  "fen": "k7/8/8/8/4K3/8/8/8 w - - 0 1",
+  "boardMode": "standard",
+  "prompt": {
+    "vi": "Vua có đi xa được 2 ô trong 1 lượt không?"
+  },
+  "type": "true_false",
+  "options": {
+    "true": {
+      "vi": "Đúng"
+    },
+    "false": {
+      "vi": "Sai"
+    }
+  },
+  "correct": {
+    "answer": false
+  },
+  "hint": {
+    "vi": "Vua chỉ đi đúng 1 ô mỗi lượt."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng, Vua chỉ đi 1 ô!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, nhớ lại luật nhé!"
+    }
+  }
+}

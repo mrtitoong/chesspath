@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-6",
+  "order": 6,
+  "title": {
+    "vi": "Cấp 6 — Tiền trung cấp cao"
+  },
+  "eloRange": {
+    "min": 1450,
+    "max": 1700
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 12,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-5",
+    "passPercent": 80
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-test2",
+  "fen": "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Đặt Mã Trắng (gần Vua) vào đúng ô ban đầu."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Mã gần Vua đứng cạnh Tượng, về phía cột g."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, Mã Trắng (gần Vua) ở g1!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  },
+  "placePiece": "N",
+  "correct": {
+    "squares": ["g1"]
+  }
+}

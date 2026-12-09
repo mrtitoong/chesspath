@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02",
+  "levelId": "level-0",
+  "order": 2,
+  "contentVersion": 1,
+  "title": {
+    "vi": "Cách đặt quân cờ ban đầu"
+  },
+  "estimatedMinutes": 10,
+  "explanation": [
+    {
+      "type": "text",
+      "text": {
+        "vi": "Trước khi chơi, mỗi bên xếp 16 quân vào 2 hàng gần mình. Hàng quân to (Xe, Mã, Tượng, Hậu, Vua) đứng ở hàng 1 (Trắng) và hàng 8 (Đen), theo đúng thứ tự: Xe - Mã - Tượng - Hậu - Vua - Tượng - Mã - Xe. Hàng Tốt đứng ở hàng 2 (Trắng) và hàng 7 (Đen)."
+      }
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+    }
+  ],
+  "exerciseIds": [
+    "l0-setup-02-ex1",
+    "l0-setup-02-ex2",
+    "l0-setup-02-ex3",
+    "l0-setup-02-ex4",
+    "l0-setup-02-ex5",
+    "l0-setup-02-ex6"
+  ],
+  "test": {
+    "exerciseIds": [
+      "l0-setup-02-test1",
+      "l0-setup-02-test2",
+      "l0-setup-02-test3"
+    ],
+    "blocking": false,
+    "hintsAllowed": false
+  },
+  "review": {
+    "status": "draft",
+    "reviewer": "Hà"
+  },
+  "references": [
+    "docs/gdd/first-playable.md#bài-2",
+    "docs/gdd/curriculum.md#cấp-0"
+  ]
+}

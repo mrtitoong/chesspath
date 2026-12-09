@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-ex1",
+  "fen": "k7/8/8/8/8/8/8/7K w - - 0 1",
+  "boardMode": "standard",
+  "prompt": {
+    "vi": "Vua Trắng đang đứng sai ở h1. Hãy đưa Vua về đúng ô ban đầu của nó."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Vua Trắng luôn đứng ở hàng 1, ngay giữa, cạnh Hậu, tại ô e1."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, Vua Trắng về đúng ô e1!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  },
+  "correct": {
+    "steps": [
+      {
+        "accepted": ["h1e1"]
+      }
+    ]
+  }
+}

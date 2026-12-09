@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex3",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô h8."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["h8"]
+  },
+  "hint": {
+    "vi": "Cột h là cột cuối bên phải. Hàng 8 là hàng trên cùng."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Tuyệt vời, đúng ô h8!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

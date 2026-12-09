@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-ex3",
+  "fen": "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Đặt Xe Trắng (bên trái) vào đúng ô ban đầu."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Xe luôn đứng ở 2 góc của hàng 1."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, Xe ở a1!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  },
+  "placePiece": "R",
+  "correct": {
+    "squares": ["a1"]
+  }
+}
