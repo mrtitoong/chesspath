@@ -1,0 +1,67 @@
+{
+  "roadmap": {
+    "title": "Lộ trình",
+    "level0": {
+      "name": "Cấp 0 — Làm quen"
+    },
+    "level": {
+      "locked_tooltip": "Cấp này sẽ mở khi bạn hoàn thành Cấp 0",
+      "progress_label": "{{current}}/{{total}} bài (bản thử)"
+    }
+  },
+  "lesson": {
+    "header": {
+      "back": "← Lộ trình",
+      "title": "Bài {{n}}/3: {{lessonName}}"
+    }
+  },
+  "lesson1": {
+    "name": "Bàn cờ: hàng, cột, ô sáng/ô tối",
+    "explanation": "Bàn cờ vua có 64 ô vuông nhỏ. Có 8 hàng ngang và 8 cột dọc. Ô có hai màu, sáng và tối, xếp xen nhau. Mỗi ô có một cái tên, ví dụ ô \"e4\"."
+  },
+  "lesson2": {
+    "name": "Cách đặt quân cờ ban đầu",
+    "explanation": "Trước khi chơi, mỗi bên xếp 16 quân vào 2 hàng gần mình. Hàng quân to đứng ở hàng 1 và hàng 8. Hàng Tốt đứng ở hàng 2 và hàng 7."
+  },
+  "lesson3": {
+    "name": "Quân Vua đi như thế nào",
+    "explanation": "Vua là quân quan trọng nhất. Mất Vua là thua cả ván! Vua đi được 1 ô, theo mọi hướng. Vua không được đi vào ô đang bị quân đối phương kiểm soát."
+  },
+  "exercise": {
+    "hint_button": "Gợi ý",
+    "feedback": {
+      "generic_wrong": "Chưa đúng, thử lại nhé!"
+    },
+    "next_button": "Tiếp"
+  },
+  "quiz": {
+    "title": "Bài kiểm tra — Cấp 0 (bản thử)",
+    "question_counter": "Câu {{current}}/10",
+    "submit_button": "Nộp bài",
+    "result": {
+      "score": "Bạn đúng {{score}}/10 câu",
+      "pass_title": "Bạn đã học xong phần đầu của Cấp 0!",
+      "pass_subtitle": "Các bài tiếp theo đang được chuẩn bị.",
+      "retry_button": "Làm lại",
+      "practice_button": "Trận thực hành"
+    }
+  },
+  "practice": {
+    "header": {
+      "title": "Trận thực hành — AI mức 1"
+    },
+    "button": {
+      "offer_draw": "Đề nghị hòa",
+      "resign": "Xin thua"
+    }
+  },
+  "result": {
+    "win": "Bạn đã thắng!",
+    "loss": "Bạn đã thua.",
+    "draw": "Ván cờ hòa.",
+    "button": {
+      "play_again": "Chơi lại",
+      "back_to_roadmap": "Về Lộ trình"
+    }
+  }
+}
