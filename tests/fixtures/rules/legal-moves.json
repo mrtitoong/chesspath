@@ -1,0 +1,334 @@
+[
+  {
+    "id": "lm-pin-rook-file",
+    "group": "legal-moves",
+    "fen": "4k3/8/8/8/4r3/8/8/4R2K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["e5", "e6", "e7", "e3", "e2", "e1"],
+        "rejected": ["d4", "f4"]
+      }
+    },
+    "source": "Ghim theo cột bởi Xe trắng e1 — Xe đen e4 chỉ được đi trên cột e (kể cả ăn quân ghim ở e1)."
+  },
+  {
+    "id": "lm-pin-rook-rank",
+    "group": "legal-moves",
+    "fen": "8/8/8/8/R3r2k/8/8/7K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["a4", "b4", "c4", "d4", "f4", "g4"],
+        "rejected": ["e5", "e3"]
+      }
+    },
+    "source": "Ghim theo hàng ngang bởi Xe trắng a4 — Xe đen e4 chỉ được đi trên hàng 4. (Sửa tự kiểm Hà, khớp chess.js: accepted bản cũ thiếu c4/d4/g4 — mọi ô trống trên hàng 4 từ a4 (ăn Xe) đến g4 (chặn bởi Vua đen h4) đều hợp lệ.)"
+  },
+  {
+    "id": "lm-pin-bishop-diag",
+    "group": "legal-moves",
+    "fen": "7k/8/8/8/3b4/8/8/B6K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d4",
+        "accepted": ["a1", "b2", "c3", "e5", "f6", "g7"],
+        "rejected": ["c5", "f2"]
+      }
+    },
+    "source": "Ghim theo đường chéo a1-h8 bởi Tượng trắng a1 — Tượng đen d4 chỉ được đi trên đường chéo đó. (Sửa tự kiểm Hà, khớp chess.js: accepted bản cũ thiếu f6/g7 — cả đường chéo a1-h8 trống tới sát Vua đen h8 đều hợp lệ.)"
+  },
+  {
+    "id": "lm-pin-queen-file-knight",
+    "group": "legal-moves",
+    "fen": "4k3/8/8/8/4n3/8/8/K3Q3 b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": [],
+        "rejected": ["c3", "c5", "d2", "d6", "f2", "f6", "g3", "g5"]
+      }
+    },
+    "source": "Ghim theo cột bởi Hậu trắng e1 — Mã đen e4 bị ghim hoàn toàn (mọi nước Mã đều lệch cột e), không còn nước đi hợp lệ."
+  },
+  {
+    "id": "lm-pin-queen-file-queen",
+    "group": "legal-moves",
+    "fen": "4k3/8/8/8/4q3/8/8/K3Q3 b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["e1", "e2", "e3", "e5", "e6", "e7"],
+        "rejected": ["d3", "f5", "a4"]
+      }
+    },
+    "source": "Ghim theo cột bởi Hậu trắng e1 — Hậu đen e4 chỉ được đi dọc cột e, không được đi chéo/ngang dù Hậu đi được nhiều hướng. (Sửa tự kiểm Hà, khớp chess.js: accepted bản cũ thiếu e6/e7 — cả cột e trống tới sát Vua đen e8 đều hợp lệ.)"
+  },
+  {
+    "id": "lm-pin-pawn-diag",
+    "group": "legal-moves",
+    "fen": "4k3/8/8/8/4p3/5N2/8/4R2K b - - 0 1",
+    "expect": {
+      "legalMoves": { "from": "e4", "accepted": ["e3"], "rejected": ["f3"] }
+    },
+    "source": "Tốt đen e4 bị ghim theo cột e bởi Xe trắng e1 — không được bắt chéo sang f3 dù có Mã trắng để bắt, chỉ được đẩy thẳng e3."
+  },
+  {
+    "id": "lm-check-block",
+    "group": "legal-moves",
+    "fen": "k7/8/8/8/4r3/R7/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": { "from": "a3", "accepted": ["e3"] },
+      "status": "check"
+    },
+    "source": "Vua trắng bị chiếu bởi Xe đen e5 theo cột e — Xe trắng a3 chặn hợp lệ bằng cách vào e3."
+  },
+  {
+    "id": "lm-check-capture",
+    "group": "legal-moves",
+    "fen": "k7/8/8/8/8/3n4/8/3RK3 w - - 0 1",
+    "expect": {
+      "legalMoves": { "from": "d1", "accepted": ["d3"] },
+      "status": "check"
+    },
+    "source": "Vua trắng bị chiếu bởi Mã đen d3 — Xe trắng d1 ăn quân chiếu là cách thoát hợp lệ."
+  },
+  {
+    "id": "lm-check-king-move",
+    "group": "legal-moves",
+    "fen": "k7/8/8/8/8/3n4/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1"],
+        "rejected": ["f2"]
+      },
+      "status": "check"
+    },
+    "source": "Chiếu bởi Mã không chặn được — Vua chỉ có thể di sang ô an toàn (f2 vẫn bị Mã kiểm soát)."
+  },
+  {
+    "id": "lm-double-check-rook-knight",
+    "group": "legal-moves",
+    "fen": "4r2k/8/8/8/8/3n4/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "f1"],
+        "rejected": ["e2", "f2"]
+      },
+      "status": "check"
+    },
+    "source": "Chiếu đôi (Xe cột e + Mã d3) — chỉ Vua được di chuyển, không quân nào chặn/ăn được cả hai."
+  },
+  {
+    "id": "lm-double-check-queen-bishop",
+    "group": "legal-moves",
+    "fen": "k7/8/8/q7/7b/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "e2", "f1"],
+        "rejected": ["d2", "f2"]
+      },
+      "status": "check"
+    },
+    "source": "Chiếu đôi (Hậu a5 theo chéo a5-e1 + Tượng h4 theo chéo h4-e1) — chỉ Vua được di chuyển."
+  },
+  {
+    "id": "lm-double-check-two-rooks",
+    "group": "legal-moves",
+    "fen": "4r2k/8/8/8/r3K3/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["d3", "d5", "f3", "f5"],
+        "rejected": ["e3", "e5", "d4", "f4"]
+      },
+      "status": "check"
+    },
+    "source": "Chiếu đôi hai Xe (cột e + hàng 4) — Vua chỉ còn 4 ô chéo an toàn."
+  },
+  {
+    "id": "lm-king-blocked-rook",
+    "group": "legal-moves",
+    "fen": "7k/8/8/8/3r4/2K5/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "c3",
+        "accepted": ["b2", "b3", "c2", "d4"],
+        "rejected": ["c4", "b4", "d3", "d2"]
+      }
+    },
+    "source": "Vua trắng không được đi vào ô bị Xe đen d4 kiểm soát (cả hàng 4 và cột d). (Sửa tự kiểm Hà, khớp chess.js: accepted bản cũ thiếu d4 — Vua được ăn luôn Xe đen đứng ở d4 vì không quân đen nào khác bảo vệ ô đó.)"
+  },
+  {
+    "id": "lm-king-blocked-bishop",
+    "group": "legal-moves",
+    "fen": "7k/8/8/4b3/8/1K6/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "b3",
+        "accepted": ["a2", "a3", "a4", "b4", "c2", "c4"],
+        "rejected": ["c3", "b2"]
+      }
+    },
+    "source": "Vua trắng không được đi vào ô bị Tượng đen e5 kiểm soát theo đường chéo a1-h8."
+  },
+  {
+    "id": "lm-king-blocked-knight",
+    "group": "legal-moves",
+    "fen": "7k/8/8/3n4/8/3K4/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d3",
+        "accepted": ["c2", "c4", "d2", "d4", "e2", "e4"],
+        "rejected": ["c3", "e3"]
+      }
+    },
+    "source": "Vua trắng không được đi vào ô bị Mã đen d5 kiểm soát."
+  },
+  {
+    "id": "lm-king-blocked-queen",
+    "group": "legal-moves",
+    "fen": "7k/8/8/8/5q2/8/2K5/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "c2",
+        "accepted": ["b1", "b2", "b3", "c3", "d1", "d3"],
+        "rejected": ["c1", "d2"]
+      }
+    },
+    "source": "Vua trắng không được đi vào ô bị Hậu đen f4 kiểm soát theo đường chéo."
+  },
+  {
+    "id": "lm-king-capture-defended-rook",
+    "group": "legal-moves",
+    "fen": "7k/8/8/4K3/4r3/8/8/1b6 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["d5", "d6", "f5", "f6"],
+        "rejected": ["e4", "e6", "f4", "d4"]
+      },
+      "status": "check"
+    },
+    "source": "Sửa lỗi tự kiểm (bản trước đặt Vua ở e1, cách Xe e4 ba hàng — không hề kề nhau, mâu thuẫn chính mô tả gốc): Vua trắng e5 bị chiếu bởi Xe đen e4 (kề cột e), không được ăn (Kxe4) vì e4 được Tượng đen b1 bảo vệ theo đường chéo b1-c2-d3-e4."
+  },
+  {
+    "id": "lm-king-capture-defended-pawn",
+    "group": "legal-moves",
+    "fen": "7k/2p5/3p4/3K4/8/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d5",
+        "accepted": ["e6", "c6", "e4", "d4", "c4"],
+        "rejected": ["d6", "c5", "e5"]
+      }
+    },
+    "source": "Sửa lỗi tự kiểm (bản trước ghi from: d4 nhưng Vua thật sự đứng ở d5 theo FEN): Vua trắng không được ăn Tốt đen d6 vì Tốt đó được Tốt đen c7 bảo vệ theo đường chéo bắt quân."
+  },
+  {
+    "id": "lm-kings-adjacent",
+    "group": "legal-moves",
+    "fen": "8/8/4k3/8/4K3/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["d4", "f4", "d3", "e3", "f3"],
+        "rejected": ["e5", "d5", "f5"]
+      }
+    },
+    "source": "Hai Vua không được đứng kề nhau — Vua trắng không được đi vào ô kề Vua đen e6."
+  },
+  {
+    "id": "lm-pawn-blocked-forward",
+    "group": "legal-moves",
+    "fen": "7k/8/8/4n3/4P3/8/8/K7 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": [],
+        "rejected": ["e5", "d5", "f5"]
+      }
+    },
+    "source": "Tốt trắng e4 bị Mã đen e5 chặn thẳng phía trước — không được 'ăn' quân cản thẳng, không có mục tiêu bắt chéo, nên không còn nước đi hợp lệ."
+  },
+  {
+    "id": "lm-king-capture-checking-rook",
+    "group": "legal-moves",
+    "fen": "7k/8/8/4K3/4r3/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["f6", "d6", "f5", "d5", "e4"],
+        "rejected": ["e6", "d4", "f4"]
+      },
+      "status": "check"
+    },
+    "source": "Sửa lỗi tự kiểm (bản trước đặt Vua ở e1, cách Xe e4 ba hàng, không hề kề nhau nên Kxe4 không thể là lựa chọn thật): Vua trắng e5 được ăn Xe đen e4 đang chiếu (kề cột e) vì không quân nào khác bảo vệ Xe đó; e6/d4/f4 vẫn bị Xe khống chế theo cột e / hàng 4."
+  },
+  {
+    "id": "lm-pin-rook-zero-diag",
+    "group": "legal-moves",
+    "fen": "7k/8/8/8/3r4/8/8/B6K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d4",
+        "accepted": [],
+        "rejected": ["d1", "d8", "a4", "h4"]
+      }
+    },
+    "source": "Xe đen d4 bị Tượng trắng a1 ghim theo đường chéo a1-h8 — Xe không có nước đi hợp lệ nào vì Xe không đi chéo được."
+  },
+  {
+    "id": "lm-king-blocked-pawn",
+    "group": "legal-moves",
+    "fen": "7k/8/8/4p3/8/4K3/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e3",
+        "accepted": ["d2", "d3", "e2", "e4", "f2", "f3"],
+        "rejected": ["d4", "f4"]
+      }
+    },
+    "source": "Vua trắng không được đi vào ô bị Tốt đen e5 kiểm soát (hai ô chéo phía trước của Tốt)."
+  },
+  {
+    "id": "lm-pin-bishop-zero-rank",
+    "group": "legal-moves",
+    "fen": "8/8/8/8/R3b2k/8/8/7K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": [],
+        "rejected": ["d5", "f5", "d3", "f3", "c6", "g6", "c2", "g2"]
+      }
+    },
+    "source": "Tượng đen e4 bị Xe trắng a4 ghim theo hàng ngang 4 — không còn nước đi hợp lệ vì Tượng không đi ngang được."
+  },
+  {
+    "id": "lm-check-squeeze-one-escape",
+    "group": "legal-moves",
+    "fen": "r6k/8/8/8/8/3n4/8/K7 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "a1",
+        "accepted": ["b1"],
+        "rejected": ["a2", "b2"]
+      },
+      "status": "check"
+    },
+    "source": "Vua trắng góc a1 bị Xe đen a8 chiếu theo cột a, ô b2 bị Mã đen d3 kiểm soát — chỉ còn đúng 1 ô thoát (b1)."
+  },
+  {
+    "id": "lm-illegal-block-exposes-pin",
+    "group": "legal-moves",
+    "fen": "k3r3/8/8/8/7b/8/5B2/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": { "from": "f2", "rejected": ["e3"] },
+      "status": "check"
+    },
+    "source": "Vua trắng bị chiếu bởi Xe đen e8 theo cột e — Tượng trắng f2 không được lên e3 để chặn vì sẽ tự lộ Vua trước Tượng đen h4 (ghim f2-g3-h4-...e1)."
+  }
+]

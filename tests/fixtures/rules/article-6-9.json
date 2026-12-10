@@ -1,0 +1,230 @@
+[
+  {
+    "id": "a69-timeout-w-opponent-queen",
+    "group": "article-6-9",
+    "fen": "q3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+Hậu, đủ lực chiếu bí bằng một số chuỗi nước đi hợp lệ -> Trắng thua."
+  },
+  {
+    "id": "a69-timeout-b-opponent-rook",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Xe, đủ lực chiếu bí -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-w-opponent-bare-king",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen chỉ còn Vua trơ, không thể chiếu bí bằng bất kỳ chuỗi nước đi nào -> hòa, bất kể vật chất của Trắng."
+  },
+  {
+    "id": "a69-timeout-b-opponent-bishop-only",
+    "group": "article-6-9",
+    "fen": "4k2q/8/8/8/8/8/8/B3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng chỉ còn Vua+Tượng (không đủ lực chiếu bí dưới mọi chuỗi nước đi) -> hòa dù Đen còn Hậu."
+  },
+  {
+    "id": "a69-timeout-w-opponent-knight-only",
+    "group": "article-6-9",
+    "fen": "n3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen chỉ còn Vua+Mã (không đủ lực chiếu bí) -> hòa."
+  },
+  {
+    "id": "a69-timeout-b-opponent-two-bishops-same-color",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/B1B1K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+2 Tượng cùng màu ô (a1, c1 cùng ô sáng) — không thể tạo ra thế chiếu bí vì mọi quân chỉ phủ 1 màu ô -> hòa."
+  },
+  {
+    "id": "a69-timeout-w-opponent-two-bishops-opposite-color",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/2bbK3 b - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+2 Tượng khác màu ô (a1 ô tối, c1 ô sáng) -> ĐỦ lực chiếu bí (kỹ thuật chiếu bí 2 Tượng chuẩn) -> Trắng thua. Đối chứng với a69-timeout-b-opponent-two-bishops-same-color: engine phải phân biệt màu ô Tượng, không chỉ đếm số lượng (nhiều thư viện mã nguồn mở, ví dụ hàm has_insufficient_material của python-chess, gộp chung 2 trường hợp và báo sai case này — cần Nam/Khoa xác nhận engine của ta xử lý đúng)."
+  },
+  {
+    "id": "a69-timeout-b-opponent-rook-and-pawn",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Xe+Tốt+Vua, đủ lực chiếu bí -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-w-flagged-side-has-queen-and-rook",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/b2QKR2 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ dù còn Hậu+Xe — vật chất của bên hết giờ KHÔNG liên quan, chỉ xét lực của ĐỐI THỦ; Đen chỉ còn Vua+Tượng, không đủ lực chiếu bí -> hòa."
+  },
+  {
+    "id": "a69-timeout-w-opponent-two-knights",
+    "group": "article-6-9",
+    "fen": "nn2k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; Đen còn Vua+2 Mã. Luật xét theo bất kỳ chuỗi nước đi hợp lệ nào, kể cả chơi vụng về nhất (even with the most unskilled play) -> 2 Mã có thể phối hợp (với sự hợp tác/vụng về của Vua Trắng) tạo ra một thế chiếu bí (kiểu helpmate), nên vẫn tính ĐỦ lực -> Trắng thua, mặc dù 2 Mã KHÔNG thể ÉP chiếu bí trước đối thủ chơi đúng (khác khái niệm 'forced mate', để phân biệt với trường hợp Vua+1 Mã không đủ lực ở a69-timeout-w-opponent-knight-only). python-chess has_insufficient_material cũng xác nhận sufficient cho tổ hợp này, nhất quán với phân tích."
+  },
+  {
+    "id": "a69-timeout-b-opponent-bishop-and-knight",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/BN2K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Tượng+Mã — tổ hợp 2 quân nhẹ KHÁC loại đủ lực ÉP chiếu bí theo kỹ thuật chuẩn (khác hẳn trường hợp chỉ có 1 Tượng hoặc 1 Mã riêng lẻ, đều KHÔNG đủ lực ở các case *-bishop-only / *-knight-only) -> Đen thua."
+  },
+  {
+    "id": "a69-timeout-b-opponent-lone-pawn-promotable",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng chỉ còn Vua+1 Tốt (đường thăng cấp e2-e8 không bị cản) — một Tốt đơn vẫn ĐỦ lực vì có thể thăng Hậu rồi chiếu bí theo luật, dù hiện tại CHƯA thăng cấp -> Đen thua. Ca 'cố tình phá' cho engine lầm tưởng trái với trực giác thông thường 'chỉ có 1 Tốt = không đủ lực'."
+  },
+  {
+    "id": "a69-timeout-b-opponent-blocked-pawn-still-sufficient",
+    "group": "article-6-9",
+    "fen": "8/8/8/8/8/k7/P7/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9: Đen hết giờ; Trắng còn Vua+Tốt a2, Tốt đang bị chính Vua Đen (a3) chặn ngay trước mặt — nhưng Điều 6.9 xét theo BẤT KỲ chuỗi nước đi hợp lệ nào (Vua Đen không thể mãi đứng chặn vĩnh viễn), nên Tốt vẫn tính ĐỦ lực (có thể thăng cấp) -> Đen thua. Ca 'cố tình phá': engine chỉ xét trạng thái bị chặn HIỆN TẠI (false negative, báo sai 'không đủ lực') sẽ sai ở case này."
+  },
+  {
+    "id": "a69-timeout-w-both-bare-kings",
+    "group": "article-6-9",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Điều 6.9: Trắng hết giờ; cả hai bên chỉ còn Vua trơ (không bên nào còn quân nào khác) -> rõ ràng KHÔNG bên nào đủ lực chiếu bí dưới bất kỳ chuỗi nước đi nào -> hòa. Ca nền (sanity check) đối chứng với các case có ít nhất 1 quân ở mỗi bên."
+  },
+  {
+    "id": "a69-timeout-w-selfblock-pawn-vs-knight",
+    "group": "article-6-9",
+    "fen": "8/8/8/8/3n4/8/P7/K1k5 b - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9 (sửa sau review của Minh, bug Khoa phát hiện ở PR #6): Trắng hết giờ, Trắng còn Vua a1 + Tốt a2, Đen còn Vua c1 + Mã d4. QUAN TRỌNG: tại FEN này (bên đi là Đen) Trắng KHÔNG bị chiếu và KHÔNG bị chiếu bí (is_check=False, is_checkmate=False — xác nhận bằng chess.js và python-chess, xem log kèm theo) — khác bản cũ (Mã đã ở c2 sẵn) vốn ĐÃ là thế chiếu bí ngay từ FEN nên không bao giờ chạm vào logic hasMatingMaterial của runner. Từ thế này, Đen có đúng 1 nước duy nhất cần thiết: 1...Nc2+ và đó LÀ chiếu bí (ô thoát a2 bị CHÍNH Tốt của Trắng tự chặn, b1/b2 bị Vua Đen c1 kiểm soát, 0 nước hợp lệ cho Trắng) -> 0-1. Sở dĩ phải đặt 'bên đi là Đen' (side-to-move=b) trong FEN: nếu để Trắng đi trước, Vua a1 hoàn toàn bị khóa (a2 có Tốt, b1/b2 kề Vua Đen c1) nên nước hợp lệ DUY NHẤT của Trắng là đẩy Tốt a2 — điều này phá vỡ ngay cơ chế tự chặn (ô a2 trống trở lại) trước khi Mã kịp vào chiếu, nên về cấu trúc KHÔNG THỂ giữ Tốt tại a2 nếu bắt Trắng đi trước ở đúng hình thế mate này; đặt bên đi là Đen mô phỏng đúng ngữ nghĩa Điều 6.9 ('xét bất kỳ chuỗi nước đi hợp lệ nào tiếp theo, bất kể quy ước tốc ký lượt đi, để xác định đối thủ có thể chiếu bí hay không') và khớp tiền lệ đã có trong chính file này (case *-two-bishops-opposite-color: timeout=w nhưng FEN ghi bên đi là 'b'). Log xác nhận: xem qa-verify/verify.py và qa-verify/verify.js, cả hai đều báo inCheck/is_check=false, isCheckmate/is_checkmate=false tại FEN, và sau 1...Nc2+ cho fen cuối '8/8/8/8/8/8/P1n5/K1k5 w - - 1 2' với checkmate=true — đúng khớp FEN chiếu bí gốc mà Khoa đã báo ở PR #6."
+  },
+  {
+    "id": "a69-timeout-w-selfblock-pawn-vs-bishop",
+    "group": "article-6-9",
+    "fen": "8/8/8/2b5/8/8/P7/K1k5 b - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "0-1"
+    },
+    "source": "Điều 6.9 (sửa sau review của Minh, bug Khoa phát hiện ở PR #6): Trắng hết giờ, Trắng còn Vua a1 + Tốt a2, Đen còn Vua c1 + Tượng c5 (KHÔNG nằm trên đường chéo chiếu a1-h8 nên chưa chiếu). is_check=False, is_checkmate=False tại FEN này (bên đi là Đen, cùng lý do cấu trúc như ca Mã ở trên — xem giải thích tại a69-timeout-w-selfblock-pawn-vs-knight, vì Vua a1 bị khóa hoàn toàn (a2 có Tốt, b1/b2 kề Vua Đen c1) nên nếu bắt Trắng đi trước, nước hợp lệ duy nhất là đẩy Tốt, phá vỡ tự chặn trước khi Tượng kịp vào chiếu). Từ thế này, Đen chơi 1...Bd4+ (Tượng vào đường chéo a1-h8, đường đi c5-d4 trống) và đó LÀ chiếu bí ngay (ô thoát a2 bị CHÍNH Tốt của Trắng tự chặn, b1/b2 bị Vua Đen c1 kiểm soát, 0 nước hợp lệ cho Trắng) -> 0-1. Cùng cơ chế tự chặn như ca Mã nhưng với Tượng -> Đen thắng (0-1), trong khi thuật toán cũ (bỏ qua quân của bên hết giờ hoặc chỉ xét Tượng đơn độc, vốn không đủ lực ép chiếu bí) sẽ lầm là hòa. Log xác nhận: qa-verify/verify.py và qa-verify/verify.js, cả hai báo inCheck/is_check=false, isCheckmate/is_checkmate=false tại FEN, và sau 1...Bd4+ cho fen cuối '8/8/8/8/3b4/8/P7/K1k5 w - - 1 2' với checkmate=true — khớp đúng FEN chiếu bí gốc Khoa đã báo ở PR #6."
+  },
+  {
+    "id": "a69-counter-no-selfblock-knight-vs-king",
+    "group": "article-6-9",
+    "fen": "8/8/8/8/3n4/8/8/K1k5 w - - 0 1",
+    "flags": {
+      "timeout": "w"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Ca đối chứng (sửa sau review của Minh) cho 2 ca self-block ở trên: giữ đúng vị trí 2 Vua (Ka1, Kc1) và Mã d4, nhưng BỎ HẲN Tốt tự chặn — Trắng chỉ còn Vua trơ, không có quân nào khác. is_check=False, is_checkmate=False tại FEN (Trắng đi trước, hợp lệ — khác 2 ca self-block, ở đây Vua a1 KHÔNG bị khóa vì a2 trống nên Trắng có đúng 1 nước Ka2 hợp lệ, không cần side-to-move=b). K+Mã đơn độc (không có quân nào của bên hết giờ để tự chặn) KHÔNG BAO GIỜ đủ lực chiếu bí dưới bất kỳ chuỗi nước đi nào (đây là tổ hợp vật chất không đủ lực kinh điển, được FIDE và mọi engine công nhận) -> hòa (1/2-1/2). Bằng chứng: chess.js báo isGameOver=true do insufficient material ngay tại FEN (dù chưa đi nước nào); python-chess brute-force toàn bộ cây nước đi hợp lệ tới 16 nửa-nước (loại bỏ hoàn toàn 'tắt sớm' is_insufficient_material của thư viện — chỉ dựa vào is_checkmate() thực tế sau mỗi nước), duyệt >200,000 nút, KHÔNG tìm thấy bất kỳ thế chiếu bí nào — xem qa-verify/verify.py. Ca cũ trước đây bị Minh phát hiện đang BỊ CHIẾU ngay tại FEN (Mã c2 chiếu Vua a1) nên tránh dùng; ca mới này không bị chiếu tại FEN, sạch hơn cho mục đích đối chứng. Chứng minh rằng chính quân Tốt của bên hết giờ (không phải quân của đối phương, và không phải việc 2 Vua áp sát) mới là yếu tố quyết định tạo ra chiếu bí ở hai ca phía trên."
+  },
+  {
+    "id": "a69-timeout-b-selfblock-bishop-vs-bishop-opposite-color",
+    "group": "article-6-9",
+    "fen": "k1K5/b7/4B3/8/8/8/8/8 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "Điều 6.9 (ca mới theo yêu cầu Khoa): Đen hết giờ, Đen chỉ còn Vua a8 + Tượng a7, Trắng còn Vua c8 + Tượng e6. Chỉ xét Vua+1 Tượng của Trắng thì KHÔNG đủ lực (1 Tượng đơn độc không bao giờ ép chiếu bí được) — NHƯNG chính Tượng a7 của Đen (màu ô: a7 là ô 'chẵn') tự chặn ô thoát a7 của Vua Đen mình, trong khi 2 ô thoát còn lại b7/b8 bị Vua Trắng (c8) kiểm soát -> thế trở ĐỦ lực nhờ tự chặn, giống hệt cơ chế 2 ca Tốt tự chặn (Mã/Tượng) ở trên nhưng lần này quân tự chặn là Tượng của bên hết giờ. Xác nhận bằng chess.js và python-chess (log kèm theo): tại FEN, is_check=False/inCheck=false, is_checkmate=False/isCheckmate=false (Trắng chưa chiếu, 13 nước hợp lệ). Chuỗi helpmate cụ thể: 1. Be6-d5+ (Tượng Trắng vào đường chéo a8-h1, ô d5 cùng màu ô 'lẻ' với e6, đường d5-c6-b7-a8 trống) -> chiếu Vua Đen a8; Vua Đen không thể đi a7 (quân mình), không thể đi b7/b8 (Vua Trắng c8 kiểm soát), Tượng a7 không thể chặn/ăn Tượng d5 (hai ô a7 và d5/b7/c6 không cùng đường chéo với Tượng Đen tại a7, vì a7 chỉ có 2 đường chéo là a7-b8 và a7-b6-c5-d4-e3-f2-g1, không đi qua b7/c6/d5) -> hết nước, CHIẾU BÍ. Engine xác nhận: python-chess sau 1.Bd5+ báo checkmate=True, result=1-0; chess.js báo isCheckmate=true. QUAN TRỌNG (lưu ý Khoa/Nam): hai Tượng BẮT BUỘC phải khác màu ô — chứng minh bằng bất biến hình học: ô thoát cần tự chặn (a7, hoặc đối xứng b8) của Vua ở góc LUÔN khác màu ô so với chính ô góc đó (a8), mà Tượng chiếu phải CÙNG màu ô với ô góc (để tấn công được a8) -> Tượng tự chặn và Tượng chiếu luôn buộc phải khác màu ô nhau, không phải lựa chọn tuỳ ý. Xem ca đối chứng cùng màu ô ngay dưới để thấy khi vi phạm điều kiện này thì không thể tạo ra chiếu bí."
+  },
+  {
+    "id": "a69-counter-no-selfblock-bishop-vs-bishop-same-color",
+    "group": "article-6-9",
+    "fen": "k1K5/8/4B3/8/8/8/6b1/8 w - - 0 1",
+    "flags": {
+      "timeout": "b"
+    },
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "Ca đối chứng (theo yêu cầu Khoa) cho ca self-block Tượng-vs-Tượng ở trên: giữ đúng Vua a8, Vua c8, Tượng Trắng e6, nhưng đổi Tượng Đen sang ô CÙNG màu ô với Tượng Trắng (g2, cùng màu 'lẻ' với e6/d5 — thay vì a7 'chẵn'). is_check=False/inCheck=false, is_checkmate=False/isCheckmate=false tại FEN (xác nhận chess.js + python-chess, 13 nước hợp lệ cho Trắng). Vì Tượng luôn giữ nguyên màu ô suốt cả ván (không bao giờ đổi màu ô khi di chuyển), Tượng Đen xuất phát từ ô 'lẻ' thì MÃI MÃI chỉ có thể tới các ô 'lẻ' — mà 2 ô thoát cần tự chặn của Vua góc a8 (a7, b8) đều là ô 'chẵn' -> Tượng Đen KHÔNG THỂ tự chặn được bất kỳ ô thoát nào của chính Vua mình, dưới BẤT KỲ chuỗi nước đi nào trong suốt ván (bất biến hình học, không phải chỉ không tìm thấy trong phạm vi tìm kiếm) -> vật chất vẫn KHÔNG đủ lực -> hòa (1/2-1/2). Bằng chứng: python-chess brute-force TOÀN BỘ cây nước đi hợp lệ tới 10 nửa-nước (190,989 nút, không chạm giới hạn 2 triệu nút nên đã duyệt hết, không phải bị cắt ngang), KHÔNG tìm thấy chiếu bí nào — xem qa-verify/verify2.py; chess.js báo isGameOver=true ngay tại FEN do insufficient material. Chứng minh rằng điều kiện 'khác màu ô' ở ca self-block phía trên là ĐIỀU KIỆN BẮT BUỘC về mặt hình học, không phải chi tiết tuỳ chọn của ví dụ."
+  }
+]

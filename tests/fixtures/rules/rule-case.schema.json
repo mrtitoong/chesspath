@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rule-case.schema.json",
+  "schemaVersion": 1,
+  "title": "Rule test case (R-021, TDD v1.3 §14.1.1)",
+  "description": "Bản chính thức A5a — xác nhận bởi Khoa (TD) đối chiếu TDD §14.1.1, 2026-12-09. Trường: id, group, fen, moves[]?, flags{timeout?, tournament?}, expect{legalMoves?|status?|canClaimDraw?|result?}, source.",
+  "type": "object",
+  "required": ["id", "group", "fen", "expect", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "group": {
+      "type": "string",
+      "enum": [
+        "perft-cpw",
+        "perft-external",
+        "legal-moves",
+        "castling",
+        "en-passant",
+        "promotion",
+        "stalemate",
+        "checkmate",
+        "dead-position",
+        "article-6-9",
+        "draw-casual",
+        "draw-tournament"
+      ]
+    },
+    "fen": {
+      "type": "string",
+      "description": "Thế cờ bắt đầu, phải hợp lệ và đủ 2 Vua (trừ perft dùng vị trí chuẩn riêng)."
+    },
+    "moves": {
+      "type": "array",
+      "description": "Chuỗi nước UCI áp dụng lên fen trước khi kiểm expect, dùng cho luật cần lịch sử ván (lặp/50-75 nước, Điều 6.9 hết giờ).",
+      "items": { "type": "string", "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$" }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout": {
+          "type": "string",
+          "enum": ["w", "b"],
+          "description": "Bên vừa hết giờ (cho nhóm article-6-9)."
+        },
+        "tournament": {
+          "type": "boolean",
+          "description": "true = ván giải (fide, yêu cầu claim ở 3/50, tự động chỉ ở 5/75); false/omit = ván thường (casual)."
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "legalMoves": {
+          "type": "object",
+          "required": ["from"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": "string", "pattern": "^[a-h][1-8]$" },
+            "accepted": { "type": "array", "items": { "type": "string" } },
+            "rejected": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["check", "checkmate", "stalemate", "dead-position", "normal"]
+        },
+        "canClaimDraw": { "type": "boolean" },
+        "result": { "type": "string", "enum": ["1-0", "0-1", "1/2-1/2", "*"] }
+      }
+    },
+    "source": {
+      "type": "string",
+      "description": "Căn cứ: điều luật FIDE, mẫu kinh điển, hoặc 'tự soạn + lý do'."
+    },
+    "knownGap": {
+      "type": "object",
+      "description": "Đánh dấu ca mà engine hiện tại CHƯA xử lý đúng (quyết định phạm vi của TD), không phải lỗi fixture. Runner chạy ca này bằng it.fails và loại khỏi rules:count.",
+      "required": ["reason", "followUp"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": "string" },
+        "followUp": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "group": { "const": "draw-tournament" } } },
+      "then": {
+        "properties": {
+          "flags": {
+            "required": ["tournament"],
+            "properties": { "tournament": { "const": true } }
+          }
+        },
+        "required": ["flags"]
+      }
+    },
+    {
+      "if": { "properties": { "group": { "const": "draw-casual" } } },
+      "then": {
+        "properties": {
+          "flags": {
+            "properties": { "tournament": { "const": false } }
+          }
+        }
+      }
+    }
+  ]
+}

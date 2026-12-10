@@ -1,0 +1,100 @@
+[
+  {
+    "id": "dp-bare-kings",
+    "group": "dead-position",
+    "fen": "4k3/8/8/8/8/8/8/4K3 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Điều 5.2.2 FIDE — chỉ 2 Vua, không bên nào có thể chiếu bí bằng bất kỳ chuỗi nước hợp lệ nào."
+  },
+  {
+    "id": "dp-king-bishop-vs-king",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/8/K1B5 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Vua+Tượng đơn độc không thể chiếu bí Vua trần — thế chết theo Điều 5.2.2."
+  },
+  {
+    "id": "dp-king-knight-vs-king",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/8/K1N5 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Vua+Mã đơn độc không thể chiếu bí Vua trần — thế chết theo Điều 5.2.2."
+  },
+  {
+    "id": "dp-bishops-same-color",
+    "group": "dead-position",
+    "fen": "5b1k/8/8/8/8/8/8/K1B5 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Mỗi bên chỉ có 1 Tượng (cùng màu ô chéo, c1 và f8 đều ô tối) — không bên nào đủ lực chiếu bí, thế chết."
+  },
+  {
+    "id": "dp-bishops-one-each-not-dead",
+    "group": "dead-position",
+    "fen": "4k3/8/3b4/8/8/8/4B3/4K3 w - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Bẫy tự kiểm (sửa sau khi tự dựng thế cờ phát hiện bản cũ SAI): tưởng mỗi bên 1 Tượng là 'ai cũng không đủ lực' nên luôn là thế chết, nhưng SAI theo đúng nghĩa Điều 5.2.2 — đã tự dựng và xác nhận bằng python-chess một thế chiếu bí THẬT với đúng tổ hợp quân này (Vua h8 + Tượng đen tự chặn ô thoát h7, Tượng trắng g7 được Vua f7 bảo vệ chiếu bí, xem thế chứng minh '7k/5KBb/8/8/8/8/8/8'). Vì CÓ một chuỗi nước hợp lệ (kể cả nước dại của bên thua) dẫn tới chiếu bí, tổ hợp quân Tượng-đối-Tượng (1 mỗi bên, KHÁC màu ô chéo) không được tự động coi là thế chết. (Sửa theo review Nam/Hà 09/12: FEN bản trước đặt Tượng trắng ở d2 — cùng màu ô tối với Tượng đen d6, giống hệt ca dp-bishops-same-color (dead), mâu thuẫn với expect 'normal' và với thế chứng minh h7/g7 vốn dùng 2 Tượng KHÁC màu ô. Đã dời Tượng trắng từ d2 sang e2 (ô sáng) để đúng là cặp Tượng khác màu ô, xác nhận lại is_valid=True/checkmate=False bằng cả python-chess và chess.js.)"
+  },
+  {
+    "id": "dp-bishop-vs-knight-not-dead",
+    "group": "dead-position",
+    "fen": "4k3/8/3n4/8/8/8/3B4/4K3 w - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Bẫy tự kiểm (sửa sau khi phát hiện bản cũ SAI, cùng lý do với ca Tượng-đối-Tượng): đã tự dựng và xác nhận bằng python-chess một thế chiếu bí THẬT với tổ hợp Tượng-đối-Mã (Vua h8 + Mã đen tự chặn ô thoát h7 không ăn được Tượng g7 vì không phải nước Mã hợp lệ, Tượng trắng g7 được Vua f7 bảo vệ chiếu bí, xem thế chứng minh '7k/5KBn/8/8/8/8/8/8'). CÓ chuỗi nước hợp lệ dẫn tới chiếu bí nên tổ hợp này KHÔNG được tự động coi là thế chết."
+  },
+  {
+    "id": "dp-knight-vs-knight-not-dead",
+    "group": "dead-position",
+    "fen": "4k3/8/3n4/8/8/8/3N4/4K3 w - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Bẫy tự kiểm (sửa sau khi phát hiện bản cũ SAI, cùng lý do): đã tự dựng và xác nhận bằng python-chess một thế chiếu bí THẬT với tổ hợp Mã-đối-Mã (Vua h8 + Mã đen tự chặn ô thoát h7 không ăn được Mã trắng g6, Mã trắng g6 chiếu bí, Vua trắng f7 khống chế g7/g8, xem thế chứng minh '7k/5K1n/6N1/8/8/8/8/8'). CÓ chuỗi nước hợp lệ dẫn tới chiếu bí nên KHÔNG được tự động coi là thế chết — khác với trực giác 'mỗi bên 1 quân nhẹ thì luôn hòa chết', một trong những phát hiện quan trọng nhất của vòng tự kiểm này."
+  },
+  {
+    "id": "dp-two-knights-vs-king-not-dead",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/2N5/K1N5 b - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Bẫy thường gặp: Vua+2 Mã đối Vua trần KHÔNG được coi là thế chết — 2 Mã không ép được chiếu bí nhưng vẫn CÓ chuỗi nước hợp lệ dẫn tới chiếu bí nếu bên Vua trần tự đi sai (theo đúng định nghĩa Điều 5.2.2, khác với luật vật chất không đủ cũ)."
+  },
+  {
+    "id": "dp-two-bishops-same-complex-vs-king",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/8/K1B1B3 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "2 Tượng cùng màu ô chéo (c1, e1 đều ô tối) đối Vua trần — cặp Tượng cùng màu không thể ép chiếu bí, thế chết."
+  },
+  {
+    "id": "dp-two-bishops-opposite-complex-not-dead",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/8/K1BB4 b - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Đối chứng với ca trên: 2 Tượng khác màu ô chéo (c1 tối, d1 sáng) đối Vua trần — CÓ đủ lực ép chiếu bí, KHÔNG phải thế chết."
+  },
+  {
+    "id": "dp-fortress-blocked-pawns-bishop",
+    "group": "dead-position",
+    "fen": "7k/8/8/p7/P7/8/8/2B4K b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Thế chết kiểu 'pháo đài' có Tốt: Tốt a4/a5 đối mặt khóa vĩnh viễn (không có Tốt cột liền kề nên không bao giờ bắt được), cộng Tượng đơn — không bên nào đủ lực chiếu bí dù còn Tốt trên bàn."
+  },
+  {
+    "id": "dp-fortress-blocked-pawns-knight",
+    "group": "dead-position",
+    "fen": "k7/8/8/7p/7P/8/8/K4N2 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Biến thể thế chết 'pháo đài': Tốt h4/h5 khóa vĩnh viễn, cộng Mã đơn — vẫn là thế chết."
+  },
+  {
+    "id": "dp-lone-rook-not-dead",
+    "group": "dead-position",
+    "fen": "7k/8/8/8/8/8/8/K1R5 b - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "Đối chứng ranh giới: Vua+Xe đối Vua trần — Xe một mình đủ lực ép chiếu bí, KHÔNG phải thế chết."
+  },
+  {
+    "id": "dp-fortress-all-pawns-locked",
+    "group": "dead-position",
+    "fen": "4k3/8/8/ppp5/PPP5/8/8/4K3 b - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "Toàn bộ Tốt khóa đối mặt theo từng cột (a,b,c) — không cột liền kề nào có thể tạo ra một cú bắt Tốt, nên vĩnh viễn không có quân nào thay đổi; quy về tương đương Vua đối Vua, thế chết."
+  }
+]

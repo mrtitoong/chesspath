@@ -1,0 +1,114 @@
+[
+  {
+    "id": "cm-back-rank",
+    "group": "checkmate",
+    "fen": "4R1k1/5ppp/8/8/8/8/8/4K3 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí hậu phương cổ điển (back-rank mate) — Tốt f7/g7/h7 tự chặn đường thoát của Vua, Xe e8 chiếu dọc hàng 8."
+  },
+  {
+    "id": "cm-smothered-classic",
+    "group": "checkmate",
+    "fen": "6rk/5Npp/8/8/8/8/8/4K3 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí ngạt (smothered mate) cổ điển — Vua bị chính quân mình (Xe g8, Tốt g7/h7) bao vây, Mã f7 chiếu không chặn/ăn được."
+  },
+  {
+    "id": "cm-queen-king-corner-a8",
+    "group": "checkmate",
+    "fen": "k7/1Q6/1K6/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu+Vua cổ điển ở góc a8 — Hậu b7 được Vua b6 bảo vệ, Vua đen không còn ô thoát."
+  },
+  {
+    "id": "cm-rook-king-corner-h8",
+    "group": "checkmate",
+    "fen": "R6k/8/6K1/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Xe+Vua góc h8: Xe a8 chiếu dọc hàng 8 và khống chế g8, Vua trắng g6 khống chế g7/h7."
+  },
+  {
+    "id": "cm-queen-distant-file",
+    "group": "checkmate",
+    "fen": "7k/5K2/8/8/8/8/8/7Q b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu chiếu xa theo cột h (không kề Vua), Vua trắng f7 khống chế g7/g8."
+  },
+  {
+    "id": "cm-rook-bishop-king-a8",
+    "group": "checkmate",
+    "fen": "kR6/2K5/1B6/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Xe+Vua+Tượng góc a8 — Xe b8 được Vua c7 bảo vệ, Tượng b6 khống chế a7, Vua c7 khống chế b7."
+  },
+  {
+    "id": "cm-queen-king-corner-h1",
+    "group": "checkmate",
+    "fen": "8/8/8/8/8/6K1/6Q1/7k b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu+Vua góc h1 (đối xứng gương với mẫu a8)."
+  },
+  {
+    "id": "cm-rook-king-corner-a1",
+    "group": "checkmate",
+    "fen": "8/8/8/8/8/1K6/8/k6R b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Xe+Vua góc a1 (đối xứng gương với mẫu h8, lật theo hàng). (Sửa lỗi tự kiểm: bản trước đặt Vua trắng ở hàng 6, quá xa, Vua đen còn ô thoát — đã dời Vua trắng xuống hàng 3.)"
+  },
+  {
+    "id": "cm-knight-queen-g8",
+    "group": "checkmate",
+    "fen": "6k1/5pQp/8/7N/8/8/8/K7 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu g7 kề Vua g8, được Mã h5 bảo vệ (không ăn được) — Tốt f7/h7 của Vua đen tự chặn hai ô thoát còn lại. (Sửa lỗi tự kiểm: bản trước đặt Hậu ở h6 không kề/không khống đủ g8 lẫn không được Mã bảo vệ, Vua thoát được g8-h8 hoặc ăn Hậu; đã đổi sang Hậu g7 được Mã h5 bảo vệ. Sửa tiếp theo review Hà 09/12: FEN thiếu Vua trắng khiến chess.js từ chối tải (python-chess vẫn tải nhưng board.is_valid()=False) — đã thêm Vua trắng tại a1, góc xa không ảnh hưởng thế chiếu bí, xác nhận lại bằng cả chess.js và python-chess: is_valid/load=True, checkmate=True.)"
+  },
+  {
+    "id": "cm-pawn-defended-mate",
+    "group": "checkmate",
+    "fen": "6bk/6Pp/6K1/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí bởi Tốt trắng g7 (được Vua g6 bảo vệ) — Vua đen bị Tượng g8 và Tốt h7 của mình chặn hết đường thoát."
+  },
+  {
+    "id": "cm-queen-knight-adjacent-h8",
+    "group": "checkmate",
+    "fen": "7k/6Q1/4N3/8/8/8/8/K7 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu g7 kề Vua, được Mã e6 bảo vệ — Vua đen hết ô thoát (g8, h7 đều bị Hậu khống chế). (Sửa theo review Hà 09/12: FEN thiếu Vua trắng khiến chess.js từ chối tải — đã thêm Vua trắng tại a1, góc xa không ảnh hưởng thế chiếu bí, xác nhận lại bằng cả chess.js và python-chess: is_valid/load=True, checkmate=True.)"
+  },
+  {
+    "id": "cm-rook-king-corner-a8",
+    "group": "checkmate",
+    "fen": "k6R/8/1K6/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Xe+Vua góc a8, biến thể khác (Xe h8 + Vua b6) — đối xứng gương với mẫu Xe a8 + Vua g6."
+  },
+  {
+    "id": "cm-bishop-knight-corner-h1",
+    "group": "checkmate",
+    "fen": "8/8/8/8/8/6K1/5N1B/7k b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Mã f2 (không chặn/ăn được), Tượng h2 khống chế g1 (được Vua g3 bảo vệ nên không ăn được), Vua g3 khống chế g2."
+  },
+  {
+    "id": "cm-bishop-knight-corner-a1",
+    "group": "checkmate",
+    "fen": "8/8/8/8/8/1K6/B1N5/k7 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Mã c2, Tượng a2 khống chế b1 (được Vua b3 bảo vệ), Vua b3 khống chế b2 (đối xứng gương với mẫu h1). (Sửa lỗi tự kiểm: bản trước đặt Vua trắng ở hàng 6, quá xa — đã dời xuống hàng 3.)"
+  },
+  {
+    "id": "cm-pawn-boxed-queen-rank8",
+    "group": "checkmate",
+    "fen": "Q3k3/3ppp2/8/8/8/8/8/4K3 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Hậu a8 theo hàng 8 — Vua đen bị chính 3 Tốt d7/e7/f7 của mình chặn hết đường thoát (chỉ còn d8/f8, đều bị Hậu khống chế)."
+  },
+  {
+    "id": "cm-rook-pawn-boxed-a8",
+    "group": "checkmate",
+    "fen": "k6R/1p6/1K6/8/8/8/8/8 b - - 0 1",
+    "expect": { "status": "checkmate" },
+    "source": "Chiếu bí Xe h8 theo hàng 8 — Tốt b7 của Vua đen tự chặn một ô thoát, Vua trắng b6 khống chế a7."
+  }
+]

@@ -1,4 +1,4 @@
-// Prints the hand-written code/config line count of a PR (ADR-007 counting
+// Prints the hand-written code/config line count of a PR (ADR-009 counting
 // rule) and warns, without failing the build, when it exceeds 400 lines.
 // Usage: node tools/ci/pr-size.mjs <base-sha>
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,7 @@ if (!base) {
   process.exit(0);
 }
 
-// ADR-007 #2-3: lockfile, reports/ evidence, and design data (data/**,
+// ADR-009 #2-3: lockfile, reports/ evidence, and design data (data/**,
 // locales/**, tests/fixtures/**/*.json) are excluded from the 400-line cap.
 const excludePathspecs = [
   ":!pnpm-lock.yaml",
@@ -32,9 +32,9 @@ for (const line of diffOutput.split("\n").filter(Boolean)) {
   total += Number(added) + Number(deleted);
 }
 
-console.log(`PR size (code/config, ADR-007 counting): ${total} lines`);
+console.log(`PR size (code/config, ADR-009 counting): ${total} lines`);
 if (total > 400) {
   console.log(
-    `::warning::PR size is ${total} lines of code/config, over the 400-line guideline (ADR-007). Not blocking — TD decides case by case.`,
+    `::warning::PR size is ${total} lines of code/config, over the 400-line guideline (ADR-009). Not blocking — TD decides case by case.`,
   );
 }
