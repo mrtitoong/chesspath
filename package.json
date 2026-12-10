@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "lint:fixtures": "node tests/lint-fixtures/check-fixtures-fail.mjs",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b && pnpm --filter web run typecheck",
+    "typecheck": "tsc -b && tsc --noEmit -p packages/chess-core/tsconfig.test.json && pnpm --filter web run typecheck",
     "test": "vitest run",
     "perft": "vitest run --config vitest.perft.config.ts"
   },
