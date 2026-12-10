@@ -127,7 +127,7 @@ describe("rule-case runner - draw-tournament", () => {
 });
 
 describe("rule-case runner - coverage", () => {
-  it("covers all 98 of Ha's rule cases (95 matched + 3 known-gap, see HANDOFF)", () => {
+  it("covers all 103 of Ha's rule cases (100 matched + 3 known-gap, see HANDOFF)", () => {
     const groups = [
       "legal-moves",
       "stalemate",
@@ -137,7 +137,7 @@ describe("rule-case runner - coverage", () => {
       "draw-tournament",
     ] as const;
     const total = groups.reduce((sum, g) => sum + loadRuleCases(g).length, 0);
-    expect(total).toBe(98);
+    expect(total).toBe(103);
     expect(KNOWN_GAP_IDS.size).toBe(3);
     expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(0);
   });
