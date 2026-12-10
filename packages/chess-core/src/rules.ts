@@ -30,7 +30,7 @@ export interface RuleCase {
   source: string;
 }
 
-function uciToMove(uci: string) {
+export function uciToMove(uci: string) {
   return {
     from: uci.slice(0, 2),
     to: uci.slice(2, 4),
