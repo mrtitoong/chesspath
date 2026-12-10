@@ -103,8 +103,9 @@ function tallyMaterial(chess: Chess, color: "w" | "b"): MaterialTally {
 //     flagged side makes the knight sufficient, since that piece can
 //     self-block the flagged king's escape squares);
 //   - a lone bishop, or several same-colored bishops, is insufficient
-//     unless the flagged side has a knight or a pawn (its queen/rook don't
-//     matter for this pattern).
+//     unless the flagged side has a knight or a pawn, or there is a bishop
+//     of the opposite square color anywhere on the board, on either side
+//     (its queen/rook don't matter for this pattern).
 // Two knights, a bishop+knight, or opposite-colored bishops are always
 // sufficient regardless of the flagged side's material.
 export function hasMatingMaterial(
@@ -133,7 +134,13 @@ export function hasMatingMaterial(
     return !flaggedOnlyKingOrQueen;
   }
   if (attacker.bishops >= 1 && attacker.knights === 0) {
-    return flagged.knights > 0 || flagged.pawns > 0;
+    const bishopSquareColors = new Set([
+      ...attacker.bishopSquareColors,
+      ...flagged.bishopSquareColors,
+    ]);
+    return (
+      bishopSquareColors.size === 2 || flagged.knights > 0 || flagged.pawns > 0
+    );
   }
   return false; // bare king
 }
