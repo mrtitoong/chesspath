@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-4",
+  "order": 4,
+  "title": {
+    "vi": "Cấp 4 — Chiến thuật trung cấp"
+  },
+  "eloRange": {
+    "min": 1050,
+    "max": 1250
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 12,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-3",
+    "passPercent": 80
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-7",
+  "order": 7,
+  "title": {
+    "vi": "Cấp 7 — Nền tảng nâng cao"
+  },
+  "eloRange": {
+    "min": 1700,
+    "max": 1850
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 10,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-6",
+    "passPercent": 80
+  }
+}

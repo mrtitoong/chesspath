@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-test3",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Ô g5 có màu sáng hay màu tối? Chạm vào đáp án đúng."
+  },
+  "type": "true_false",
+  "options": {
+    "true": {
+      "vi": "Sáng"
+    },
+    "false": {
+      "vi": "Tối"
+    }
+  },
+  "correct": {
+    "answer": false
+  },
+  "hint": {
+    "vi": "Tổng vị trí cột+hàng chẵn thì ô tối, lẻ thì ô sáng. Cột g là số 7, hàng 5, tổng 12 (chẵn) → tối."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, g5 là ô tối!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

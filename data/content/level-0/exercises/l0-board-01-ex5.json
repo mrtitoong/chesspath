@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex5",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô c6."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["c6"]
+  },
+  "hint": {
+    "vi": "Cột c là cột thứ 3. Hàng 6 gần phía trên."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, đó là c6!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

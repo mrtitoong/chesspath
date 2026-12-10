@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-8",
+  "order": 8,
+  "title": {
+    "vi": "Cấp 8 — Mở rộng"
+  },
+  "eloRange": {
+    "min": 1850,
+    "max": 2000
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 10,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-7",
+    "passPercent": 80
+  }
+}

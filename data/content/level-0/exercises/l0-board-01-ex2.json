@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex2",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô a1."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["a1"]
+  },
+  "hint": {
+    "vi": "Ô a1 ở góc dưới bên trái của bàn cờ."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Chính xác, góc dưới trái là a1!"
+    },
+    "wrong": {
+      "vi": "Gần rồi, thử lại xem!"
+    }
+  }
+}

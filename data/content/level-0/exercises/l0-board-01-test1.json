@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-test1",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Chạm vào ô f3."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["f3"]
+  },
+  "hint": {
+    "vi": "Cột f là cột thứ 6 tính từ bên trái. Hàng 3 gần phía dưới."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, đó là f3!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

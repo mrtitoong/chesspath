@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03-test3",
+  "fen": "k7/8/8/3K4/8/8/8/8 w - - 0 1",
+  "boardMode": "standard",
+  "prompt": {
+    "vi": "Nước đi 'Vua từ d5 đến d7' có hợp lệ không?"
+  },
+  "type": "true_false",
+  "options": {
+    "true": {
+      "vi": "Đúng"
+    },
+    "false": {
+      "vi": "Sai"
+    }
+  },
+  "correct": {
+    "answer": false
+  },
+  "hint": {
+    "vi": "d5 đến d7 là xa 2 ô — vượt quá 1 ô cho phép."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng, nước đó không hợp lệ!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

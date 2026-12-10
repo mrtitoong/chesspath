@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-ex6",
+  "fen": "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Hàng nào toàn quân Tốt của Trắng? Chạm vào hàng đó."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"]
+  },
+  "hint": {
+    "vi": "Tốt đứng ngay phía trước hàng quân to."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, hàng 2!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

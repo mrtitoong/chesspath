@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01-ex6",
+  "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Ô e4 có màu sáng hay màu tối? Chạm vào đáp án đúng."
+  },
+  "type": "true_false",
+  "options": {
+    "true": {
+      "vi": "Sáng"
+    },
+    "false": {
+      "vi": "Tối"
+    }
+  },
+  "correct": {
+    "answer": true
+  },
+  "hint": {
+    "vi": "Đếm từ góc a1 (màu tối), các ô đổi màu xen kẽ mỗi ô một bên."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng, e4 là ô sáng!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

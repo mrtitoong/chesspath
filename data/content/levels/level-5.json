@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-5",
+  "order": 5,
+  "title": {
+    "vi": "Cấp 5 — Chiến thuật nâng cao & vị trí"
+  },
+  "eloRange": {
+    "min": 1250,
+    "max": 1450
+  },
+  "tier": "premium",
+  "audience": "all",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 12,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-4",
+    "passPercent": 80
+  }
+}

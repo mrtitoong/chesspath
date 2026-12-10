@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "level-1",
+  "order": 1,
+  "title": {
+    "vi": "Cấp 1 — Nước đi an toàn"
+  },
+  "eloRange": {
+    "min": 350,
+    "max": 600
+  },
+  "tier": "free",
+  "audience": "kids7plus",
+  "contentStatus": "coming-soon",
+  "plannedLessonCount": 10,
+  "lessonIds": [],
+  "unlock": {
+    "requiresLevelId": "level-0",
+    "passPercent": 80
+  }
+}

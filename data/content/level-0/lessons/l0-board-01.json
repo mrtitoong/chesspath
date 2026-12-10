@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-board-01",
+  "levelId": "level-0",
+  "order": 1,
+  "contentVersion": 1,
+  "title": {
+    "vi": "Bàn cờ: hàng, cột, ô sáng/ô tối"
+  },
+  "estimatedMinutes": 8,
+  "explanation": [
+    {
+      "type": "text",
+      "text": {
+        "vi": "Bàn cờ vua có 64 ô vuông nhỏ. Có 8 hàng ngang và 8 cột dọc. Ô có hai màu, sáng và tối, xếp xen nhau như ô vuông caro. Mỗi ô có một cái tên. Chữ cái (a đến h) chỉ cột. Số (1 đến 8) chỉ hàng. Ví dụ ô \"e4\" là cột e, hàng 4."
+      }
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+      "boardMode": "teaching"
+    }
+  ],
+  "exerciseIds": [
+    "l0-board-01-ex1",
+    "l0-board-01-ex2",
+    "l0-board-01-ex3",
+    "l0-board-01-ex4",
+    "l0-board-01-ex5",
+    "l0-board-01-ex6"
+  ],
+  "test": {
+    "exerciseIds": [
+      "l0-board-01-test1",
+      "l0-board-01-test2",
+      "l0-board-01-test3"
+    ],
+    "blocking": false,
+    "hintsAllowed": false
+  },
+  "review": {
+    "status": "draft",
+    "reviewer": "Hà"
+  },
+  "references": [
+    "docs/gdd/first-playable.md#bài-1",
+    "docs/gdd/curriculum.md#cấp-0"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-setup-02-test3",
+  "fen": "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
+  "boardMode": "teaching",
+  "prompt": {
+    "vi": "Hàng nào toàn quân Tốt của Đen? Chạm vào hàng đó."
+  },
+  "type": "click_square",
+  "correct": {
+    "squares": ["a7", "b7", "c7", "d7", "e7", "f7", "g7", "h7"]
+  },
+  "hint": {
+    "vi": "Tốt Đen đứng ngay phía trước hàng quân to của Đen (hàng 8)."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, hàng 7!"
+    },
+    "wrong": {
+      "vi": "Chưa đúng, thử lại nhé!"
+    }
+  }
+}

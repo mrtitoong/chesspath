@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "l0-king-03-ex4",
+  "fen": "k4r2/8/8/8/4K3/8/8/8 w - - 0 1",
+  "boardMode": "standard",
+  "prompt": {
+    "vi": "Vua không thể đi đến f3, f4 hay f5 vì cả cột f đang bị Xe Đen kiểm soát. Hãy đưa Vua đến một ô an toàn khác: e5."
+  },
+  "type": "move",
+  "hint": {
+    "vi": "Xe Đen kiểm soát toàn bộ cột f — Vua phải tránh các ô trên cột đó, nhưng Vua hiện chưa bị Xe này đe dọa trực tiếp."
+  },
+  "hintAfterWrongAttempts": 2,
+  "feedback": {
+    "correct": {
+      "vi": "Đúng rồi, e5 an toàn!"
+    },
+    "wrong": {
+      "vi": "Ô đó vẫn chưa an toàn hoặc chưa đúng nước đi, thử lại nhé!"
+    }
+  },
+  "correct": {
+    "steps": [
+      {
+        "accepted": ["e4e5"]
+      }
+    ]
+  }
+}
