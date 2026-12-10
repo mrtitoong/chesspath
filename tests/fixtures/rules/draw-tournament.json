@@ -10,16 +10,7 @@
       "canClaimDraw": true
     },
     "source": "D4/Điều 9.2: ván giải, thế cờ lặp lại đúng 3 lần (sau 8 nước đảo Xe qua lại) -> được phép claim hòa, KHÔNG tự động (khác ván thường).",
-    "moves": [
-      "a1b1",
-      "h8g8",
-      "b1a1",
-      "g8h8",
-      "a1b1",
-      "h8g8",
-      "b1a1",
-      "g8h8"
-    ]
+    "moves": ["a1b1", "h8g8", "b1a1", "g8h8", "a1b1", "h8g8", "b1a1", "g8h8"]
   },
   {
     "id": "dt-2fold-not-claimable",
@@ -32,12 +23,7 @@
       "canClaimDraw": false
     },
     "source": "D4/Điều 9.2: ván giải, thế cờ mới lặp lại 2 lần (sau 4 nước) -> chưa đủ điều kiện claim hòa (cần đúng 3 lần).",
-    "moves": [
-      "a1b1",
-      "h8g8",
-      "b1a1",
-      "g8h8"
-    ]
+    "moves": ["a1b1", "h8g8", "b1a1", "g8h8"]
   },
   {
     "id": "dt-5fold-automatic",
@@ -534,12 +520,7 @@
       "canClaimDraw": false
     },
     "source": "Điều 9.2.2: Vua trắng e1 đi ra e2 rồi quay lại e1 — cách xếp quân giống thế ban đầu, nhưng quyền nhập thành cánh Vua (K) của Trắng đã MẤT vĩnh viễn khi Vua vừa rời e1, nên đây KHÔNG phải thế lặp lại theo Điều 9.2.2 (phải giống cả quyền nhập thành) -> chưa đủ điều kiện claim ở lần 'lặp' thứ 2 này. Ca 'cố tình phá' cho engine chỉ so khớp vị trí quân mà quên so quyền nhập thành.",
-    "moves": [
-      "e1e2",
-      "a8b8",
-      "e2e1",
-      "b8a8"
-    ]
+    "moves": ["e1e2", "a8b8", "e2e1", "b8a8"]
   },
   {
     "id": "dt-capture-resets-50move-counter",
@@ -552,13 +533,7 @@
       "canClaimDraw": false
     },
     "source": "D4/Điều 9.3: nước đầu (Xe Trắng ăn Mã Đen ở a4) là một lần ĂN QUÂN -> đồng hồ 50 nước reset về 0 ngay sau đó; các nước còn lại chỉ là xáo Vua qua lại (không ăn quân/đẩy Tốt) nên tổng số nước từ lúc reset còn rất xa 50 -> CHƯA được claim. Ca 'cố tình phá' cho engine chỉ reset đồng hồ khi THAY ĐỔI QUÂN TỐT mà quên rằng BẮT QUÂN (capture) cũng phải reset.",
-    "moves": [
-      "a1a4",
-      "e8d8",
-      "e1d1",
-      "d8e8",
-      "d1e1"
-    ]
+    "moves": ["a1a4", "e8d8", "e1d1", "d8e8", "d1e1"]
   },
   {
     "id": "dt-nonconsecutive-3fold-claimable",
@@ -620,11 +595,6 @@
       "canClaimDraw": false
     },
     "source": "Điều 9.2.2: Xe Trắng a1 đi ra b1 rồi quay lại a1 — cách xếp quân giống hệt vị trí ban đầu, nhưng quyền nhập thành cánh Hậu (Q) của Trắng đã MẤT VĨNH VIỄN ngay khi Xe a1 vừa rời ô (khác với King-move đã kiểm ở dt-castling-rights-break-repetition — ở đây là ROOK-move, không phải Vua, vẫn phải mất quyền tương tự). Vì vậy đây KHÔNG phải thế lặp lại theo Điều 9.2.2 (phải giống cả quyền nhập thành) -> mới chỉ là lần đầu tiên của 'vị trí không còn quyền Q', CHƯA đủ điều kiện claim. Ca 'cố tình phá' cho engine chỉ huỷ quyền nhập thành khi VUA đi mà quên rằng XE đi cũng phải huỷ quyền tương ứng.",
-    "moves": [
-      "a1b1",
-      "e8d8",
-      "b1a1",
-      "d8e8"
-    ]
+    "moves": ["a1b1", "e8d8", "b1a1", "d8e8"]
   }
 ]

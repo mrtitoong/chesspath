@@ -10,8 +10,5 @@
   },
   "dependencies": {
     "chess.js": "1.4.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11"
   }
 }

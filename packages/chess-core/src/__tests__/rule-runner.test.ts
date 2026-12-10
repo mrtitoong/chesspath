@@ -1,13 +1,12 @@
+import type { Square } from "chess.js";
 import { describe, expect, it } from "vitest";
 import {
-  FIXTURE_BUG_IDS,
-  KNOWN_GAP_IDS,
   buildChess,
   computeStatus,
   evaluateTimeoutResult,
   evaluateTournamentDraw,
-  loadRuleCases,
-} from "./rule-runner";
+} from "../rules";
+import { FIXTURE_BUG_IDS, KNOWN_GAP_IDS, loadRuleCases } from "./rule-fixtures";
 
 describe("rule-case runner (R-021, TDD v1.3 S14.1.1) - legal-moves", () => {
   for (const ruleCase of loadRuleCases("legal-moves")) {
@@ -16,7 +15,7 @@ describe("rule-case runner (R-021, TDD v1.3 S14.1.1) - legal-moves", () => {
       const chess = buildChess(ruleCase);
       const { from, accepted, rejected } = ruleCase.expect.legalMoves!;
       const actual = chess
-        .moves({ square: from as never, verbose: true })
+        .moves({ square: from as Square, verbose: true })
         .map((m) => m.to)
         .sort();
 
@@ -35,7 +34,7 @@ describe("rule-case runner (R-021, TDD v1.3 S14.1.1) - legal-moves", () => {
 
     if (bugReason) {
       // Suspected fixture bug, reported to Minh/Hà, not edited here. See
-      // FIXTURE_BUG_IDS in rule-runner.ts for the exact mismatch.
+      // FIXTURE_BUG_IDS in rule-fixtures.ts for the exact mismatch.
       it.skip(`${ruleCase.id} (suspected fixture bug: ${bugReason})`, runner);
     } else {
       it(ruleCase.id, runner);
@@ -80,12 +79,9 @@ describe("rule-case runner - dead-position", () => {
     });
   }
 
-  // Known gaps, see rule-runner.ts KNOWN_GAP_IDS doc comment:
-  // - 3 fortress cases (Khoa, A5a scope decision): chess.js's
-  //   isInsufficientMaterial() cannot see a locked-pawn fortress.
-  // - dp-bishops-one-each-not-dead: contradicts sibling fixture
-  //   dp-bishops-same-color on the identical material/complex
-  //   configuration; flagged for Minh/Hà, not assumed to be an engine bug.
+  // Known gaps, see rule-fixtures.ts KNOWN_GAP_IDS doc comment: 3 fortress
+  // cases (Khoa, A5a scope decision) where chess.js's isInsufficientMaterial()
+  // cannot see a locked-pawn fortress.
   // it.fails keeps each of these red the day its root cause is resolved and
   // the assertion starts passing for a reason nobody reviewed.
   for (const ruleCase of knownGapCases) {
@@ -95,7 +91,7 @@ describe("rule-case runner - dead-position", () => {
     });
   }
 
-  it("known-gap list matches exactly the 4 flagged dead-position cases", () => {
+  it("known-gap list matches exactly the 3 flagged fortress cases", () => {
     expect(knownGapCases.map((c) => c.id).sort()).toEqual(
       [...KNOWN_GAP_IDS].sort(),
     );
@@ -122,14 +118,16 @@ describe("rule-case runner - draw-tournament", () => {
         expect(state.canClaimDraw).toBe(ruleCase.expect.canClaimDraw);
       }
       if (ruleCase.expect.result !== undefined) {
-        expect(state.automaticDraw).toBe(true);
+        expect(state.automaticDraw ? "1/2-1/2" : "*").toBe(
+          ruleCase.expect.result,
+        );
       }
     });
   }
 });
 
 describe("rule-case runner - coverage", () => {
-  it("covers all 98 of Ha's rule cases (88 matched + 4 known-gap + 6 suspected fixture bugs, see HANDOFF)", () => {
+  it("covers all 98 of Ha's rule cases (95 matched + 3 known-gap, see HANDOFF)", () => {
     const groups = [
       "legal-moves",
       "stalemate",
@@ -140,7 +138,7 @@ describe("rule-case runner - coverage", () => {
     ] as const;
     const total = groups.reduce((sum, g) => sum + loadRuleCases(g).length, 0);
     expect(total).toBe(98);
-    expect(KNOWN_GAP_IDS.size).toBe(4);
-    expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(6);
+    expect(KNOWN_GAP_IDS.size).toBe(3);
+    expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(0);
   });
 });

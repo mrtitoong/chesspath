@@ -30,9 +30,9 @@
   {
     "id": "dp-bishops-one-each-not-dead",
     "group": "dead-position",
-    "fen": "4k3/8/3b4/8/8/8/3B4/4K3 w - - 0 1",
+    "fen": "4k3/8/3b4/8/8/8/4B3/4K3 w - - 0 1",
     "expect": { "status": "normal" },
-    "source": "Bẫy tự kiểm (sửa sau khi tự dựng thế cờ phát hiện bản cũ SAI): tưởng mỗi bên 1 Tượng là 'ai cũng không đủ lực' nên luôn là thế chết, nhưng SAI theo đúng nghĩa Điều 5.2.2 — đã tự dựng và xác nhận bằng python-chess một thế chiếu bí THẬT với đúng tổ hợp quân này (Vua h8 + Tượng đen tự chặn ô thoát h7, Tượng trắng g7 được Vua f7 bảo vệ chiếu bí, xem thế chứng minh '7k/5KBb/8/8/8/8/8/8'). Vì CÓ một chuỗi nước hợp lệ (kể cả nước dại của bên thua) dẫn tới chiếu bí, tổ hợp quân Tượng-đối-Tượng (1 mỗi bên) không được tự động coi là thế chết — thế cờ FEN ở đây chỉ là một ví dụ bình thường (chưa đặc biệt) của tổ hợp quân đó."
+    "source": "Bẫy tự kiểm (sửa sau khi tự dựng thế cờ phát hiện bản cũ SAI): tưởng mỗi bên 1 Tượng là 'ai cũng không đủ lực' nên luôn là thế chết, nhưng SAI theo đúng nghĩa Điều 5.2.2 — đã tự dựng và xác nhận bằng python-chess một thế chiếu bí THẬT với đúng tổ hợp quân này (Vua h8 + Tượng đen tự chặn ô thoát h7, Tượng trắng g7 được Vua f7 bảo vệ chiếu bí, xem thế chứng minh '7k/5KBb/8/8/8/8/8/8'). Vì CÓ một chuỗi nước hợp lệ (kể cả nước dại của bên thua) dẫn tới chiếu bí, tổ hợp quân Tượng-đối-Tượng (1 mỗi bên, KHÁC màu ô chéo) không được tự động coi là thế chết. (Sửa theo review Nam/Hà 09/12: FEN bản trước đặt Tượng trắng ở d2 — cùng màu ô tối với Tượng đen d6, giống hệt ca dp-bishops-same-color (dead), mâu thuẫn với expect 'normal' và với thế chứng minh h7/g7 vốn dùng 2 Tượng KHÁC màu ô. Đã dời Tượng trắng từ d2 sang e2 (ô sáng) để đúng là cặp Tượng khác màu ô, xác nhận lại is_valid=True/checkmate=False bằng cả python-chess và chess.js.)"
   },
   {
     "id": "dp-bishop-vs-knight-not-dead",

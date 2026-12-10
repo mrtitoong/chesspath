@@ -1,0 +1,192 @@
+import { Chess } from "chess.js";
+
+// Pure chess-rule functions, safe for the web client (TDD §3): no node:fs /
+// node:path, no fixture loading. Fixture-driven test wiring lives in
+// src/__tests__/rule-fixtures.ts instead.
+
+export type RuleGroup =
+  | "legal-moves"
+  | "stalemate"
+  | "checkmate"
+  | "dead-position"
+  | "article-6-9"
+  | "draw-tournament";
+
+export type RuleStatus =
+  "check" | "checkmate" | "stalemate" | "dead-position" | "normal";
+
+export interface RuleCase {
+  id: string;
+  group: RuleGroup;
+  fen: string;
+  moves?: string[];
+  flags?: { timeout?: "w" | "b"; tournament?: boolean };
+  expect: {
+    legalMoves?: { from: string; accepted?: string[]; rejected?: string[] };
+    status?: RuleStatus;
+    canClaimDraw?: boolean;
+    result?: "1-0" | "0-1" | "1/2-1/2" | "*";
+  };
+  source: string;
+}
+
+function uciToMove(uci: string) {
+  return {
+    from: uci.slice(0, 2),
+    to: uci.slice(2, 4),
+    promotion: uci.length > 4 ? uci.slice(4, 5) : undefined,
+  };
+}
+
+export function buildChess(ruleCase: RuleCase): Chess {
+  const chess = new Chess(ruleCase.fen);
+  for (const uci of ruleCase.moves ?? []) {
+    chess.move(uciToMove(uci));
+  }
+  return chess;
+}
+
+export function computeStatus(chess: Chess): RuleStatus {
+  if (chess.isCheckmate()) return "checkmate";
+  if (chess.isStalemate()) return "stalemate";
+  if (chess.isCheck()) return "check";
+  if (chess.isInsufficientMaterial()) return "dead-position";
+  return "normal";
+}
+
+interface MaterialTally {
+  pawns: number;
+  rooks: number;
+  queens: number;
+  knights: number;
+  bishops: number;
+  bishopSquareColors: Set<number>;
+}
+
+function tallyMaterial(chess: Chess, color: "w" | "b"): MaterialTally {
+  const tally: MaterialTally = {
+    pawns: 0,
+    rooks: 0,
+    queens: 0,
+    knights: 0,
+    bishops: 0,
+    bishopSquareColors: new Set<number>(),
+  };
+
+  for (const row of chess.board()) {
+    for (const square of row) {
+      if (!square || square.color !== color) continue;
+      if (square.type === "p") tally.pawns++;
+      else if (square.type === "r") tally.rooks++;
+      else if (square.type === "q") tally.queens++;
+      else if (square.type === "n") tally.knights++;
+      else if (square.type === "b") {
+        tally.bishops++;
+        const file = square.square.charCodeAt(0) - "a".charCodeAt(0);
+        const rank = Number(square.square[1]) - 1;
+        tally.bishopSquareColors.add((file + rank) % 2);
+      }
+    }
+  }
+
+  return tally;
+}
+
+// FIDE Article 6.9: whether `attackerColor` could deliver checkmate under
+// SOME legal continuation (even the most unskilled/cooperative play) -- a
+// possibility check, not a forced-mate search. Unlike 5.2.2's mutual dead
+// position check (isInsufficientMaterial()), this considers BOTH sides, as
+// in scalachess's InsufficientMatingMaterial (lichess-org/scalachess,
+// InsufficientMatingMaterial.scala):
+//   - a lone knight is insufficient only when the flagged side has nothing
+//     but king and/or queen (any rook, bishop, knight, or pawn on the
+//     flagged side makes the knight sufficient, since that piece can
+//     self-block the flagged king's escape squares);
+//   - a lone bishop, or several same-colored bishops, is insufficient
+//     unless the flagged side has a knight or a pawn (its queen/rook don't
+//     matter for this pattern).
+// Two knights, a bishop+knight, or opposite-colored bishops are always
+// sufficient regardless of the flagged side's material.
+export function hasMatingMaterial(
+  chess: Chess,
+  attackerColor: "w" | "b",
+  flaggedColor: "w" | "b",
+): boolean {
+  const attacker = tallyMaterial(chess, attackerColor);
+  const flagged = tallyMaterial(chess, flaggedColor);
+
+  if (attacker.pawns > 0 || attacker.rooks > 0 || attacker.queens > 0) {
+    return true;
+  }
+  if (attacker.bishops >= 2 && attacker.bishopSquareColors.size === 2) {
+    return true; // opposite-colored bishops
+  }
+  if (attacker.bishops >= 1 && attacker.knights >= 1) return true; // bishop + knight
+  if (attacker.knights >= 2) return true; // two knights (helpmate possible)
+
+  if (attacker.knights === 1 && attacker.bishops === 0) {
+    const flaggedOnlyKingOrQueen =
+      flagged.rooks === 0 &&
+      flagged.bishops === 0 &&
+      flagged.knights === 0 &&
+      flagged.pawns === 0;
+    return !flaggedOnlyKingOrQueen;
+  }
+  if (attacker.bishops >= 1 && attacker.knights === 0) {
+    return flagged.knights > 0 || flagged.pawns > 0;
+  }
+  return false; // bare king
+}
+
+export function evaluateTimeoutResult(
+  chess: Chess,
+  timeoutColor: "w" | "b",
+): "1-0" | "0-1" | "1/2-1/2" {
+  const opponent = timeoutColor === "w" ? "b" : "w";
+  if (!hasMatingMaterial(chess, opponent, timeoutColor)) return "1/2-1/2";
+  return opponent === "w" ? "1-0" : "0-1";
+}
+
+function positionKey(chess: Chess): string {
+  return chess.fen().split(" ").slice(0, 4).join(" ");
+}
+
+function halfmoveClock(chess: Chess): number {
+  return Number(chess.fen().split(" ")[4]);
+}
+
+export interface TournamentDrawState {
+  repetitionCount: number;
+  halfmoveClock: number;
+  // ADR-003 tournament DrawPolicy: claimable at 3-fold repetition / 50 moves,
+  // automatic only at 5-fold repetition / 75 moves.
+  canClaimDraw: boolean;
+  automaticDraw: boolean;
+}
+
+export function evaluateTournamentDraw(
+  ruleCase: RuleCase,
+): TournamentDrawState {
+  const chess = new Chess(ruleCase.fen);
+  const counts = new Map<string, number>();
+  const bump = () => {
+    const key = positionKey(chess);
+    const next = (counts.get(key) ?? 0) + 1;
+    counts.set(key, next);
+    return next;
+  };
+
+  let repetitionCount = bump();
+  for (const uci of ruleCase.moves ?? []) {
+    chess.move(uciToMove(uci));
+    repetitionCount = bump();
+  }
+
+  const clock = halfmoveClock(chess);
+  return {
+    repetitionCount,
+    halfmoveClock: clock,
+    canClaimDraw: repetitionCount >= 3 || clock >= 100,
+    automaticDraw: repetitionCount >= 5 || clock >= 150,
+  };
+}
