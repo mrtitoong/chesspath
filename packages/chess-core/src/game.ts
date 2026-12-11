@@ -8,15 +8,31 @@ import { computeStatus, uciToMove, type RuleStatus } from "./rules";
 // thrown, so callers never need try/catch for expected, player-facing
 // failures (bad FEN, illegal move).
 
+// Chess instances live off-class in this WeakMap, not as a public/readonly
+// field, so a caller holding a Game can never reach chess.js directly (e.g.
+// game.chess.move(...) to mutate state behind AC2's back, or
+// new Game(new Chess(...)) to bypass createGame's FEN validation). index.ts
+// exports only `type Game`, not the class value, so outside the package a
+// Game can only come from createGame/applyUci.
+const chessOf = new WeakMap<Game, Chess>();
+
+function rawChess(game: Game): Chess {
+  const chess = chessOf.get(game);
+  if (!chess) throw new Error("Game: missing internal chess.js instance");
+  return chess;
+}
+
 export class Game {
-  constructor(readonly chess: Chess) {}
+  constructor(chess: Chess) {
+    chessOf.set(this, chess);
+  }
 
   get fen(): string {
-    return this.chess.fen();
+    return rawChess(this).fen();
   }
 
   get turn(): Color {
-    return this.chess.turn();
+    return rawChess(this).turn();
   }
 }
 
@@ -63,9 +79,10 @@ export function createGame(fen?: string): CreateGameResult {
 }
 
 export function legalMoves(game: Game, square?: Square): LegalMove[] {
+  const chess = rawChess(game);
   const moves = square
-    ? game.chess.moves({ square, verbose: true })
-    : game.chess.moves({ verbose: true });
+    ? chess.moves({ square, verbose: true })
+    : chess.moves({ verbose: true });
   return moves.map((move) => ({
     from: move.from,
     to: move.to,
@@ -74,6 +91,15 @@ export function legalMoves(game: Game, square?: Square): LegalMove[] {
   }));
 }
 
+// Full UCI shape (TDD §14.1.1 group 6): exactly from+to squares, plus an
+// optional single promotion letter. chess.js's own .move() silently ignores
+// an extraneous/incorrect promotion character when the move itself isn't a
+// promotion (e.g. "e2e4q" from the start position just plays e2-e4), so that
+// can't be the only gate -- this regex rejects malformed strings up front,
+// and the actually-a-promotion check below rejects well-formed-but-wrong
+// promotion characters.
+const UCI_PATTERN = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+
 // Applies on a clone of `game`'s position: on an illegal move, chess.js
 // throws and this returns an error while `game` itself is left completely
 // untouched (AC2); on success, a new Game wraps the moved-to position and
@@ -81,9 +107,38 @@ export function legalMoves(game: Game, square?: Square): LegalMove[] {
 // state around (e.g. for undo) without relying on chess.js's own in-place
 // mutation semantics.
 export function applyUci(game: Game, uci: string): ApplyUciResult {
-  const clone = new Chess(game.chess.fen());
+  if (!UCI_PATTERN.test(uci)) {
+    return {
+      ok: false,
+      error: { kind: "invalid-move", uci, reason: "not a valid UCI move" },
+    };
+  }
+
+  const move = uciToMove(uci);
+  const chess = rawChess(game);
+  if (move.promotion) {
+    const candidates = chess.moves({
+      square: move.from as Square,
+      verbose: true,
+    });
+    const isRealPromotion = candidates.some(
+      (candidate) => candidate.to === move.to && candidate.promotion,
+    );
+    if (!isRealPromotion) {
+      return {
+        ok: false,
+        error: {
+          kind: "invalid-move",
+          uci,
+          reason: "promotion character given but this move is not a promotion",
+        },
+      };
+    }
+  }
+
+  const clone = new Chess(chess.fen());
   try {
-    clone.move(uciToMove(uci));
+    clone.move(move);
     return { ok: true, game: new Game(clone) };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
@@ -92,7 +147,7 @@ export function applyUci(game: Game, uci: string): ApplyUciResult {
 }
 
 export function status(game: Game): RuleStatus {
-  return computeStatus(game.chess);
+  return computeStatus(rawChess(game));
 }
 
 export function isSquareAttacked(
@@ -100,5 +155,5 @@ export function isSquareAttacked(
   square: Square,
   byColor: Color,
 ): boolean {
-  return game.chess.isAttacked(square, byColor);
+  return rawChess(game).isAttacked(square, byColor);
 }

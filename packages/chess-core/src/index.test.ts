@@ -1,13 +1,30 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import * as chessCore from "./index";
 import {
   applyUci,
   createGame,
   isSquareAttacked,
   legalMoves,
   status,
+  type Game,
 } from "./index";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+// Khoa PR#7 review, item 5 (non-blocking): replaces the repeated
+// `as { ok: true; game: ... }` casts with one throwing helper.
+function mustCreate(fen?: string): Game {
+  const result = createGame(fen);
+  if (!result.ok) {
+    throw new Error(
+      `mustCreate: unexpected invalid-fen: ${result.error.reason}`,
+    );
+  }
+  return result.game;
+}
 
 describe("createGame", () => {
   it("wraps a valid FEN", () => {
@@ -35,10 +52,7 @@ describe("createGame", () => {
 
 describe("applyUci", () => {
   it("applies a legal move and returns a new game", () => {
-    const { game } = createGame(START_FEN) as {
-      ok: true;
-      game: import("./game").Game;
-    };
+    const game = mustCreate(START_FEN);
     const result = applyUci(game, "e2e4");
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -52,23 +66,42 @@ describe("applyUci", () => {
 
   // AC2: an invalid UCI move returns a typed error and leaves state unchanged.
   it("returns a typed InvalidMove error for an illegal move, leaving state unchanged", () => {
-    const { game } = createGame(START_FEN) as {
-      ok: true;
-      game: import("./game").Game;
-    };
+    const game = mustCreate(START_FEN);
     const result = applyUci(game, "h1e1");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.kind).toBe("invalid-move");
     expect(game.fen).toBe(START_FEN);
   });
+
+  // Khoa PR#7 review, item 1: chess.js silently ignores an extraneous or
+  // wrong promotion character when the move itself isn't a promotion, so
+  // these must be rejected before/independent of chess.js's own .move().
+  it.each([
+    ["e2e4x", "not a UCI shape (x is not a promotion letter)"],
+    ["e2e4q", "e2-e4 is not a promotion, so the trailing q must be rejected"],
+    ["e2", "missing the destination square"],
+    ["", "empty string"],
+    ["e7e8k", "k is not a valid promotion letter"],
+  ])("rejects malformed/invalid UCI %s (%s)", (uci) => {
+    const game = mustCreate(START_FEN);
+    const result = applyUci(game, uci);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.kind).toBe("invalid-move");
+    expect(game.fen).toBe(START_FEN);
+  });
+
+  it("accepts a real promotion with a valid promotion letter", () => {
+    // White pawn on a7, one push from promoting (a8 is empty).
+    const game = mustCreate("8/P7/8/8/8/8/8/k6K w - - 0 1");
+    const result = applyUci(game, "a7a8q");
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.game.fen).toMatch(/^Q7/);
+  });
 });
 
 describe("legalMoves", () => {
   it("lists legal moves for a square from the start position", () => {
-    const { game } = createGame(START_FEN) as {
-      ok: true;
-      game: import("./game").Game;
-    };
+    const game = mustCreate(START_FEN);
     const moves = legalMoves(game, "e2");
     expect(moves.map((m) => m.to).sort()).toEqual(["e3", "e4"]);
   });
@@ -76,10 +109,7 @@ describe("legalMoves", () => {
 
 describe("status", () => {
   it("reports checkmate (fool's mate)", () => {
-    const { game } = createGame(START_FEN) as {
-      ok: true;
-      game: import("./game").Game;
-    };
+    const game = mustCreate(START_FEN);
     const moves = ["f2f3", "e7e5", "g2g4", "d8h4"];
     let current = game;
     for (const uci of moves) {
@@ -93,11 +123,28 @@ describe("status", () => {
 
 describe("isSquareAttacked", () => {
   it("detects an attacked square from the start position", () => {
-    const { game } = createGame(START_FEN) as {
-      ok: true;
-      game: import("./game").Game;
-    };
+    const game = mustCreate(START_FEN);
     expect(isSquareAttacked(game, "e4", "w")).toBe(false);
     expect(isSquareAttacked(game, "a6", "b")).toBe(true);
+  });
+});
+
+describe("Game encapsulation (Khoa PR#7 review, item 2)", () => {
+  it("does not export the Game class as a value from index.ts", () => {
+    expect(Object.prototype.hasOwnProperty.call(chessCore, "Game")).toBe(false);
+  });
+
+  it("does not expose chess.js's Chess type in the built declaration file", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const distIndexDts = resolve(here, "../dist/index.d.ts");
+    let declaration: string;
+    try {
+      declaration = readFileSync(distIndexDts, "utf8");
+    } catch {
+      throw new Error(
+        `${distIndexDts} not found -- run "pnpm run typecheck" or "pnpm run build" for chess-core first`,
+      );
+    }
+    expect(declaration).not.toMatch(/\bChess\b/);
   });
 });

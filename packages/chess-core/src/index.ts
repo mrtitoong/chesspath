@@ -1,5 +1,4 @@
 export {
-  Game,
   createGame,
   legalMoves,
   applyUci,
@@ -7,6 +6,7 @@ export {
   isSquareAttacked,
 } from "./game";
 export type {
+  Game,
   InvalidFenError,
   InvalidMoveError,
   CreateGameResult,
