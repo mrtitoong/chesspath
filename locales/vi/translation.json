@@ -1,4 +1,11 @@
 {
+  "content": {
+    "error": {
+      "level_not_found": "Không tìm thấy cấp độ này.",
+      "lesson_not_found": "Không tìm thấy bài học này.",
+      "exercise_not_found": "Không tìm thấy bài tập này."
+    }
+  },
   "roadmap": {
     "title": "Lộ trình",
     "level": {
