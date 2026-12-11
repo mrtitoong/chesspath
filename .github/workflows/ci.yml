@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests (Vitest)
         run: pnpm run test
 
+      - name: Perft (chess-core, CPW standard positions)
+        run: pnpm run perft
+
       - name: Lint fixtures (boundary + i18next proof)
         run: pnpm run lint:fixtures
 
