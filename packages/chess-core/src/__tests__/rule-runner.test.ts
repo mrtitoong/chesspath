@@ -79,9 +79,9 @@ describe("rule-case runner - dead-position", () => {
     });
   }
 
-  // Known gaps, see rule-fixtures.ts KNOWN_GAP_IDS doc comment: 3 fortress
-  // cases (Khoa, A5a scope decision) where chess.js's isInsufficientMaterial()
-  // cannot see a locked-pawn fortress.
+  // Known gaps, see rule-fixtures.ts KNOWN_GAP_IDS doc comment: 3 staggered
+  // pawn-wall cases (A5a scope decision, F4a fixture fix) where chess.js's
+  // isInsufficientMaterial() cannot see a locked-pawn-wall dead position.
   // it.fails keeps each of these red the day its root cause is resolved and
   // the assertion starts passing for a reason nobody reviewed.
   for (const ruleCase of knownGapCases) {
@@ -91,7 +91,7 @@ describe("rule-case runner - dead-position", () => {
     });
   }
 
-  it("known-gap list matches exactly the 3 flagged fortress cases", () => {
+  it("known-gap list matches exactly the 3 flagged pawn-wall cases", () => {
     expect(knownGapCases.map((c) => c.id).sort()).toEqual(
       [...KNOWN_GAP_IDS].sort(),
     );
@@ -127,7 +127,7 @@ describe("rule-case runner - draw-tournament", () => {
 });
 
 describe("rule-case runner - coverage", () => {
-  it("covers all 103 of Ha's rule cases (100 matched + 3 known-gap, see HANDOFF)", () => {
+  it("covers all 106 of Ha's rule cases (103 matched + 3 known-gap, see HANDOFF)", () => {
     const groups = [
       "legal-moves",
       "stalemate",
@@ -137,7 +137,7 @@ describe("rule-case runner - coverage", () => {
       "draw-tournament",
     ] as const;
     const total = groups.reduce((sum, g) => sum + loadRuleCases(g).length, 0);
-    expect(total).toBe(103);
+    expect(total).toBe(106);
     expect(KNOWN_GAP_IDS.size).toBe(3);
     expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(0);
   });

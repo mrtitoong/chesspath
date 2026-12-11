@@ -73,15 +73,15 @@
     "id": "dp-fortress-blocked-pawns-bishop",
     "group": "dead-position",
     "fen": "7k/8/8/p7/P7/8/8/2B4K b - - 0 1",
-    "expect": { "status": "dead-position" },
-    "source": "Thế chết kiểu 'pháo đài' có Tốt: Tốt a4/a5 đối mặt khóa vĩnh viễn (không có Tốt cột liền kề nên không bao giờ bắt được), cộng Tượng đơn — không bên nào đủ lực chiếu bí dù còn Tốt trên bàn."
+    "expect": { "status": "normal" },
+    "source": "F4a (Khoa phát hiện khi soạn backlog v1.4, review b16c375/fc56f9d SAI, đã sửa lại): KHÔNG phải thế chết. Ý tưởng của Khoa: Tượng c1 đi d2 rồi bắt Tốt a5, mở đường cho Tốt a4 phong cấp. Hà tự kiểm lại bằng chess.js + python-chess (khớp nhau) và tìm được một chuỗi nước hợp lệ CỤ THỂ dẫn tới chiếu bí thật (Kg8 Bb2 Kf8 Ba3+ Ke8 Kh2 Kd8 Be7+ Kc8 Bd6 Kd7 Kh3 Kc8 Kg4 Kb7 Kf5 Kc8 Ke6 Kd8 Be7+ Kc7 Bd6+ Kc6 Bb4 axb4 a5 b3 a6 b2 Ke5 b1=Q Ke6 Qf5+ Ke7 Qf7+ Kd8 Qf8#) — ở biến này rốt cuộc là Tốt b5 của Đen phong Hậu rồi chiếu bí Trắng (vẫn hợp lệ theo Điều 5.2.2: chiếu bí do bên nào không quan trọng, chỉ cần CÓ một chuỗi nước hợp lệ dẫn tới chiếu bí). Xem KNOWN_GAP_IDS trong rule-fixtures.ts (chờ F4b phát hiện đúng loại thế chết tường Tốt)."
   },
   {
     "id": "dp-fortress-blocked-pawns-knight",
     "group": "dead-position",
     "fen": "k7/8/8/7p/7P/8/8/K4N2 b - - 0 1",
-    "expect": { "status": "dead-position" },
-    "source": "Biến thể thế chết 'pháo đài': Tốt h4/h5 khóa vĩnh viễn, cộng Mã đơn — vẫn là thế chết."
+    "expect": { "status": "normal" },
+    "source": "F4a (Khoa phát hiện, cùng đợt sửa với ca Tượng): KHÔNG phải thế chết. Ý tưởng của Khoa: Mã f1 đi g3 rồi bắt Tốt h5, mở đường cho Tốt h4 phong cấp. Hà tự kiểm bằng chess.js + python-chess (khớp nhau), tìm được chuỗi nước hợp lệ dẫn tới chiếu bí thật đúng theo cơ chế Khoa nêu (Ka7 Kb2 Kb6 Ka3 Ka5 Nh2 Kb5 Kb3 Kc5 Kc3 Kb5 Kb3 Ka5 Kc4 Ka4 Ng4 hxg4 h5 g3 h6 g2 h7 g1=Q h8=Q Qd4+ Qxd4 Ka5 Qa7#) — Trắng phong Hậu rồi chiếu bí Vua Đen trần. Có chuỗi nước hợp lệ dẫn tới chiếu bí nên KHÔNG được coi là thế chết."
   },
   {
     "id": "dp-lone-rook-not-dead",
@@ -94,7 +94,28 @@
     "id": "dp-fortress-all-pawns-locked",
     "group": "dead-position",
     "fen": "4k3/8/8/ppp5/PPP5/8/8/4K3 b - - 0 1",
+    "expect": { "status": "normal" },
+    "source": "F4a (Khoa phát hiện, cùng đợt sửa): KHÔNG phải thế chết, và vì HAI lý do độc lập, không chỉ một. (1) Nhận định cũ SAI ở chỗ 'không cột liền kề nào bắt được Tốt' — thực ra Tốt a5 CÓ thể ăn chéo sang b4 (axb4), Tốt b5 ăn a4/c4, Tốt c5 ăn b4: các cột a/b/c liền kề NHAU nên vẫn bắt chéo được bình thường, không hề bị 'khóa' theo nghĩa không bao giờ đổi quân. (2) Ngoài ra Tốt chỉ chiếm 3/8 cột (a,b,c); các cột d-h trống hoàn toàn nên Vua Trắng còn có thể đi vòng qua (ví dụ tới c6 ăn Tốt b5) mà không cần ăn chéo. Tự kiểm bằng chess.js + python-chess (hai engine độc lập, khớp nhau) xác nhận một chuỗi nước hợp lệ cụ thể dẫn tới chiếu bí thật (Kf7 Kd2 axb4 Kd3 bxc4+ Ke4 Ke6 a5 b3 a6 b2 a7 b1=Q+ Kf4 Qf5+ Ke3 Qf2+ Ke4 Qe3+ Kxe3 Kf5 Kf3 c3 a8=Q c4 Qe4+ Kg5 Qg6+ Kh4 Qg4#) — chiếu bí do Đen phong Hậu rồi chiếu bí Trắng (vẫn hợp lệ theo Điều 5.2.2: CHIẾU BÍ DO BÊN NÀO không quan trọng, chỉ cần CÓ một chuỗi nước hợp lệ nào dẫn tới chiếu bí là đủ để loại trừ thế chết)."
+  },
+  {
+    "id": "dp-wall-staggered-even-files",
+    "group": "dead-position",
+    "fen": "4k3/8/8/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/4K3 w - - 0 1",
     "expect": { "status": "dead-position" },
-    "source": "Toàn bộ Tốt khóa đối mặt theo từng cột (a,b,c) — không cột liền kề nào có thể tạo ra một cú bắt Tốt, nên vĩnh viễn không có quân nào thay đổi; quy về tương đương Vua đối Vua, thế chết."
+    "source": "F4a - thế chết thật do tường Tốt khóa (Hà tự soạn, không chép từ sách, theo RK-01): Tốt xen cài theo kiểu 'xây gạch' lệch hàng — cột a/c/e/g đối mặt trực tiếp ở hàng 4/5 (bị khóa đẩy), cột b/d/f/h đối mặt lệch ở hàng 3/4. Nhờ lệch hàng này, MỌI ô ăn chéo của mọi Tốt đều là ô trống hoặc ô có Tốt CÙNG MÀU (không thể tự ăn quân mình) — không Tốt nào bao giờ ăn được quân, không Tốt nào đẩy được (bị chặn thẳng theo từng cột). Tường kín hoàn toàn 8 cột nên không Vua nào vượt qua được hay chạm tới Tốt địch. Tự kiểm bằng brute-force thật (duyệt toàn bộ trạng thái bàn cờ còn lại có thể đạt tới từ FEN này bằng nước hợp lệ, không chỉ vài nước mẫu) bằng cả python-chess và chess.js, hai engine độc lập khớp nhau 100%: đúng 768 trạng thái duy nhất có thể đạt tới, không có trạng thái nào là chiếu bí, không có nước đi nào ngoài nước Vua từng được tạo ra (xác nhận Tốt thật sự bất động vĩnh viễn)."
+  },
+  {
+    "id": "dp-wall-staggered-odd-files",
+    "group": "dead-position",
+    "fen": "k7/8/8/1p1p1p1p/pPpPpPpP/P1P1P1P1/8/7K w - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "F4a - biến thể thứ 2 của tường Tốt khóa lệch hàng (đối pha với ca trên: cột b/d/f/h đối mặt ở hàng 4/5, cột a/c/e/g đối mặt lệch ở hàng 3/4), Vua đặt ở 2 góc a8/h1 để đa dạng hình cờ. Cùng cơ chế an toàn: mọi ô ăn chéo đều trống hoặc cùng màu, tường kín 8 cột. Brute-force toàn bộ trạng thái bằng python-chess + chess.js khớp nhau: 768 trạng thái duy nhất, 0 chiếu bí, 0 nước đi khác nước Vua."
+  },
+  {
+    "id": "dp-wall-staggered-rank56-corners",
+    "group": "dead-position",
+    "fen": "7k/8/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/8/K7 w - - 0 1",
+    "expect": { "status": "dead-position" },
+    "source": "F4a - biến thể thứ 3: cùng kiểu tường lệch hàng nhưng dịch lên 1 hàng (biên tường ở hàng 5/6 thay vì 4/5), Vua ở 2 góc a1/h8. Brute-force toàn bộ trạng thái bằng python-chess + chess.js khớp nhau: 768 trạng thái duy nhất, 0 chiếu bí, 0 nước đi khác nước Vua. 3 ca tường Tốt này đưa vào KNOWN_GAP_IDS (rule-fixtures.ts) thay cho 3 ca 'pháo đài' cũ đã sai ở trên — chờ thẻ F4b (Nam, sau cổng) dạy engine nhận ra đúng loại thế chết này."
   }
 ]
