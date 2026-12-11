@@ -65,6 +65,12 @@ jobs:
       - name: Build
         run: pnpm -r build
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Smoke test (TDD §14, headless Chromium)
+        run: pnpm run smoke:selftest && pnpm run smoke
+
       - name: PR size (ADR-009, warn only)
         if: github.event_name == 'pull_request'
         run: node tools/ci/pr-size.mjs "${{ github.event.pull_request.base.sha }}"
