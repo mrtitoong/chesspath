@@ -14,7 +14,7 @@
   {
     "id": "a69-timeout-b-opponent-rook",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -38,7 +38,7 @@
   {
     "id": "a69-timeout-b-opponent-bishop-only",
     "group": "article-6-9",
-    "fen": "4k2q/8/8/8/8/8/8/B3K3 w - - 0 1",
+    "fen": "4k2q/8/8/8/8/8/8/B3K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -62,7 +62,7 @@
   {
     "id": "a69-timeout-b-opponent-two-bishops-same-color",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/8/B1B1K3 w - - 0 1",
+    "fen": "4k3/8/8/8/8/8/8/B1B1K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -74,7 +74,7 @@
   {
     "id": "a69-timeout-w-opponent-two-bishops-opposite-color",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/8/2bbK3 b - - 0 1",
+    "fen": "4k3/8/8/8/8/8/8/2bbK3 w - - 0 1",
     "flags": {
       "timeout": "w"
     },
@@ -86,7 +86,7 @@
   {
     "id": "a69-timeout-b-opponent-rook-and-pawn",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1",
+    "fen": "4k3/8/8/8/8/8/4P3/R3K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -122,7 +122,7 @@
   {
     "id": "a69-timeout-b-opponent-bishop-and-knight",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/8/BN2K3 w - - 0 1",
+    "fen": "4k3/8/8/8/8/8/8/BN2K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -134,7 +134,7 @@
   {
     "id": "a69-timeout-b-opponent-lone-pawn-promotable",
     "group": "article-6-9",
-    "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -146,7 +146,7 @@
   {
     "id": "a69-timeout-b-opponent-blocked-pawn-still-sufficient",
     "group": "article-6-9",
-    "fen": "8/8/8/8/8/k7/P7/4K3 w - - 0 1",
+    "fen": "8/8/8/8/8/k7/P7/4K3 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -170,7 +170,7 @@
   {
     "id": "a69-timeout-w-selfblock-pawn-vs-knight",
     "group": "article-6-9",
-    "fen": "8/8/8/8/3n4/8/P7/K1k5 b - - 0 1",
+    "fen": "8/8/8/8/3n4/8/P7/K1k5 w - - 0 1",
     "flags": {
       "timeout": "w"
     },
@@ -182,7 +182,7 @@
   {
     "id": "a69-timeout-w-selfblock-pawn-vs-bishop",
     "group": "article-6-9",
-    "fen": "8/8/8/2b5/8/8/P7/K1k5 b - - 0 1",
+    "fen": "8/8/8/2b5/8/8/P7/K1k5 w - - 0 1",
     "flags": {
       "timeout": "w"
     },
@@ -206,7 +206,7 @@
   {
     "id": "a69-timeout-b-selfblock-bishop-vs-bishop-opposite-color",
     "group": "article-6-9",
-    "fen": "k1K5/b7/4B3/8/8/8/8/8 w - - 0 1",
+    "fen": "k1K5/b7/4B3/8/8/8/8/8 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
@@ -218,7 +218,7 @@
   {
     "id": "a69-counter-no-selfblock-bishop-vs-bishop-same-color",
     "group": "article-6-9",
-    "fen": "k1K5/8/4B3/8/8/8/6b1/8 w - - 0 1",
+    "fen": "k1K5/8/4B3/8/8/8/6b1/8 b - - 0 1",
     "flags": {
       "timeout": "b"
     },
