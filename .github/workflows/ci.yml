@@ -52,6 +52,9 @@ jobs:
       - name: Lint fixtures (boundary + i18next proof)
         run: pnpm run lint:fixtures
 
+      - name: License check (TDD §13.1 allowlist + apps/web blocklist)
+        run: pnpm run license-check:selftest && pnpm run license-check
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
