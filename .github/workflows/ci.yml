@@ -52,6 +52,12 @@ jobs:
       - name: Lint fixtures (boundary + i18next proof)
         run: pnpm run lint:fixtures
 
+      - name: License check (TDD §13.1 allowlist + apps/web blocklist)
+        run: pnpm run license-check:selftest && pnpm run license-check
+
+      - name: Third-party notices must match the committed file (TDD §13.1)
+        run: git diff --exit-code THIRD_PARTY_NOTICES.md
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
