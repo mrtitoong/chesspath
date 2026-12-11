@@ -1,13 +1,14 @@
 // Proves the license-check red/green behaviour against synthetic
 // `pnpm licenses list --json` data, without merging a trial dependency into
-// the lockfile. Run: node tools/license-check.test.mjs
+// the lockfile. `fullReport` defaults to `prodReport` when a case doesn't
+// need to distinguish them. Run: node tools/license-check.test.mjs
 import { evaluateReport } from "./license-check-core.mjs";
 
 const cases = [
   {
     name: "blocks a named package in apps/web regardless of its license",
     app: "@chesspath/web",
-    report: {
+    prodReport: {
       MIT: [{ name: "chessground", versions: ["9.1.1"] }],
     },
     expectViolation: true,
@@ -16,7 +17,7 @@ const cases = [
   {
     name: "blocks a non-allowlisted license in any app",
     app: "@chesspath/api",
-    report: {
+    prodReport: {
       "GPL-3.0-only": [{ name: "some-gpl-lib", versions: ["2.0.0"] }],
     },
     expectViolation: true,
@@ -25,7 +26,7 @@ const cases = [
   {
     name: "blocks AGPL the same way as any other non-allowlisted license",
     app: "@chesspath/worker",
-    report: {
+    prodReport: {
       "AGPL-3.0-only": [{ name: "some-agpl-lib", versions: ["1.0.0"] }],
     },
     expectViolation: true,
@@ -34,7 +35,7 @@ const cases = [
   {
     name: "passes the current repo's real apps/web production tree",
     app: "@chesspath/web",
-    report: {
+    prodReport: {
       MIT: [
         { name: "react", versions: ["19.3.1"] },
         { name: "react-dom", versions: ["19.3.1"] },
@@ -46,17 +47,34 @@ const cases = [
   {
     name: "does not flag a first-party workspace package",
     app: "@chesspath/web",
-    report: {
+    prodReport: {
       UNLICENSED: [{ name: "@chesspath/chess-core", versions: ["0.0.0"] }],
     },
     expectViolation: false,
+  },
+  {
+    name: "blocks a named package in apps/web even when it's dev-only (not in the production tree)",
+    app: "@chesspath/web",
+    prodReport: {
+      MIT: [{ name: "react", versions: ["19.3.1"] }],
+    },
+    fullReport: {
+      MIT: [{ name: "react", versions: ["19.3.1"] }],
+      "GPL-3.0-or-later": [{ name: "chessground", versions: ["9.2.1"] }],
+    },
+    expectViolation: true,
+    expectedSubstring: "chessground",
   },
 ];
 
 let failures = 0;
 
 for (const testCase of cases) {
-  const violations = evaluateReport(testCase.app, testCase.report);
+  const violations = evaluateReport(
+    testCase.app,
+    testCase.prodReport,
+    testCase.fullReport,
+  );
 
   if (testCase.expectViolation) {
     if (violations.length === 0) {

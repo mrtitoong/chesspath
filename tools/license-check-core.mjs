@@ -3,18 +3,19 @@
 // the red/green behaviour can be proven against synthetic data without
 // merging a trial dependency into the lockfile.
 
-// Default allowlist (TDD §13.1): common permissive OSI licenses. Anything
-// else -- including every GPL/AGPL/LGPL variant -- is outside this set and
-// therefore red.
+// Allowlist per TDD v1.8 §13.1. Anything else -- including every
+// GPL/AGPL/LGPL variant -- is outside this set and therefore red.
 export const ALLOWED_LICENSES = new Set([
   "MIT",
-  "Apache-2.0",
+  "ISC",
   "BSD-2-Clause",
   "BSD-3-Clause",
-  "ISC",
+  "Apache-2.0",
   "0BSD",
   "CC0-1.0",
   "Unlicense",
+  "Python-2.0",
+  "BlueOak-1.0.0",
 ]);
 
 // Blocked by name in apps/web regardless of license: each duplicates a stack
@@ -36,28 +37,45 @@ function isWorkspacePackage(name) {
   return name.startsWith("@chesspath/");
 }
 
-// `report` is shaped like `pnpm licenses list --json --prod` output:
+// Each report is shaped like `pnpm licenses list --json` output:
 // { [license: string]: Array<{ name: string, versions: string[] }> }
-export function evaluateReport(appName, report) {
+//
+// `prodReport` comes from `--prod` (dependencies + optionalDependencies only)
+// and is what the license-allowlist check runs against. `fullReport` comes
+// from the same command without `--prod` (adds devDependencies) and is what
+// the named-package blocklist runs against, since Vite bundles whatever
+// apps/web imports regardless of which package.json field declared it (TDD
+// v1.8 §13.1). `fullReport` defaults to `prodReport` for apps with no
+// name-based blocklist, where the distinction doesn't matter.
+export function evaluateReport(appName, prodReport, fullReport = prodReport) {
   const blockedNames = BLOCKED_NAMES_BY_APP[appName] ?? new Set();
   const violations = [];
-  for (const [license, packages] of Object.entries(report)) {
+
+  for (const [license, packages] of Object.entries(fullReport)) {
     for (const pkg of packages) {
       if (isWorkspacePackage(pkg.name)) continue;
-      const version = pkg.versions?.[0] ?? "?";
       if (blockedNames.has(pkg.name)) {
+        const version = pkg.versions?.[0] ?? "?";
         violations.push(
           `${appName}: '${pkg.name}'@${version} is blocked by name in apps/web (TDD §13.1) -- license was '${license}'`,
         );
-        continue;
       }
+    }
+  }
+
+  for (const [license, packages] of Object.entries(prodReport)) {
+    for (const pkg of packages) {
+      if (isWorkspacePackage(pkg.name)) continue;
+      if (blockedNames.has(pkg.name)) continue; // already reported above
       if (!ALLOWED_LICENSES.has(license)) {
+        const version = pkg.versions?.[0] ?? "?";
         violations.push(
           `${appName}: '${pkg.name}'@${version} has license '${license}', which is outside the TDD §13.1 allowlist`,
         );
       }
     }
   }
+
   return violations;
 }
 
