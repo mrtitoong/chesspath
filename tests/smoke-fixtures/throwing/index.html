@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>smoke-test fixture (throwing component)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Stands in for "cố ý throw trong component" (AC2, TDD §14): a render
+      // that throws before #app ever mounts, same shape as a React render
+      // error that never reaches the DOM.
+      throw new Error("deliberate smoke-test fixture error");
+    </script>
+  </body>
+</html>
