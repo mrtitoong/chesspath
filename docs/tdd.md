@@ -1,6 +1,7 @@
 # Technical Design Document — ChessPath
 
-- Phiên bản: **v1.8** · Ngày: 2026-12-11 · Tác giả: Khoa (Technical Director) · Trạng thái: **Chờ duyệt cho cổng First Playable** (29/12/2026, ADR-004)
+- Phiên bản: **v1.9** · Ngày: 2026-12-11 · Tác giả: Khoa (Technical Director) · Trạng thái: **Chờ duyệt cho cổng First Playable** (29/12/2026, ADR-004)
+- v1.9: §14.1.1 sửa đường dẫn fixture luật cờ thành file phẳng `tests/fixtures/rules/<group>.json` (một file mỗi nhóm, mảng ca), khớp repo; schema `rule-case.schema.json` và runner đã có trên main từ PR #6, A5a còn thêm `rules:count` (Hà phát hiện khi review PR #12).
 - v1.8: §10 đường dẫn `locales/<lang>/translation.json` và hướng kiểm key (`en` ⊆ `vi`); §13.1 chặn theo tên ở `apps/web` áp cho **mọi** dependency (cả devDependencies, vì Vite đóng gói mọi thứ được import), allowlist ghi rõ dạng SPDX, `THIRD_PARTY_NOTICES.md` commit vào repo và CI kiểm không lệch (review PR #10/A6a).
 - v1.7: §15.1.1 sửa dòng Bài 2 câu 1: dùng `move` + `placePiece` ở `teaching`, không dùng nước kiểm luật `h1e1` (nước không hợp lệ). Cho tới khi A7 kiểm tự động, người review PR nội dung phải tự kiểm mọi `accepted` ở `standard` là nước hợp lệ (quy tắc đã có ở §15.0).
 - v1.6: đổi số ADR trần 400 dòng thành **ADR-009** (ADR-007 là PO approvals 01/12); chốt Node **24 LTS** (§2); luật ranh giới import dùng `no-restricted-imports` (§3.2), không thêm `eslint-plugin-boundaries`.
@@ -270,7 +271,7 @@ Kế hoạch test-plan §2 hiện có tối thiểu 79 ca tự soạn + tối đ
 | 12  | Hòa ván giải `fide` (yêu cầu ở 3/50, tự động ở 5/75)                                      | 6                                        | **12**                                               | A5b-2                 |                                                                                    |
 |     | **Tổng**                                                                                  | 81 tự soạn (+ ≥ 15 nhóm 3) + 6 perft CPW | **213** (tự soạn 167 ≥ 150 ✓; perft ngoài 40 ≤ 50 ✓) |                       |                                                                                    |
 
-Quy tắc gán nhóm: mỗi ca thuộc **đúng một** nhóm chính (trường `group` trong fixture); một thế kiểm nhiều điều vẫn chỉ tính 1. Định dạng fixture: `tests/fixtures/rules/<group>/*.json` theo `tests/fixtures/rules/rule-case.schema.json` (`id`, `group`, `fen`, `moves[]?`, `flags{timeout?}`, `expect{legalMoves? | status | canClaimDraw? | result?}`, `source`) — Nam tạo schema trong A5a. Ngưỡng CI của `pnpm rules:count`: tổng ≥ 200 và mỗi nhóm ≥ cột "Tối thiểu" (nhóm 3: ≥ 15). Mục tiêu 213 là kế hoạch, không phải ngưỡng CI.
+Quy tắc gán nhóm: mỗi ca thuộc **đúng một** nhóm chính (trường `group` trong fixture); một thế kiểm nhiều điều vẫn chỉ tính 1. Định dạng fixture: **một file phẳng mỗi nhóm** `tests/fixtures/rules/<group>.json` (mảng ca; tên file kebab-case, vd. `legal-moves.json`, `article-6-9.json`, `dead-position.json`; không dùng thư mục con) theo `tests/fixtures/rules/rule-case.schema.json` (`id`, `group`, `fen`, `moves[]?`, `flags{timeout?}`, `expect{legalMoves? | status | canClaimDraw? | result?}`, `source`) — schema và runner đã có trên main (PR #6); A5a thêm `rules:count` và 3 file nhóm 4–6. Ngưỡng CI của `pnpm rules:count`: tổng ≥ 200 và mỗi nhóm ≥ cột "Tối thiểu" (nhóm 3: ≥ 15). Mục tiêu 213 là kế hoạch, không phải ngưỡng CI.
 
 ## 15. Schema dữ liệu nội dung
 

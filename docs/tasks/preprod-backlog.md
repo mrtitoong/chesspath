@@ -1,8 +1,9 @@
 # Backlog Pre-production — ChessPath
 
-- Phiên bản: **v1.4** · Ngày: 2026-12-10 · Người soạn: Khoa (Technical Director)
-- Đầu vào: requirements v0.3, ADR-003, **ADR-004 (cổng First Playable 29/12/2026)**, docs/tdd.md v1.7, docs/tech/feasibility.md v0.2, **docs/gdd/first-playable.md**, **docs/qa/test-plan-first-playable.md**
+- Phiên bản: **v1.5** · Ngày: 2026-12-11 · Người soạn: Khoa (Technical Director)
+- Đầu vào: requirements v0.3, ADR-003, **ADR-004 (cổng First Playable 29/12/2026)**, docs/tdd.md v1.9, docs/tech/feasibility.md v0.2, **docs/gdd/first-playable.md**, **docs/qa/test-plan-first-playable.md**
 - Người thực hiện dự kiến: Nam (Gameplay Programmer). **Minh giao việc**; file này chỉ là danh sách thẻ đã sẵn sàng và thứ tự đề xuất.
+- v1.5 (11/12, sau khi PR #10 merge, main 85c38aa): **xếp lại lịch từ 14/12 theo độ trễ ≈ 4–5 ngày, giữ nguyên thứ tự thẻ** (Product Owner chốt 11/12). Product Owner chơi bản chạy **local** khoảng **26–29/12**, không qua URL preview; **A10 hoãn**. Đã xong trên main: A1, A2, A3, A4, A6a, A8a, A9, F1a, F4a; dữ liệu H1 đã có (106 ca, 6 nhóm đạt mục tiêu). P2 không còn vừa trước 29/12 → cần quyết ngày cổng (xem Mốc). Ghi chú mới cho A6b (self-test ca 4 của license-check) và A8b (3 mục không chặn của PR #11).
 - v1.4.1 (10/12, sau review PR #7): A4 làm luôn `tsconfig.test.json` → bỏ khỏi F3 (còn 0,25 ngày); chốt cách hiểu AC `InvalidFen` của A4; A5b-1 thêm ghi chú lịch sử nước.
 - v1.4: thêm **Nhóm F** (follow-up từ review PR #6, main 1831308): F1a, F1b, F2, F3, F4a, F4b. A5b-1 thêm 1 AC: chiếu hết thắng luật 50 nước ở `casual`. Mỗi thẻ F có giai đoạn đề xuất theo lịch trễ ≈ 4–5 ngày. Đính chính: lệch lượt đi ở Điều 6.9 là **12/19 ca**, không phải 4. 3 ca "pháo đài" là **lỗi dữ liệu**, không phải thế chết (xem F4a). Không đổi phạm vi.
 - v1.3: Minh chọn **phương án 1** cho P2 (Hà soạn 98 ca fixture, Nam làm runner/`rules:count`/sửa lỗi); thêm thẻ **H1** (Hà); A5b-2 và A5c còn 0,5 ngày; A7 kiểm cả `data/content/**`; DoD đếm trần 400 dòng theo ADR-009; A3 thêm cảnh báo cỡ PR.
@@ -11,13 +12,14 @@
 
 ## Mốc và năng lực [ƯT]
 
-| Giai đoạn                                   | Ngày làm việc       | Số ngày | Khối lượng thẻ của Nam                                                         | Dư                                                                                                                  |
-| ------------------------------------------- | ------------------- | ------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| **P1 — Build chơi được cho Product Owner**  | T4 02/12 → T2 21/12 | 14      | 13,0 ngày                                                                      | **1,0** (21/12: tích hợp, sửa lỗi, Hà chạy smoke tay, gắn tag build)                                                |
-| **P2 — Hoàn thiện cho cổng First Playable** | T3 22/12 → T2 28/12 | 5       | **5,5 ngày** (phương án 1 đã chọn; gồm 1 ngày dự phòng phản hồi Product Owner) | **−0,5** → xử lý theo mặc định (6): nếu sửa phản hồi Product Owner > 0,5 ngày thì phần đuôi A5a dời sang Production |
-| Sau cổng (đầu Production)                   | từ 30/12            | —       | A7, B3b, B4, B5, S2, S3, **F3, F2, F1b, F4b** (2 ngày, v1.4)                   | —                                                                                                                   |
+| Giai đoạn                                   | Ngày làm việc                      | Số ngày | Khối lượng thẻ của Nam                                           | Dư                                                                                                                     |
+| ------------------------------------------- | ---------------------------------- | ------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **P1 — Build chơi được cho Product Owner**  | T4 02/12 → T6 25/12 (xếp lại v1.5) | 18      | 13,0 ngày (+ độ trễ ≈ 4–5 ngày đã xảy ra)                        | **1,5** (chiều 24/12 + 25/12: tích hợp, sửa lỗi, Hà smoke tay, tag `fp-preview-1`) → Product Owner chơi local 26–29/12 |
+| **P2 — Hoàn thiện cho cổng First Playable** | T2 28/12 → T3 05/01/2027 [ƯT]      | 5,5     | **5,5 ngày** (phương án 1; gồm 1 ngày R1 phản hồi Product Owner) | **0** nếu cổng dời sang T4 06/01/2027; nếu giữ cổng 29/12 thì chỉ kịp A5a + một phần R1 (xem dưới)                     |
+| Sau cổng (đầu Production)                   | từ 30/12                           | —       | A7, B3b, B4, B5, S2, S3, **F3, F2, F1b, F4b** (2 ngày, v1.4)     | —                                                                                                                      |
 
-- Giả định: làm thứ 2–6, không nghỉ lễ trong khoảng này (25/12 tính là ngày làm việc) [ƯT]; Nam làm toàn thời gian cho backlog này.
+- **Cổng First Playable (ADR-004, 29/12) — cần quyết (v1.5):** với độ trễ ≈ 4–5 ngày, P2 (A5a, R1, A5b-2, A5c, A6b, A8b, C8, B2) xong khoảng 05/01/2027 [ƯT]. (a) **Đề xuất:** dời cổng sang **T4 06/01/2027**, cập nhật ADR-004; (b) giữ 29/12: ở cổng chỉ có A5a, `rules:count` ≈ 106 + 57 = 163 (< 200) → R-021 đạt một phần; chưa có B2, A6b, A8b, C8 → báo cáo S1a thiếu số đo B2 và tiêu chí (e) quét bundle. Quyết định thuộc Product Owner qua Minh.
+- Giả định: làm thứ 2–6, không nghỉ lễ trong khoảng này (25/12 tính là ngày làm việc; **01/01/2027 nghỉ**) [ƯT]; Nam làm toàn thời gian cho backlog này.
 - **Điều kiện để P1 kịp**: nội dung JSON của 3 bài (thẻ C12) **không** nằm trên đường găng của Nam — đề xuất Lan soạn theo schema (Minh quyết người làm). Nếu Nam làm C12: P1 hết dư (0 ngày).
 - **Phương án lịch P2 — ĐÃ CHỐT phương án 1 (Minh, 07/12).** Các phương án đã cân nhắc, giữ lại để tra cứu:
   1. **(Khuyến nghị)** Hà soạn dữ liệu fixture cho A5c và phần tự soạn của A5b-2 (nhóm 3, 7, 8, 9, 10, 12 — 98 ca; JSON, không code) từ 07/12, sau khi A5a có schema fixture thì chuyển sang định dạng; Nam chỉ làm runner, `rules:count`, sửa lỗi lộ ra → A5c của Nam còn 0,5 ngày, A5b-2 còn 0,5 ngày → P2 của Nam = 5,5 ngày (−0,5 như cũ, xử lý theo mặc định (6) đã duyệt). Hà cần ≈ 2 ngày [ƯT] trong tháng 12.
@@ -41,25 +43,29 @@ CI xanh (lint, type-check, unit, perft, license, schema, smoke); PR ≤ 400 dòn
 
 ## Lịch đề xuất (một người làm, theo thứ tự)
 
-| Ngày                          | Thẻ                                                                                                               |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| T4 02/12                      | A1 (0,5) · A2 (0,5)                                                                                               |
-| T5 03/12                      | A3 (0,5) · A9 (0,5)                                                                                               |
-| T6 04/12                      | A8a (0,5) · A10 (0,5) — **xong nền CI + smoke trước tính năng đầu tiên**                                          |
-| T2 07/12                      | A4 (1)                                                                                                            |
-| T3 08/12                      | A6a (0,5) · C3 (0,5)                                                                                              |
-| T4 09/12                      | C2 (1)                                                                                                            |
-| T5 10/12                      | C4 (1)                                                                                                            |
-| T6 11/12                      | C5 (1) · _(C12 nội dung JSON phải xong hôm nay — Lan/Nam theo Minh)_                                              |
-| T2 14/12                      | C6 (1)                                                                                                            |
-| T3 15/12                      | C9 (0,5) · C10 (0,5)                                                                                              |
-| T4 16/12                      | B1 (1)                                                                                                            |
-| T5 17/12                      | A5b-1 (0,5) · B3a (0,5)                                                                                           |
-| T6 18/12                      | C11 (1)                                                                                                           |
-| T2 21/12                      | Dự phòng: tích hợp, sửa lỗi, tag `fp-preview-1`, Hà smoke tay → **build sẵn cho Product Owner 22/12**             |
-| T3 22/12 → T2 28/12           | R1 sửa phản hồi Product Owner (1) · A5a (1) · A5b-2 (0,5) · A5c (0,5) · A6b (0,5) · A8b (0,5) · C8 (1) · B2 (0,5) |
-| 07/12 → 18/12 (Hà, song song) | H1 soạn 98 ca fixture: nháp từ 07/12; chuyển sang `rule-case.schema.json` khi A5a có schema (dự kiến 22/12)       |
-| 29/12                         | Cổng First Playable — báo cáo S1a (Khoa tổng hợp từ số đo B1, B2, A6, B6-lite)                                    |
+| Ngày                          | Thẻ                                                                                                                                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T4 02/12                      | A1 (0,5) · A2 (0,5)                                                                                                                                                                                |
+| T5 03/12                      | A3 (0,5) · A9 (0,5)                                                                                                                                                                                |
+| T6 04/12                      | A8a (0,5) · A10 (0,5) — **xong nền CI + smoke trước tính năng đầu tiên**                                                                                                                           |
+| T2 07/12                      | A4 (1)                                                                                                                                                                                             |
+| T3 08/12                      | A6a (0,5) · C3 (0,5)                                                                                                                                                                               |
+| T4 09/12                      | C2 (1)                                                                                                                                                                                             |
+| T5 10/12                      | C4 (1)                                                                                                                                                                                             |
+| T6 11/12                      | C5 (1) · _(C12 nội dung JSON phải xong hôm nay — Lan/Nam theo Minh)_                                                                                                                               |
+| T2 14/12 _(v1.5)_             | C3 (0,5) · C2 (0,5 đầu)                                                                                                                                                                            |
+| T3 15/12                      | C2 (0,5 cuối) · C4 (0,5 đầu)                                                                                                                                                                       |
+| T4 16/12                      | C4 (0,5 cuối) · C5 (0,5 đầu) · _(C12 nội dung JSON phải xong trước ngày này — Lan)_                                                                                                                |
+| T5 17/12                      | C5 (0,5 cuối) · C6 (0,5 đầu)                                                                                                                                                                       |
+| T6 18/12                      | C6 (0,5 cuối) · C9 (0,5)                                                                                                                                                                           |
+| T2 21/12                      | C10 (0,5) · B1 (0,5 đầu)                                                                                                                                                                           |
+| T3 22/12                      | B1 (0,5 cuối) · A5b-1 (0,5)                                                                                                                                                                        |
+| T4 23/12                      | B3a (0,5) · C11 (0,5 đầu)                                                                                                                                                                          |
+| T5 24/12                      | C11 (0,5 cuối) · tích hợp, sửa lỗi (0,5)                                                                                                                                                           |
+| T6 25/12                      | Dự phòng: sửa lỗi, tag `fp-preview-1`, Hà smoke tay, hướng dẫn chạy local → **build sẵn cho Product Owner chơi local 26–29/12** (A10 hoãn)                                                         |
+| T2 28/12 → T3 05/01/2027 [ƯT] | A5a (1) · R1 sửa phản hồi Product Owner (1, bắt đầu khi Minh chuyển danh sách, dự kiến 29–30/12) · A5b-2 (0,5) · A5c (0,5) · A6b (0,5) · A8b (0,5) · C8 (1) · B2 (0,5)                             |
+| 07/12 → 18/12 (Hà, song song) | H1: **dữ liệu đã có trên main 85c38aa** (nhóm 3: 26, 7: 16, 8: 16, 9: 17, 10: 19, 12: 12 ca, đúng định dạng `rule-case.schema.json`). Còn lại: Hà soạn/duyệt 57 ca nhóm 4–6 cùng A5a nếu Minh giao |
+| Cổng First Playable           | **29/12 (ADR-004) hoặc 06/01/2027 nếu Product Owner duyệt dời** — báo cáo S1a (Khoa tổng hợp từ số đo B1, B2, A6, B6-lite)                                                                         |
 
 ## Đồ thị phụ thuộc
 
@@ -173,6 +179,7 @@ F (v1.4): F1a → F1b ; F3 → F2 ; F4a → F4b ; (tsconfig.test.json đã xong 
 - Mô tả: sau build, quét `apps/web/dist` tìm chuỗi đặc trưng Stockfish/chessground/"GNU General Public License" ngoài thư mục `/engine/`.
 - AC: Given bản build hiện tại, Then xanh; Given cố ý import file engine vào bundle chính, Then đỏ.
 - Cách test: PR thử.
+- Kèm theo (v1.5, review PR #10, ≤ 15 dòng): self-test ca 4 trong `tools/license-check.test.mjs` ("passes the current repo's real apps/web production tree") dùng danh sách 3 gói cũ → đổi tên thành "passes an all-MIT apps/web production tree" (dữ liệu giả, không cần khớp cây thật). Cây thật đã được bước `git diff --exit-code THIRD_PARTY_NOTICES.md` kiểm.
 
 ### A7 · Kiểm nội dung bằng TS + tham chiếu chéo — Sau cổng
 
@@ -194,6 +201,7 @@ F (v1.4): F1a → F1b ; F3 → F2 ; F4a → F4b ; (tsconfig.test.json đã xong 
 - Mô tả: mở rộng smoke: vào Cấp 0 Bài 1, bot chạm ô/đi nước ngẫu nhiên hợp lệ 60 s, 0 lỗi log.
 - AC: Given bản build, When `pnpm smoke`, Then chạy đủ 60 s, 0 lỗi console.
 - Cách test: CI.
+- Kèm theo (v1.5, review PR #11): bật `build.sourcemap: "hidden"` để trace smoke đọc được; `tools/static-server.mjs` kiểm `filePath.startsWith(rootDir + path.sep)`; cache `~/.cache/ms-playwright` trong CI.
 
 ### A9 · Khung i18n — P1
 
@@ -205,7 +213,7 @@ F (v1.4): F1a → F1b ; F3 → F2 ; F4a → F4b ; (tsconfig.test.json đã xong 
   - Given key `roadmap.level.progress_label` với `{current:3,total:12}`, Then hiện "3/12 bài (bản thử)".
 - Cách test: `pnpm --filter web test i18n`.
 
-### A10 · Bản preview cho Product Owner — P1
+### A10 · Bản preview cho Product Owner — **Hoãn** (Product Owner chốt 11/12: chơi bản chạy local)
 
 - R-xxx: TDD §12 (môi trường) · Nhánh: `chore/TDD12-preview-deploy` · Ước lượng: 0,5 ngày · Phụ thuộc: A3
 - Mô tả: CI deploy `apps/web/dist` (web tĩnh, chưa cần server) lên hosting tĩnh chuẩn (không khóa nhà cung cấp) cho mỗi lần merge main; URL preview cố định; header phục vụ thư mục `/engine/` có cache dài.
@@ -367,7 +375,7 @@ Tiêu chí: feasibility v0.2 §5 (a)–(f); S1a/S1b như phần Mốc. Máy tham
 
 ### R1 · Sửa phản hồi Product Owner — P2 (dự phòng 1 ngày)
 
-- Sau buổi chơi 22/12: Minh chuyển danh sách; Khoa tách thành thẻ ≤ 0,5 ngày, ưu tiên lỗi S1/S2 theo thang của Hà. Thay đổi cơ chế/thiết kế → qua Lan, không tự sửa.
+- Sau buổi Product Owner chơi bản local (26–29/12, v1.5): Minh chuyển danh sách; Khoa tách thành thẻ ≤ 0,5 ngày, ưu tiên lỗi S1/S2 theo thang của Hà. Thay đổi cơ chế/thiết kế → qua Lan, không tự sửa.
 
 ---
 
@@ -377,15 +385,15 @@ Nguồn: comment APPROVE PR #6 (fc56f9d, issuecomment-7575740375), các lần CH
 
 ### Đề xuất giai đoạn (lịch đang trễ ≈ 4–5 ngày so với bảng "Lịch đề xuất" [ƯT])
 
-| Thẻ                                                                     | Người làm       | Ước lượng             | Giai đoạn đề xuất                                                                  | Ảnh hưởng cổng 29/12                                                                                                            |
-| ----------------------------------------------------------------------- | --------------- | --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| F1a · Sửa lượt đi 12 ca Điều 6.9                                        | Hà              | 0,25 ngày             | **Trước cổng**, chen vào lúc Hà rảnh. Không tốn ngày nào của Nam ngoài phần review | Không                                                                                                                           |
-| F4a · Sửa 3 ca "pháo đài" sai + soạn ca thế chết thật                   | Hà (Nam review) | 0,5 ngày              | **Trước cổng**, chen vào lúc Hà rảnh                                               | Không. Nhóm 9 vẫn ≥ 8 ca được đếm                                                                                               |
-| AC mới của A5b-1 (chiếu hết thắng luật 50 nước)                         | Nam             | ≈ 0 (nằm trong A5b-1) | **P1**, cùng A5b-1                                                                 | **Có liên quan**: sửa độ đúng của trận thực hành C11 mà Product Owner sẽ chơi. Không đổi phạm vi, không cần Product Owner quyết |
-| F3 · Chữ ký `evaluateTournamentDraw(fen, moves)` + `RuleCase` sang test | Nam             | 0,25 ngày             | **Sau cổng**, tuần đầu Production                                                  | Không. Chỉ đổi API nội bộ                                                                                                       |
-| F2 · Chiếu hết ưu tiên trước luật 75 nước (9.6.2)                       | Nam + Hà (1 ca) | 0,25 ngày             | **Sau cổng**, ngay sau F3                                                          | Không. Thể thức `fide` không dùng trong First Playable, vì C11 dùng `casual`                                                    |
-| F1b · Suy ra bên hết giờ từ lượt đi                                     | Nam             | 0,25 ngày             | **Sau cổng**, trước thẻ đồng hồ server đầu tiên (R-031, TDD §7)                    | Không. First Playable không có đồng hồ (C11 "không đồng hồ")                                                                    |
-| F4b · Phát hiện thế chết do tường Tốt khóa                              | Nam             | 1 ngày                | **Sau cổng**, trước cổng Production 26/01/2027                                     | Không                                                                                                                           |
+| Thẻ                                                                     | Người làm       | Ước lượng             | Giai đoạn đề xuất                                               | Ảnh hưởng cổng 29/12                                                                                                            |
+| ----------------------------------------------------------------------- | --------------- | --------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| F1a · Sửa lượt đi 12 ca Điều 6.9                                        | Hà              | 0,25 ngày             | **Xong** (PR #9, main 5aaf0b1)                                  | Không                                                                                                                           |
+| F4a · Sửa 3 ca "pháo đài" sai + soạn ca thế chết thật                   | Hà (Nam review) | 0,5 ngày              | **Xong** (PR #9, main 5aaf0b1)                                  | Không. Nhóm 9 vẫn ≥ 8 ca được đếm                                                                                               |
+| AC mới của A5b-1 (chiếu hết thắng luật 50 nước)                         | Nam             | ≈ 0 (nằm trong A5b-1) | **P1**, cùng A5b-1                                              | **Có liên quan**: sửa độ đúng của trận thực hành C11 mà Product Owner sẽ chơi. Không đổi phạm vi, không cần Product Owner quyết |
+| F3 · Chữ ký `evaluateTournamentDraw(fen, moves)` + `RuleCase` sang test | Nam             | 0,25 ngày             | **Sau cổng**, tuần đầu Production                               | Không. Chỉ đổi API nội bộ                                                                                                       |
+| F2 · Chiếu hết ưu tiên trước luật 75 nước (9.6.2)                       | Nam + Hà (1 ca) | 0,25 ngày             | **Sau cổng**, ngay sau F3                                       | Không. Thể thức `fide` không dùng trong First Playable, vì C11 dùng `casual`                                                    |
+| F1b · Suy ra bên hết giờ từ lượt đi                                     | Nam             | 0,25 ngày             | **Sau cổng**, trước thẻ đồng hồ server đầu tiên (R-031, TDD §7) | Không. First Playable không có đồng hồ (C11 "không đồng hồ")                                                                    |
+| F4b · Phát hiện thế chết do tường Tốt khóa                              | Nam             | 1 ngày                | **Sau cổng**, trước cổng Production 26/01/2027                  | Không                                                                                                                           |
 
 Tổng phần của Nam trước cổng: **≈ 0 ngày** cộng thời gian review F1a và F4a (≈ 0,25 ngày [ƯT]). Không thẻ F nào cần Product Owner quyết.
 
