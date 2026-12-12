@@ -10,6 +10,17 @@ const boundaryMessage = {
     "packages/lesson-engine/src chỉ export phần không phụ thuộc Node; dùng @chesspath/lesson-engine/node (TDD §4.1).",
 };
 
+const packagesBoundaryPattern = {
+  group: [
+    "**/apps/**",
+    "@chesspath/web",
+    "@chesspath/api",
+    "@chesspath/realtime",
+    "@chesspath/worker",
+  ],
+  message: boundaryMessage.packages,
+};
+
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/node_modules/**", "**/*.tsbuildinfo"] },
   js.configs.recommended,
@@ -31,18 +42,7 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
-            {
-              group: [
-                "**/apps/**",
-                "@chesspath/web",
-                "@chesspath/api",
-                "@chesspath/realtime",
-                "@chesspath/worker",
-              ],
-              message: boundaryMessage.packages,
-            },
-          ],
+          patterns: [packagesBoundaryPattern],
         },
       ],
     },
@@ -82,6 +82,7 @@ export default tseslint.config(
         "error",
         {
           patterns: [
+            packagesBoundaryPattern,
             {
               group: ["node:*"],
               message: boundaryMessage.lessonEngineNode,
