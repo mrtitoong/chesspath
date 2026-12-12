@@ -20,6 +20,16 @@ const cases = [
     virtualPath: "packages/chess-core/src/__fixture__.ts",
     expectedRule: "no-restricted-imports",
   },
+  {
+    file: "node-import-violation.ts",
+    virtualPath: "packages/lesson-engine/src/__fixture__.ts",
+    expectedRule: "no-restricted-imports",
+  },
+  {
+    file: "boundary-violation.ts",
+    virtualPath: "packages/lesson-engine/src/__fixture__.ts",
+    expectedRule: "no-restricted-imports",
+  },
 ];
 
 let failures = 0;
