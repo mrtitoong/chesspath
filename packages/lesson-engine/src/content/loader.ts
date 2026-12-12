@@ -1,8 +1,5 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { ContentSource } from "./content-source";
 import { ContentNotFoundError } from "./errors";
-import { createFsContentSource } from "./fs-content-source";
 import type { Exercise, Level, ResolvedLesson } from "./types";
 
 export interface ContentLoader {
@@ -41,17 +38,4 @@ export function createContentLoader(source: ContentSource): ContentLoader {
   }
 
   return { loadLevel, loadLesson, loadExercise };
-}
-
-// Resolves data/content relative to this package's location in the repo
-// (packages/lesson-engine/src/content/loader.ts -> repo root is 4 levels up),
-// so callers get a loader wired to the real, authored content (C12) with no
-// path of their own to pass in.
-function repoContentRoot(): string {
-  const here = dirname(fileURLToPath(import.meta.url));
-  return join(here, "..", "..", "..", "..", "data", "content");
-}
-
-export function createRepoContentLoader(): ContentLoader {
-  return createContentLoader(createFsContentSource(repoContentRoot()));
 }

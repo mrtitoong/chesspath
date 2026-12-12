@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ContentNotFoundError } from "../errors";
-import { createRepoContentLoader } from "../loader";
+import { createRepoContentLoader } from "../../node";
 
 // Read via node:fs rather than a static JSON import, so this test file (like
 // the rest of this package) stays within its own tsconfig rootDir ("src").

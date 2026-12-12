@@ -6,6 +6,8 @@ import prettier from "eslint-config-prettier";
 const boundaryMessage = {
   packages: "packages/* không được import apps/* (TDD §3.2).",
   web: "apps/web không được import apps/api (TDD §3.2).",
+  lessonEngineNode:
+    "packages/lesson-engine/src chỉ export phần không phụ thuộc Node; dùng @chesspath/lesson-engine/node (TDD §4.1).",
 };
 
 export default tseslint.config(
@@ -66,6 +68,27 @@ export default tseslint.config(
     plugins: { i18next },
     rules: {
       "i18next/no-literal-string": "error",
+    },
+  },
+  {
+    files: ["packages/lesson-engine/src/**/*.{ts,tsx}"],
+    ignores: [
+      "packages/lesson-engine/src/node.ts",
+      "packages/lesson-engine/src/content/fs-content-source.ts",
+      "packages/lesson-engine/src/**/__tests__/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["node:*"],
+              message: boundaryMessage.lessonEngineNode,
+            },
+          ],
+        },
+      ],
     },
   },
 );
