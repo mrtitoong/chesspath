@@ -1,8 +1,9 @@
 # Backlog Pre-production — ChessPath
 
-- Phiên bản: **v1.5** · Ngày: 2026-12-11 · Người soạn: Khoa (Technical Director)
+- Phiên bản: **v1.5.1** · Ngày: 2026-12-12 · Người soạn: Khoa (Technical Director)
 - Đầu vào: requirements v0.3, ADR-003, **ADR-004 (cổng First Playable 29/12/2026)**, docs/tdd.md v1.9, docs/tech/feasibility.md v0.2, **docs/gdd/first-playable.md**, **docs/qa/test-plan-first-playable.md**
 - Người thực hiện dự kiến: Nam (Gameplay Programmer). **Minh giao việc**; file này chỉ là danh sách thẻ đã sẵn sàng và thứ tự đề xuất.
+- v1.5.1 (12/12, trên main dff4b02): C4 bỏ "giả định" — Lan chốt nước bất hợp lệ **không** tính là lần sai; C11 thêm GWT-R009-07 (AI mức 1 luôn nhận hòa); C5 nhận thêm ContentSource cho trình duyệt (+0,25 ngày [ƯT], từ review PR #13); H1/A5b-2 sửa số ca theo số thật trên main (nhóm 9: 17, nhóm 10: 19; tổng 106). Không đổi thứ tự thẻ, không đổi lịch.
 - v1.5 (11/12, sau khi PR #10 merge, main 85c38aa): **xếp lại lịch từ 14/12 theo độ trễ ≈ 4–5 ngày, giữ nguyên thứ tự thẻ** (Product Owner chốt 11/12). Product Owner chơi bản chạy **local** khoảng **26–29/12**, không qua URL preview; **A10 hoãn**. Đã xong trên main: A1, A2, A3, A4, A6a, A8a, A9, F1a, F4a; dữ liệu H1 đã có (106 ca, 6 nhóm đạt mục tiêu). P2 không còn vừa trước 29/12 → cần quyết ngày cổng (xem Mốc). Ghi chú mới cho A6b (self-test ca 4 của license-check) và A8b (3 mục không chặn của PR #11).
 - v1.4.1 (10/12, sau review PR #7): A4 làm luôn `tsconfig.test.json` → bỏ khỏi F3 (còn 0,25 ngày); chốt cách hiểu AC `InvalidFen` của A4; A5b-1 thêm ghi chú lịch sử nước.
 - v1.4: thêm **Nhóm F** (follow-up từ review PR #6, main 1831308): F1a, F1b, F2, F3, F4a, F4b. A5b-1 thêm 1 AC: chiếu hết thắng luật 50 nước ở `casual`. Mỗi thẻ F có giai đoạn đề xuất theo lịch trễ ≈ 4–5 ngày. Đính chính: lệch lượt đi ở Điều 6.9 là **12/19 ca**, không phải 4. 3 ca "pháo đài" là **lỗi dữ liệu**, không phải thế chết (xem F4a). Không đổi phạm vi.
@@ -43,29 +44,29 @@ CI xanh (lint, type-check, unit, perft, license, schema, smoke); PR ≤ 400 dòn
 
 ## Lịch đề xuất (một người làm, theo thứ tự)
 
-| Ngày                          | Thẻ                                                                                                                                                                                                |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T4 02/12                      | A1 (0,5) · A2 (0,5)                                                                                                                                                                                |
-| T5 03/12                      | A3 (0,5) · A9 (0,5)                                                                                                                                                                                |
-| T6 04/12                      | A8a (0,5) · A10 (0,5) — **xong nền CI + smoke trước tính năng đầu tiên**                                                                                                                           |
-| T2 07/12                      | A4 (1)                                                                                                                                                                                             |
-| T3 08/12                      | A6a (0,5) · C3 (0,5)                                                                                                                                                                               |
-| T4 09/12                      | C2 (1)                                                                                                                                                                                             |
-| T5 10/12                      | C4 (1)                                                                                                                                                                                             |
-| T6 11/12                      | C5 (1) · _(C12 nội dung JSON phải xong hôm nay — Lan/Nam theo Minh)_                                                                                                                               |
-| T2 14/12 _(v1.5)_             | C3 (0,5) · C2 (0,5 đầu)                                                                                                                                                                            |
-| T3 15/12                      | C2 (0,5 cuối) · C4 (0,5 đầu)                                                                                                                                                                       |
-| T4 16/12                      | C4 (0,5 cuối) · C5 (0,5 đầu) · _(C12 nội dung JSON phải xong trước ngày này — Lan)_                                                                                                                |
-| T5 17/12                      | C5 (0,5 cuối) · C6 (0,5 đầu)                                                                                                                                                                       |
-| T6 18/12                      | C6 (0,5 cuối) · C9 (0,5)                                                                                                                                                                           |
-| T2 21/12                      | C10 (0,5) · B1 (0,5 đầu)                                                                                                                                                                           |
-| T3 22/12                      | B1 (0,5 cuối) · A5b-1 (0,5)                                                                                                                                                                        |
-| T4 23/12                      | B3a (0,5) · C11 (0,5 đầu)                                                                                                                                                                          |
-| T5 24/12                      | C11 (0,5 cuối) · tích hợp, sửa lỗi (0,5)                                                                                                                                                           |
-| T6 25/12                      | Dự phòng: sửa lỗi, tag `fp-preview-1`, Hà smoke tay, hướng dẫn chạy local → **build sẵn cho Product Owner chơi local 26–29/12** (A10 hoãn)                                                         |
-| T2 28/12 → T3 05/01/2027 [ƯT] | A5a (1) · R1 sửa phản hồi Product Owner (1, bắt đầu khi Minh chuyển danh sách, dự kiến 29–30/12) · A5b-2 (0,5) · A5c (0,5) · A6b (0,5) · A8b (0,5) · C8 (1) · B2 (0,5)                             |
-| 07/12 → 18/12 (Hà, song song) | H1: **dữ liệu đã có trên main 85c38aa** (nhóm 3: 26, 7: 16, 8: 16, 9: 17, 10: 19, 12: 12 ca, đúng định dạng `rule-case.schema.json`). Còn lại: Hà soạn/duyệt 57 ca nhóm 4–6 cùng A5a nếu Minh giao |
-| Cổng First Playable           | **29/12 (ADR-004) hoặc 06/01/2027 nếu Product Owner duyệt dời** — báo cáo S1a (Khoa tổng hợp từ số đo B1, B2, A6, B6-lite)                                                                         |
+| Ngày                          | Thẻ                                                                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T4 02/12                      | A1 (0,5) · A2 (0,5)                                                                                                                                                                                                                                      |
+| T5 03/12                      | A3 (0,5) · A9 (0,5)                                                                                                                                                                                                                                      |
+| T6 04/12                      | A8a (0,5) · A10 (0,5) — **xong nền CI + smoke trước tính năng đầu tiên**                                                                                                                                                                                 |
+| T2 07/12                      | A4 (1)                                                                                                                                                                                                                                                   |
+| T3 08/12                      | A6a (0,5) · C3 (0,5)                                                                                                                                                                                                                                     |
+| T4 09/12                      | C2 (1)                                                                                                                                                                                                                                                   |
+| T5 10/12                      | C4 (1)                                                                                                                                                                                                                                                   |
+| T6 11/12                      | C5 (1) · _(C12 nội dung JSON phải xong hôm nay — Lan/Nam theo Minh)_                                                                                                                                                                                     |
+| T2 14/12 _(v1.5)_             | C3 (0,5) · C2 (0,5 đầu)                                                                                                                                                                                                                                  |
+| T3 15/12                      | C2 (0,5 cuối) · C4 (0,5 đầu)                                                                                                                                                                                                                             |
+| T4 16/12                      | C4 (0,5 cuối) · C5 (0,5 đầu) · _(C12 nội dung JSON phải xong trước ngày này — Lan)_                                                                                                                                                                      |
+| T5 17/12                      | C5 (0,5 cuối) · C6 (0,5 đầu)                                                                                                                                                                                                                             |
+| T6 18/12                      | C6 (0,5 cuối) · C9 (0,5)                                                                                                                                                                                                                                 |
+| T2 21/12                      | C10 (0,5) · B1 (0,5 đầu)                                                                                                                                                                                                                                 |
+| T3 22/12                      | B1 (0,5 cuối) · A5b-1 (0,5)                                                                                                                                                                                                                              |
+| T4 23/12                      | B3a (0,5) · C11 (0,5 đầu)                                                                                                                                                                                                                                |
+| T5 24/12                      | C11 (0,5 cuối) · tích hợp, sửa lỗi (0,5)                                                                                                                                                                                                                 |
+| T6 25/12                      | Dự phòng: sửa lỗi, tag `fp-preview-1`, Hà smoke tay, hướng dẫn chạy local → **build sẵn cho Product Owner chơi local 26–29/12** (A10 hoãn)                                                                                                               |
+| T2 28/12 → T3 05/01/2027 [ƯT] | A5a (1) · R1 sửa phản hồi Product Owner (1, bắt đầu khi Minh chuyển danh sách, dự kiến 29–30/12) · A5b-2 (0,5) · A5c (0,5) · A6b (0,5) · A8b (0,5) · C8 (1) · B2 (0,5)                                                                                   |
+| 07/12 → 18/12 (Hà, song song) | H1: **dữ liệu đã có trên main dff4b02** (106 ca: nhóm 3: 26, 7: 16, 8: 16, 9: 17 gồm 3 `KNOWN_GAP`, 10: 19, 12: 12 — vượt mục tiêu 98 ở nhóm 9/10; đúng định dạng `rule-case.schema.json`). Còn lại: Hà soạn/duyệt 57 ca nhóm 4–6 cùng A5a nếu Minh giao |
+| Cổng First Playable           | **29/12 (ADR-004) hoặc 06/01/2027 nếu Product Owner duyệt dời** — báo cáo S1a (Khoa tổng hợp từ số đo B1, B2, A6, B6-lite)                                                                                                                               |
 
 ## Đồ thị phụ thuộc
 
@@ -146,7 +147,7 @@ F (v1.4): F1a → F1b ; F3 → F2 ; F4a → F4b ; (tsconfig.test.json đã xong 
 ### A5b-2 · Bộ luật phần 2: hòa, thế chết, Điều 6.9, perft ngoài — P2
 
 - R-xxx: R-021, TDD §14.1.1, Q-TP4 · Nhánh: `feat/R-021-special-rules-2` · Ước lượng: **0,5 ngày** (phương án 1) · Phụ thuộc: A5a, A5b-1, H1
-- Mô tả: perft bộ ngoài **40** vị trí (script nhập, ghi nguồn + giấy phép trong file); thế chết Điều 5.2.2 **14**; Điều 6.9 **14**; casual thêm **6** (tổng 12); hòa ván giải **12** = **86 ca**. Theo phương án 1: Hà (H1) soạn nhóm 9, 10, 12 (40 ca); Nam soạn perft ngoài 40 + casual 6, chạy suite, sửa lỗi lộ ra. `DrawPolicy` bổ sung `isDeadPosition` nếu chưa có.
+- Mô tả: perft bộ ngoài **40** vị trí (script nhập, ghi nguồn + giấy phép trong file); thế chết Điều 5.2.2 **14**; Điều 6.9 **14**; casual thêm **6** (tổng 12); hòa ván giải **12** = **86 ca**. Theo phương án 1: Hà (H1) soạn nhóm 9, 10, 12 (mục tiêu 40 ca; **thực tế đã có 48** trên main dff4b02: 17 + 19 + 12); Nam soạn perft ngoài 40 + casual 6, chạy suite, sửa lỗi lộ ra. `DrawPolicy` bổ sung `isDeadPosition` nếu chưa có.
 - AC: Given toàn bộ suite, Then 100% đúng; `rules:count` ≥ 200 khi đã có A5c, nhóm 2, 9–12 đạt mục tiêu; CI đỏ nếu dưới ngưỡng.
 - Cách test: `pnpm --filter chess-core test && pnpm rules:count`.
 
@@ -160,7 +161,7 @@ F (v1.4): F1a → F1b ; F3 → F2 ; F4a → F4b ; (tsconfig.test.json đã xong 
 ### H1 · Soạn 98 ca fixture luật cờ (người làm: Hà) — song song P1/P2
 
 - R-xxx: R-021, TDD §14.1.1 · Nhánh: `test/R-021-rule-fixtures-hà` (có thể tách theo nhóm) · Ước lượng: ≈ 2 ngày [ƯT] · Hạn: nháp xong 18/12; định dạng chuẩn trong ngày A5a merge · Phụ thuộc: định dạng nháp ở TDD §14.1.1 (đủ để bắt đầu); `rule-case.schema.json` từ A5a
-- Mô tả: dữ liệu JSON (không code) cho nhóm 3 nước hợp lệ (26), 7 hết nước (16), 8 chiếu bí (16), 9 thế chết (14), 10 Điều 6.9 (14), 12 hòa ván giải (12) = **98 ca**. Mỗi ca có `id`, `group`, `fen`, `moves[]?`, `flags`, `expect`, `source` (tự soạn hoặc nguồn + giấy phép). Nhóm 3: `expect.legalMoves` liệt kê **đủ** tập nước. Không chép thế cờ từ sách/tài liệu có bản quyền (RK-01).
+- Mô tả: dữ liệu JSON (không code) cho nhóm 3 nước hợp lệ (26), 7 hết nước (16), 8 chiếu bí (16), 9 thế chết (14), 10 Điều 6.9 (14), 12 hòa ván giải (12) = **98 ca mục tiêu** (mức sàn theo §14.1.1, được phép vượt). **Thực tế trên main dff4b02 (Khoa đếm 12/12): 106 ca** — nhóm 3: 26, 7: 16, 8: 16, 9: **17** (14 được đếm + 3 ca `KNOWN_GAP` tường Tốt chờ F4b), 10: **19**, 12: 12. Nhóm 9 và 10 vượt mục tiêu, không phải lỗi. Mỗi ca có `id`, `group`, `fen`, `moves[]?`, `flags`, `expect`, `source` (tự soạn hoặc nguồn + giấy phép). Nhóm 3: `expect.legalMoves` liệt kê **đủ** tập nước. Không chép thế cờ từ sách/tài liệu có bản quyền (RK-01).
 - AC: Given toàn bộ file, When `pnpm rules:count`, Then không trùng FEN+chuỗi nước, mỗi nhóm đạt mục tiêu §14.1.1; Given chạy suite, ca sai do dữ liệu (không phải do code) → Hà sửa; ca nghi ngờ đánh dấu để Khoa phân xử.
 - Review: Nam (chạy suite) + Khoa duyệt định dạng; đúng cờ do chính Hà chịu trách nhiệm, người không soạn kiểm 10% ngẫu nhiên.
 
@@ -302,7 +303,7 @@ Tiêu chí: feasibility v0.2 §5 (a)–(f); S1a/S1b như phần Mốc. Máy tham
 - R-xxx: R-003 · Nhánh: `feat/R-003-exercise-logic` · Ước lượng: 1 ngày · Phụ thuộc: A4, C3
 - Mô tả: máy trạng thái thuần logic (`awaitingAnswer → correct | wrong → (reply) → done`) cho `click_square` (ô thuộc `correct.squares`), `move` (nước thuộc `steps[i].accepted`, máy đi `reply`; hoặc đặt quân `placePiece` vào ô thuộc `correct.squares`), `true_false` (`correct.answer`). Gợi ý bật sau `hintAfterWrongAttempts` lần sai (mặc định 2, đọc từ data); chế độ `hintsAllowed = false` cho bài kiểm tra.
 - AC:
-  - Given bài `move` "e4f5", When đi e4f5, Then `correct`; When đi e4e6, Then nước bất hợp lệ bị bàn cờ từ chối và **không** tính là lần sai _(giả định — chờ Lan xác nhận; xem Câu hỏi)_.
+  - Given bài `move` "e4f5", When đi e4f5, Then `correct`; When đi e4e6, Then nước bất hợp lệ bị bàn cờ từ chối và **không** tính là lần sai (Lan chốt 12/12).
   - Given sai 2 lần, Then `hintAvailable = true`; Given `hintsAllowed = false`, Then không bao giờ bật.
   - Given Bài 2 câu 6 (`squares = a2…h2`), When chạm d2, Then đúng.
   - Logic chấm ≤ 5 ms/lần [ƯT] (phần UI ≤ 300 ms đo ở C5).
@@ -310,12 +311,15 @@ Tiêu chí: feasibility v0.2 §5 (a)–(f); S1a/S1b như phần Mốc. Máy tham
 
 ### C5 · Màn bài tập (desktop + 360 px) — P1
 
-- R-xxx: R-003, R-054, first-playable §5.2 · Nhánh: `feat/R-003-exercise-screen` · Ước lượng: 1 ngày · Phụ thuộc: C2, C4, A9
+- R-xxx: R-003, R-054, first-playable §5.2 · Nhánh: `feat/R-003-exercise-screen` · Ước lượng: 1 ngày **+ 0,25 [ƯT]** · Phụ thuộc: C2, C4, A9
 - Mô tả: theo wireframe 5.2: đề bài, BoardView, ô phản hồi ngay dưới bàn, nút "Gợi ý" (ẩn tới khi đủ lần sai), nút "Tiếp" (chỉ sáng khi đúng; sticky trên mobile), tiến độ 1..6; 2 nút cho `true_false`.
+- **Thêm (v1.5.1, từ review PR #13):** `ContentSource` cho trình duyệt trong `apps/web` (hoặc lối vào không phụ thuộc Node của `lesson-engine`): dùng `import.meta.glob` của Vite trên `data/content/**`, **tải lười theo thư mục `level-*`** (mỗi cấp một chunk) — đây là phần "tải lười theo cấp" của TDD §4.1 chưa làm ở C3. Không import `node:*` vào bundle web. Ước lượng thêm **+0,25 ngày [ƯT]**, lấy từ dự phòng 24–25/12.
 - AC:
   - Given viewport 360 px, Then không cuộn ngang (TC-R054-01), vùng chạm ≥ 44 px.
   - Given trả lời, Then phản hồi hiển thị ≤ 300 ms (Playwright, CPU throttle ×4).
   - Given sai 2 lần, Then nút "Gợi ý" hiện và hiện `hint`.
+  - Given `pnpm --filter web build`, Then mỗi `level-*` là một chunk riêng; mở bài Cấp 0 không tải JSON của cấp khác (kiểm tab Network trong Playwright).
+  - Given id bài không tồn tại, Then UI hiện chuỗi từ `content.error.*_not_found` (key đã có từ C3), không màn trắng.
 - Cách test: Playwright 360×640 và 1280×800; ảnh chụp đính kèm PR.
 
 ### C6 · Luồng bài học + tiến độ khách — P1
@@ -349,13 +353,14 @@ Tiêu chí: feasibility v0.2 §5 (a)–(f); S1a/S1b như phần Mốc. Máy tham
 
 ### C11 · Trận thực hành AI mức 1 + màn tổng kết — P1
 
-- R-xxx: R-009, R-020, R-021, R-052, GWT-R009-01…05 · Nhánh: `feat/R-009-practice-game` · Ước lượng: 1 ngày · Phụ thuộc: B3a, A5b-1, C6
+- R-xxx: R-009, R-020, R-021, R-052, GWT-R009-01…05, GWT-R009-07 · Nhánh: `feat/R-009-practice-game` · Ước lượng: 1 ngày · Phụ thuộc: B3a, A5b-1, C6
 - Mô tả: ván mới với AI mức 1 (`level.practice.aiLevelId`), không đồng hồ, `drawPolicy: casual`; nút "Đề nghị hòa" / "Xin thua"; kết thúc → màn tổng kết (Thắng/Thua/Hòa, đúng 2 nút "Chơi lại", "Về Lộ trình"); không lưu lịch sử, không rating, không đổi trạng thái mở khóa. Dọn Worker khi rời màn.
 - AC:
   - GWT-R009-02: AI trả nước ≤ 2 s (log thời gian mỗi nước ra console dev để B2 dùng).
   - GWT-R009-03: tổng kết hiện ≤ 1 s, đúng 2 nút, trạng thái mở khóa không đổi.
   - GWT-R009-04: thoát giữa ván → không có trong lịch sử.
   - GWT-R009-05: lặp 3 lần / 50 nước → tự động báo hòa.
+  - GWT-R009-07 (Lan, GDD §4): Given ván với AI mức 1, When người chơi bấm "Đề nghị hòa", Then AI **luôn nhận**, không điều kiện (không xét thế cờ, số nước hay lượt), trong ≤ 1 s, và hiện màn tổng kết "Ván cờ hòa.". Giá trị "luôn nhận" đọc từ cấu hình mức AI trong `data/` (không hard-code trong UI).
   - Given 20 lần vào/ra trận, Then 0 Worker còn sống; bộ nhớ tab sau 10 phút chơi trên mobile ≤ 300 MB [ƯT] (đo tay, ghi report).
 - Cách test: Playwright (kịch bản lặp nước dùng FEN dựng sẵn + seed AI), đo bộ nhớ thủ công.
 
@@ -477,7 +482,7 @@ Tổng phần của Nam trước cổng: **≈ 0 ngày** cộng thời gian revi
 ## Câu hỏi mở (qua Minh — không chặn bắt đầu P1)
 
 1. C12: ai nhập nội dung JSON (đề xuất Lan, hạn 11/12)? Nội dung 9 câu kiểm tra cuối bài và 10 câu bài kiểm tra rút gọn cần được soạn cụ thể.
-2. C4: nước đi bất hợp lệ có tính là một lần sai không? Mặc định: **không** (bàn cờ từ chối, không trừ lượt).
+2. ~~C4: nước đi bất hợp lệ có tính là một lần sai không?~~ **Đã chốt (Lan, 12/12): không** — bàn cờ từ chối, không trừ lượt.
 3. Phát hiện ở nội dung (TDD §15.1): Bài 3 thiếu Vua Đen trong FEN; Bài 3 câu 4 Vua Trắng đang bị chiếu — cần Lan/Hà xem.
 4. Hà chạy B2 trên máy tham chiếu được không (để Nam chỉ làm trang bench)?
 5. Hà có đủ ≈ 2 ngày cho H1 song song với việc test hiện tại không? Nếu không: phần thiếu của nhóm 3/7/8 quay về Nam, A5c dời sang Production (phương án 2).
