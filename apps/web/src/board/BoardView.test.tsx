@@ -6,7 +6,7 @@
 // (see backlog C2: "Playwright cho chạm/kéo"). These tests mock the library
 // and verify BoardView's own prop-wiring and cleanup contract.
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { BoardAnnotation } from "./types";
 
 const { instances, MockBoard } = vi.hoisted(() => {
@@ -83,6 +83,15 @@ const ANNOTATIONS: BoardAnnotation = {
   highlights: [{ square: "e4", color: "yellow" }],
 };
 
+function finishMove(
+  board: InstanceType<typeof MockBoard>,
+  squareFrom: string,
+  squareTo: string,
+) {
+  const handleMoveInput = board.enableMoveInput.mock.calls[0][0];
+  handleMoveInput({ type: "moveInputFinished", squareFrom, squareTo });
+}
+
 // AC: "Given FEN + annotations mẫu, Then render đúng (snapshot)."
 it("creates the board with the given FEN and wires the given annotations", () => {
   render(<BoardView fen={FEN} annotations={ANNOTATIONS} />);
@@ -97,12 +106,7 @@ it("detects a pawn arriving at the last rank and shows the promotion dialog", ()
   render(<BoardView fen={FEN} />);
   const board = instances[0];
   board.getPiece.mockReturnValue("wp");
-  const handleMoveInput = board.enableMoveInput.mock.calls[0][0];
-  handleMoveInput({
-    type: "moveInputFinished",
-    squareFrom: "e7",
-    squareTo: "e8",
-  });
+  finishMove(board, "e7", "e8");
   expect(board.showPromotionDialog).toHaveBeenCalledWith(
     "e8",
     "w",
@@ -115,12 +119,7 @@ it("reports a plain move as onMoveAttempt(uci) with no chess-rule check", () => 
   render(<BoardView fen={FEN} onMoveAttempt={onMoveAttempt} />);
   const board = instances[0];
   board.getPiece.mockReturnValue("wn");
-  const handleMoveInput = board.enableMoveInput.mock.calls[0][0];
-  handleMoveInput({
-    type: "moveInputFinished",
-    squareFrom: "g1",
-    squareTo: "f3",
-  });
+  finishMove(board, "g1", "f3");
   expect(onMoveAttempt).toHaveBeenCalledWith("g1f3");
 });
 
@@ -135,15 +134,13 @@ it("uses square-select instead of move input when inputMode is tap", () => {
 });
 
 // AC: "Given mount/unmount 100 lần, Then không tăng listener/DOM node."
-describe("BoardView mount/unmount", () => {
-  it("destroys exactly one board instance per mount, 100 times, with no leftover", () => {
-    for (let i = 0; i < 100; i += 1) {
-      const { unmount } = render(<BoardView fen={FEN} />);
-      unmount();
-    }
-    expect(instances).toHaveLength(100);
-    for (const board of instances) {
-      expect(board.destroy).toHaveBeenCalledTimes(1);
-    }
-  });
+it("destroys exactly one board instance per mount, 100 times, with no leftover", () => {
+  for (let i = 0; i < 100; i += 1) {
+    const { unmount } = render(<BoardView fen={FEN} />);
+    unmount();
+  }
+  expect(instances).toHaveLength(100);
+  for (const board of instances) {
+    expect(board.destroy).toHaveBeenCalledTimes(1);
+  }
 });

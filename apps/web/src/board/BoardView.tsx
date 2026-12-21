@@ -28,20 +28,21 @@ const ARROW_TYPE_BY_COLOR: Record<AnnotationColor, unknown> = {
 };
 
 // cm-chessboard's exported MARKER_TYPE only covers the "danger" filled circle;
-// the "success"/"info"/"warning" filled classes exist in markers.css (shipped
-// with the package) but aren't exported as constants, so they're named here
-// directly, reusing the same sprite slice as the exported circleDangerFilled.
+// the other filled-circle classes exist in markers.css but aren't exported as
+// constants, so they're named here directly with the same sprite slice as
+// the exported circleDangerFilled.
+const filledCircle = (cssClass: string) => ({
+  class: cssClass,
+  slice: "markerCircleFilled",
+});
 const HIGHLIGHT_MARKER_TYPE_BY_COLOR: Record<
   AnnotationColor,
   { class: string; slice: string }
 > = {
-  green: { class: "marker-circle-success-filled", slice: "markerCircleFilled" },
-  red: { class: "marker-circle-danger-filled", slice: "markerCircleFilled" },
-  blue: { class: "marker-circle-info-filled", slice: "markerCircleFilled" },
-  yellow: {
-    class: "marker-circle-warning-filled",
-    slice: "markerCircleFilled",
-  },
+  green: filledCircle("marker-circle-success-filled"),
+  red: filledCircle("marker-circle-danger-filled"),
+  blue: filledCircle("marker-circle-info-filled"),
+  yellow: filledCircle("marker-circle-warning-filled"),
 };
 
 function colorOf(orientation: "w" | "b" | undefined) {
@@ -52,6 +53,18 @@ function toUci(squareFrom: string, squareTo: string, promotionPiece?: string) {
   return promotionPiece
     ? `${squareFrom}${squareTo}${promotionPiece}`
     : `${squareFrom}${squareTo}`;
+}
+
+// enableMoveInput/enableSquareSelect each throw if called while already
+// enabled, so both input modes must be torn down before switching between
+// them or re-enabling (effect re-run, unmount).
+function disableAllInput(board: InstanceType<typeof Chessboard>) {
+  if (board.isMoveInputEnabled()) {
+    board.disableMoveInput();
+  }
+  if (board.isSquareSelectEnabled()) {
+    board.disableSquareSelect(POINTER_EVENTS.pointerdown);
+  }
 }
 
 export function BoardView({
@@ -192,12 +205,7 @@ export function BoardView({
       }
     };
 
-    if (board.isMoveInputEnabled()) {
-      board.disableMoveInput();
-    }
-    if (board.isSquareSelectEnabled()) {
-      board.disableSquareSelect(POINTER_EVENTS.pointerdown);
-    }
+    disableAllInput(board);
     if (interactive) {
       if (inputMode === "tap") {
         board.enableSquareSelect(
@@ -208,14 +216,7 @@ export function BoardView({
         board.enableMoveInput(handleMoveInput);
       }
     }
-    return () => {
-      if (board.isMoveInputEnabled()) {
-        board.disableMoveInput();
-      }
-      if (board.isSquareSelectEnabled()) {
-        board.disableSquareSelect(POINTER_EVENTS.pointerdown);
-      }
-    };
+    return () => disableAllInput(board);
   }, [interactive, inputMode]);
 
   return (
