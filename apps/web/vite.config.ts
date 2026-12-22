@@ -8,8 +8,9 @@ export default defineConfig({
     viteStaticCopy({
       targets: [
         {
-          src: "node_modules/cm-chessboard/assets/*",
+          src: "node_modules/cm-chessboard/assets/**/*.svg",
           dest: "cm-chessboard",
+          rename: { stripBase: 3 },
         },
       ],
     }),
