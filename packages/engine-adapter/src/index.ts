@@ -4,42 +4,90 @@ export interface EngineWorker {
   postMessage(command: string): void;
   terminate(): void;
   onmessage: ((event: { data: string }) => void) | null;
+  onerror: ((event: { message?: string }) => void) | null;
 }
 
-export interface GoOptions {
-  movetime?: number;
-  depth?: number;
+export class EngineTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EngineTimeoutError";
+  }
+}
+
+type GoDepthOrMovetime =
+  | { movetime: number; depth?: undefined }
+  | { depth: number; movetime?: undefined };
+
+export type GoOptions = GoDepthOrMovetime & {
   multipv?: number;
   /** Hard timeout (TDD §8: level 1 = 2000, level 10 = 5000); past this, stop() is sent and the bestmove that follows is used. */
   timeoutMs: number;
-}
+};
 
 export interface GoResult {
-  bestMove: string;
+  bestMove: string | null;
+}
+
+interface PendingInit {
+  resolve: () => void;
+  reject: (reason: Error) => void;
+  timeoutHandle: ReturnType<typeof setTimeout>;
 }
 
 interface PendingGo {
   resolve: (result: GoResult) => void;
   reject: (reason: Error) => void;
   timeoutHandle: ReturnType<typeof setTimeout>;
+  /** Grace deadline (timeoutMs + 500ms): if no bestmove even after stop, settle from lastPvMove or time out. */
+  deadlineHandle: ReturnType<typeof setTimeout>;
+  lastPvMove: string | null;
+}
+
+interface QueuedGo {
+  options: GoOptions;
+  resolve: (result: GoResult) => void;
+  reject: (reason: Error) => void;
+}
+
+function extractPvMove(infoLine: string): string | null {
+  const tokens = infoLine.split(" ");
+  const pvIndex = tokens.indexOf("pv");
+  if (pvIndex === -1 || pvIndex + 1 >= tokens.length) {
+    return null;
+  }
+  return tokens[pvIndex + 1];
 }
 
 export class EngineAdapter {
   private worker: EngineWorker | null = null;
-  private pendingInit: (() => void) | null = null;
+  private pendingInit: PendingInit | null = null;
   private pendingGo: PendingGo | null = null;
+  private readonly goQueue: QueuedGo[] = [];
   private disposed = false;
 
   constructor(private readonly createWorker: () => EngineWorker) {}
 
-  async init(): Promise<void> {
+  /** initTimeoutMs comes from the caller's config (B1 AC: readyok ≤ 10s) — never hard-coded here. */
+  async init(initTimeoutMs: number): Promise<void> {
     if (this.worker) {
       throw new Error("EngineAdapter.init() called twice");
     }
     this.worker = this.createWorker();
     this.worker.onmessage = (event) => this.handleMessage(event.data);
-    return new Promise((resolve) => {
-      this.pendingInit = resolve;
+    this.worker.onerror = () =>
+      this.handleWorkerError(
+        new Error("EngineAdapter worker reported an error"),
+      );
+    return new Promise((resolve, reject) => {
+      const timeoutHandle = setTimeout(() => {
+        this.pendingInit = null;
+        reject(
+          new EngineTimeoutError(
+            "EngineAdapter.init() timed out waiting for readyok",
+          ),
+        );
+      }, initTimeoutMs);
+      this.pendingInit = { resolve, reject, timeoutHandle };
       this.send("uci");
     });
   }
@@ -50,22 +98,17 @@ export class EngineAdapter {
   }
 
   go(options: GoOptions): Promise<GoResult> {
-    if (this.pendingGo) {
-      throw new Error("EngineAdapter.go() already has a search in flight");
+    if (options.depth === undefined && options.movetime === undefined) {
+      throw new Error("EngineAdapter.go() requires movetime or depth");
     }
-    if (options.multipv !== undefined) {
-      this.send(`setoption name MultiPV value ${options.multipv}`);
-    }
-    const goCommand =
-      options.depth !== undefined
-        ? `go depth ${options.depth}`
-        : `go movetime ${options.movetime ?? 1000}`;
     return new Promise((resolve, reject) => {
-      const timeoutHandle = setTimeout(() => {
-        this.send("stop");
-      }, options.timeoutMs);
-      this.pendingGo = { resolve, reject, timeoutHandle };
-      this.send(goCommand);
+      if (this.pendingGo) {
+        // TDD §8 command queue: a go() while one is in flight waits its turn
+        // instead of throwing (fixes C11 draw-offer + fast turn change).
+        this.goQueue.push({ options, resolve, reject });
+        return;
+      }
+      this.startGo(options, resolve, reject);
     });
   }
 
@@ -78,16 +121,120 @@ export class EngineAdapter {
       return;
     }
     this.disposed = true;
+    if (this.pendingInit) {
+      clearTimeout(this.pendingInit.timeoutHandle);
+      const { reject } = this.pendingInit;
+      this.pendingInit = null;
+      reject(new Error("EngineAdapter disposed while init() was pending"));
+    }
     if (this.pendingGo) {
-      clearTimeout(this.pendingGo.timeoutHandle);
-      this.pendingGo.reject(
+      this.settleGoReject(
         new Error("EngineAdapter disposed while a search was in flight"),
       );
-      this.pendingGo = null;
     }
+    for (const queued of this.goQueue) {
+      queued.reject(
+        new Error("EngineAdapter disposed while a search was queued"),
+      );
+    }
+    this.goQueue.length = 0;
     this.send("quit");
     this.worker?.terminate();
     this.worker = null;
+  }
+
+  private startGo(
+    options: GoOptions,
+    resolve: (result: GoResult) => void,
+    reject: (reason: Error) => void,
+  ): void {
+    // Always (re)send MultiPV so a previous go()'s value never leaks into this one.
+    this.send(`setoption name MultiPV value ${options.multipv ?? 1}`);
+    const goCommand =
+      options.depth !== undefined
+        ? `go depth ${options.depth}`
+        : `go movetime ${options.movetime}`;
+    const timeoutHandle = setTimeout(() => {
+      this.send("stop");
+    }, options.timeoutMs);
+    const deadlineHandle = setTimeout(() => {
+      this.settleGoOnDeadline();
+    }, options.timeoutMs + 500);
+    this.pendingGo = {
+      resolve,
+      reject,
+      timeoutHandle,
+      deadlineHandle,
+      lastPvMove: null,
+    };
+    this.send(goCommand);
+  }
+
+  private settleGoResolve(result: GoResult): void {
+    if (!this.pendingGo) {
+      return;
+    }
+    clearTimeout(this.pendingGo.timeoutHandle);
+    clearTimeout(this.pendingGo.deadlineHandle);
+    const { resolve } = this.pendingGo;
+    this.pendingGo = null;
+    resolve(result);
+    this.advanceQueue();
+  }
+
+  private settleGoReject(reason: Error): void {
+    if (!this.pendingGo) {
+      return;
+    }
+    clearTimeout(this.pendingGo.timeoutHandle);
+    clearTimeout(this.pendingGo.deadlineHandle);
+    const { reject } = this.pendingGo;
+    this.pendingGo = null;
+    reject(reason);
+    this.advanceQueue();
+  }
+
+  /** Worker stayed silent even after stop() (hung/crashed): use the best pv seen, or time out. */
+  private settleGoOnDeadline(): void {
+    if (!this.pendingGo) {
+      return;
+    }
+    const { lastPvMove } = this.pendingGo;
+    if (lastPvMove) {
+      this.settleGoResolve({ bestMove: lastPvMove });
+    } else {
+      this.settleGoReject(
+        new EngineTimeoutError(
+          "EngineAdapter.go() timed out waiting for bestmove after stop",
+        ),
+      );
+    }
+  }
+
+  private advanceQueue(): void {
+    if (this.disposed) {
+      return;
+    }
+    const next = this.goQueue.shift();
+    if (next) {
+      this.startGo(next.options, next.resolve, next.reject);
+    }
+  }
+
+  private handleWorkerError(reason: Error): void {
+    if (this.pendingInit) {
+      clearTimeout(this.pendingInit.timeoutHandle);
+      const { reject } = this.pendingInit;
+      this.pendingInit = null;
+      reject(reason);
+    }
+    if (this.pendingGo) {
+      this.settleGoReject(reason);
+    }
+    for (const queued of this.goQueue) {
+      queued.reject(reason);
+    }
+    this.goQueue.length = 0;
   }
 
   private send(command: string): void {
@@ -105,17 +252,22 @@ export class EngineAdapter {
       return;
     }
     if (line === "readyok" && this.pendingInit) {
-      const resolve = this.pendingInit;
+      clearTimeout(this.pendingInit.timeoutHandle);
+      const { resolve } = this.pendingInit;
       this.pendingInit = null;
       resolve();
       return;
     }
+    if (line.startsWith("info ") && this.pendingGo) {
+      const pvMove = extractPvMove(line);
+      if (pvMove) {
+        this.pendingGo.lastPvMove = pvMove;
+      }
+      return;
+    }
     if (line.startsWith("bestmove") && this.pendingGo) {
-      const bestMove = line.split(" ")[1];
-      const { resolve, timeoutHandle } = this.pendingGo;
-      clearTimeout(timeoutHandle);
-      this.pendingGo = null;
-      resolve({ bestMove });
+      const raw = line.split(" ")[1];
+      this.settleGoResolve({ bestMove: raw === "(none)" ? null : raw });
     }
   }
 }

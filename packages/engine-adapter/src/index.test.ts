@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EngineAdapter, type EngineWorker } from "./index";
+import { EngineAdapter, EngineTimeoutError, type EngineWorker } from "./index";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const INIT_TIMEOUT_MS = 10_000; // B1 AC: readyok <= 10s, passed in by the caller's config.
 
 // Fake Stockfish worker: answers the UCI handshake, and answers "go" with
 // "bestmove" only once the test tells it to (or once "stop" arrives), so
 // tests can control timing precisely instead of depending on a real engine.
-function createFakeWorker() {
+function createFakeWorker(options: { replyToStop?: boolean } = {}) {
+  const replyToStop = options.replyToStop ?? true;
   const sent: string[] = [];
   let bestMoveOnStop = "e2e4";
   const worker: EngineWorker = {
@@ -16,12 +18,13 @@ function createFakeWorker() {
         worker.onmessage?.({ data: "uciok" });
       } else if (command === "isready") {
         worker.onmessage?.({ data: "readyok" });
-      } else if (command === "stop") {
+      } else if (command === "stop" && replyToStop) {
         worker.onmessage?.({ data: `bestmove ${bestMoveOnStop}` });
       }
     },
     terminate: vi.fn(),
     onmessage: null,
+    onerror: null,
   };
   return {
     worker,
@@ -46,7 +49,7 @@ describe("EngineAdapter", () => {
     const { worker, sent } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
 
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     expect(sent).toEqual(["uci", "isready"]);
   });
@@ -54,7 +57,7 @@ describe("EngineAdapter", () => {
   it("sends position fen with moves appended", async () => {
     const { worker, sent } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     adapter.setPosition(START_FEN, ["e2e4", "e7e5"]);
 
@@ -64,7 +67,7 @@ describe("EngineAdapter", () => {
   it("sends position fen with no moves suffix when none given", async () => {
     const { worker, sent } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     adapter.setPosition(START_FEN);
 
@@ -74,7 +77,7 @@ describe("EngineAdapter", () => {
   it("sets MultiPV before go when multipv is given, and resolves on bestmove", async () => {
     const { worker, sent, emit } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     const resultPromise = adapter.go({ depth: 3, multipv: 4, timeoutMs: 2000 });
     emit("bestmove g1f3 ponder g8f6");
@@ -87,7 +90,7 @@ describe("EngineAdapter", () => {
   it("uses movetime when depth is not given", async () => {
     const { worker, sent, emit } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     const resultPromise = adapter.go({ movetime: 1500, timeoutMs: 2000 });
     emit("bestmove d2d4");
@@ -101,7 +104,7 @@ describe("EngineAdapter", () => {
     const { worker, sent, setBestMoveOnStop } = createFakeWorker();
     setBestMoveOnStop("c1g5");
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     const resultPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
     // engine never emits bestmove on its own in this test; only the timeout should trigger stop
@@ -116,7 +119,7 @@ describe("EngineAdapter", () => {
   it("forwards stop() directly", async () => {
     const { worker, sent } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     adapter.stop();
 
@@ -127,7 +130,7 @@ describe("EngineAdapter", () => {
   it("dispose() sends quit, terminates the worker, and is idempotent", async () => {
     const { worker, sent } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     adapter.dispose();
     adapter.dispose();
@@ -139,7 +142,7 @@ describe("EngineAdapter", () => {
   it("dispose() rejects a search that was still in flight", async () => {
     const { worker } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
 
     const resultPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
     adapter.dispose();
@@ -153,9 +156,158 @@ describe("EngineAdapter", () => {
 
     expect(() => adapter.stop()).toThrow(/no active worker/);
 
-    await adapter.init();
+    await adapter.init(INIT_TIMEOUT_MS);
     adapter.dispose();
 
     expect(() => adapter.stop()).toThrow(/no active worker/);
+  });
+
+  // CHANGES_REQUESTED #1: worker ignores stop (hung/crashed) -> second deadline
+  // (timeoutMs + 500ms) settles from the last "info ... pv ..." seen, instead of
+  // hanging forever (violates "0 softlock").
+  it("settles from the last pv line when the worker ignores stop", async () => {
+    const { worker, emit } = createFakeWorker({ replyToStop: false });
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const resultPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
+    emit("info depth 10 score cp 20 pv g1f3 g8f6 b1c3");
+
+    await vi.advanceTimersByTimeAsync(2000); // hard timeout: sends stop, worker stays silent
+    await vi.advanceTimersByTimeAsync(500); // grace deadline
+
+    await expect(resultPromise).resolves.toEqual({ bestMove: "g1f3" });
+  });
+
+  it("rejects with EngineTimeoutError when the worker ignores stop and never sent a pv", async () => {
+    const { worker } = createFakeWorker({ replyToStop: false });
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const resultPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
+    const assertion =
+      expect(resultPromise).rejects.toBeInstanceOf(EngineTimeoutError);
+
+    await vi.advanceTimersByTimeAsync(2500);
+
+    await assertion;
+  });
+
+  // CHANGES_REQUESTED #2: init() must not hang forever if uciok/readyok never arrives,
+  // and a Worker error (bad /engine/ path, wasm failure) must reject it too.
+  it("rejects init() with EngineTimeoutError when readyok never arrives", async () => {
+    const worker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const adapter = new EngineAdapter(() => worker);
+
+    const initPromise = adapter.init(INIT_TIMEOUT_MS);
+    const assertion =
+      expect(initPromise).rejects.toBeInstanceOf(EngineTimeoutError);
+    await vi.advanceTimersByTimeAsync(INIT_TIMEOUT_MS);
+
+    await assertion;
+  });
+
+  it("rejects init() when the worker reports an error", async () => {
+    // Deliberately no handshake auto-reply here: a worker that fails outright
+    // (bad /engine/ path, wasm init failure) never gets as far as "uciok".
+    const worker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const adapter = new EngineAdapter(() => worker);
+
+    const initPromise = adapter.init(INIT_TIMEOUT_MS);
+    worker.onerror?.({ message: "boom" });
+
+    await expect(initPromise).rejects.toThrow(/worker reported an error/);
+  });
+
+  // CHANGES_REQUESTED #3 (bug S2, Hà): dispose() while init() is still pending must
+  // settle pendingInit instead of leaving it hanging forever.
+  it("dispose() rejects a pending init() instead of leaving it hanging", async () => {
+    const worker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const adapter = new EngineAdapter(() => worker);
+
+    const initPromise = adapter.init(INIT_TIMEOUT_MS);
+    adapter.dispose();
+
+    await expect(initPromise).rejects.toThrow(/disposed/);
+  });
+
+  // CHANGES_REQUESTED #4: stop() then go() right before bestmove returns must queue,
+  // not throw "already has a search in flight" (hit by C11's draw-offer stop + fast turn change).
+  it("queues a go() issued while one is still in flight, instead of throwing", async () => {
+    const { worker, sent, emit } = createFakeWorker({ replyToStop: false });
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const firstPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
+    adapter.stop();
+
+    let secondPromise: ReturnType<typeof adapter.go> | undefined;
+    expect(() => {
+      secondPromise = adapter.go({ movetime: 1000, timeoutMs: 2000 });
+    }).not.toThrow();
+
+    emit("bestmove e2e4"); // settles the first go(); the queued one can now start
+    expect(sent.at(-1)).toBe("go movetime 1000");
+    emit("bestmove e7e5");
+
+    await expect(firstPromise).resolves.toEqual({ bestMove: "e2e4" });
+    await expect(secondPromise).resolves.toEqual({ bestMove: "e7e5" });
+  });
+
+  // CHANGES_REQUESTED #5: "(none)" (checkmate/stalemate) must come back as bestMove: null,
+  // not as a literal move string.
+  it("resolves bestMove: null when the engine reports bestmove (none)", async () => {
+    const { worker, emit } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const resultPromise = adapter.go({ depth: 3, timeoutMs: 2000 });
+    emit("bestmove (none)");
+
+    await expect(resultPromise).resolves.toEqual({ bestMove: null });
+  });
+
+  // CHANGES_REQUESTED #6: go() requires movetime or depth (no hard-coded default),
+  // and MultiPV resets to 1 when a call omits multipv so a previous value never leaks.
+  it("throws synchronously if go() is given neither movetime nor depth", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    expect(() =>
+      adapter.go({ timeoutMs: 2000 } as unknown as Parameters<
+        EngineAdapter["go"]
+      >[0]),
+    ).toThrow(/requires movetime or depth/);
+  });
+
+  it("resets MultiPV to 1 when a later go() omits multipv", async () => {
+    const { worker, sent, emit } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const first = adapter.go({ depth: 3, multipv: 4, timeoutMs: 2000 });
+    emit("bestmove g1f3");
+    await first;
+
+    const second = adapter.go({ depth: 3, timeoutMs: 2000 });
+    expect(sent.at(-2)).toBe("setoption name MultiPV value 1");
+    emit("bestmove b1c3");
+    await second;
   });
 });
