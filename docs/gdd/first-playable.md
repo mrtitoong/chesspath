@@ -74,6 +74,15 @@ Khung dữ liệu chung cho mỗi bài tập (để Khoa chuyển thành JSON sc
 
 _(Mở rộng suy ra của Lan, chưa có trong TDD v1.2 — Khoa xác nhận lại:_ 3 câu kiểm tra cuối bài của Bài 2 có cùng dạng bài tập với câu 2–6 (đặt quân rời/nhận diện hàng, không có nước đi cần hợp lệ) nên cũng dùng `teaching` theo cùng logic — không phải quyết định riêng của Khoa.)
 
+**Quyết định (Lan, 22/12 — xác nhận đề xuất tạm thời của Khoa cho First Playable, chưa có khay quân ngoài bàn):** **Đồng ý phương án `onSquareTap`** thay khay kéo-thả, với 2 điều kiện để giữ đúng Pillar 2 (phản hồi trung thực) và không đổi nghĩa dữ liệu bài tập:
+
+1. Quân cần đặt vẫn lấy từ field `placePiece` có sẵn trong JSON bài tập (không hỏi người học chọn loại quân) — mỗi bước `placePiece` trong First Playable chỉ có đúng 1 loại quân mục tiêu, nên chạm ô không gây mơ hồ "chạm để đặt quân gì".
+2. Khi chạm đúng ô: hiện ngay quân đó tại ô (feedback_correct) — người học thấy kết quả thật, không chỉ dấu ✓ trừu tượng. Khi chạm sai ô (ô hợp lệ nhưng không phải `correct`): **không** để lại quân sai trên bàn (trả về trạng thái trống ngay, phản hồi trung tính "sai, thử lại" — cùng kiểu với nước đi sai), và tính là 1 lần sai theo đúng cơ chế vừa chốt ở `core-loop.md` §4.3 (đặt sai ô vẫn cộng vào ngưỡng 2 lần sai).
+
+Lý do: đây là First Playable, mỗi bài tập `placePiece` chỉ cần 1 quân/bước (xem mục 2), nên bỏ khay vật lý không mất thông tin — đúng Pillar 5 (Tối giản, không xây UI kéo-thả phức tạp cho thứ chưa cần). Khay quân thật (nhiều loại quân cùng lúc, cần chọn trước khi đặt) để lại thành thẻ backlog làm sau cổng, đúng khi First Playable mở rộng sang bài có >1 loại quân cần đặt đồng thời.
+
+- **GWT (xác nhận):** Given bài tập `placePiece` chưa có khay ngoài bàn, When người học chạm vào 1 ô trên bàn, Then hệ thống đặt thử quân chỉ định trong `placePiece` vào ô đó; nếu đúng `correct` thì hiện quân + feedback_correct trong ≤300ms, nếu sai thì không giữ quân trên bàn, hiện feedback trung tính "sai, thử lại" và cộng 1 vào bộ đếm lần sai (ngưỡng gợi ý sau 2 lần, theo `core-loop.md` §4.3).
+
 ### Bài 1 — "Bàn cờ: hàng, cột, ô sáng/ô tối"
 
 **Giải thích (cho trẻ 7+):**
