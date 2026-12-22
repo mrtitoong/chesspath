@@ -4,3 +4,4 @@ pnpm-lock.yaml
 reports/
 *.patch
 results.sarif
+apps/web/public/engine/
