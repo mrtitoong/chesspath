@@ -23,6 +23,16 @@ async function main() {
     process.exit(1);
   }
 
+  // Guards against vite-plugin-static-copy silently dropping cm-chessboard's
+  // nested assets (pieces/markers/arrows SVGs 404 at runtime otherwise).
+  const pieceAsset = path.join(distDir, "cm-chessboard/pieces/standard.svg");
+  if (!existsSync(pieceAsset)) {
+    console.error(
+      `${pieceAsset} is missing -- cm-chessboard piece assets were not copied into the build.`,
+    );
+    process.exit(1);
+  }
+
   const server = await startStaticServer(distDir, PORT);
   const browser = await chromium.launch();
   try {
