@@ -82,8 +82,13 @@ export function BoardView({
   const isFirstOrientationRender = useRef(true);
   const onSquareTapRef = useRef(onSquareTap);
   const onMoveAttemptRef = useRef(onMoveAttempt);
+  // Tracks the fen BoardView is controlled by (the fen prop), read fresh
+  // inside async/deferred callbacks below to tell "caller accepted the move
+  // and passed a new fen" apart from "caller rejected it, fen is unchanged".
+  const fenRef = useRef(fen);
   onSquareTapRef.current = onSquareTap;
   onMoveAttemptRef.current = onMoveAttempt;
+  fenRef.current = fen;
 
   // Mount once: cm-chessboard owns the DOM inside the container directly, so
   // React must never re-render into it; all later prop changes go through its
@@ -161,7 +166,18 @@ export function BoardView({
 
     // No chess-rule logic here (BoardView must stay rule-free): any move is
     // visually allowed to complete; legality is judged by the caller via
-    // onMoveAttempt, which can call setPosition to revert an illegal move.
+    // onMoveAttempt. The caller has no board reference, so BoardView itself
+    // is controlled by the fen prop: if a move/promotion attempt doesn't
+    // result in a new fen coming back in, snapPositionIfRejected below puts
+    // the board back to the fen it was controlled by before the attempt.
+    const snapPositionIfRejected = (fenBeforeAttempt: string) => {
+      setTimeout(() => {
+        if (fenRef.current === fenBeforeAttempt && boardRef.current) {
+          void boardRef.current.setPosition(fenBeforeAttempt, true);
+        }
+      }, 0);
+    };
+
     const handleMoveInput = (event: {
       type: string;
       squareFrom?: string;
@@ -181,6 +197,7 @@ export function BoardView({
           const lastRank = squareTo[1] === "8" || squareTo[1] === "1";
           if (isPawn && lastRank) {
             const movedColor = piece[0];
+            const fenBeforeAttempt = fenRef.current;
             board.showPromotionDialog(
               squareTo,
               movedColor,
@@ -192,12 +209,19 @@ export function BoardView({
                   onMoveAttemptRef.current?.(
                     toUci(squareFrom, squareTo, result.piece[1]),
                   );
+                  snapPositionIfRejected(fenBeforeAttempt);
+                } else if (
+                  result.type === PROMOTION_DIALOG_RESULT_TYPE.canceled
+                ) {
+                  void board.setPosition(fenBeforeAttempt, true);
                 }
               },
             );
             return;
           }
+          const fenBeforeAttempt = fenRef.current;
           onMoveAttemptRef.current?.(toUci(squareFrom, squareTo));
+          snapPositionIfRejected(fenBeforeAttempt);
           return;
         }
         default:
@@ -216,7 +240,17 @@ export function BoardView({
         board.enableMoveInput(handleMoveInput);
       }
     }
-    return () => disableAllInput(board);
+    // Reads boardRef.current fresh rather than closing over `board`: on
+    // unmount, React runs effect cleanups in declaration order, so the
+    // mount-once effect's cleanup (board.destroy(); boardRef.current = null)
+    // above always runs before this one. Closing over `board` would call
+    // disableAllInput on an already-destroyed instance (S1-A: "Cannot read
+    // properties of undefined (reading 'inputWhiteEnabled')").
+    return () => {
+      if (boardRef.current) {
+        disableAllInput(boardRef.current);
+      }
+    };
   }, [interactive, inputMode]);
 
   return (

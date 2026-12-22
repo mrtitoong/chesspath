@@ -10,18 +10,40 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { BoardAnnotation } from "./types";
 
 const { instances, MockBoard } = vi.hoisted(() => {
+  // The real cm-chessboard sets `this.state = undefined` in destroy(), so
+  // isMoveInputEnabled()/isSquareSelectEnabled() (both read `this.state...`)
+  // throw if called afterwards. Mirrored here so a regression like S1-A
+  // (calling them on an already-destroyed board) fails the test instead of
+  // silently passing against a mock that never throws.
   class MockBoard {
     props: Record<string, unknown>;
-    destroy = vi.fn();
+    destroyed = false;
+    destroy = vi.fn(() => {
+      this.destroyed = true;
+    });
     setPosition = vi.fn();
     setOrientation = vi.fn();
     getPiece = vi.fn();
     enableMoveInput = vi.fn();
     disableMoveInput = vi.fn();
-    isMoveInputEnabled = vi.fn(() => false);
+    isMoveInputEnabled = vi.fn(() => {
+      if (this.destroyed) {
+        throw new TypeError(
+          "Cannot read properties of undefined (reading 'inputWhiteEnabled')",
+        );
+      }
+      return false;
+    });
     enableSquareSelect = vi.fn();
     disableSquareSelect = vi.fn();
-    isSquareSelectEnabled = vi.fn(() => false);
+    isSquareSelectEnabled = vi.fn(() => {
+      if (this.destroyed) {
+        throw new TypeError(
+          "Cannot read properties of undefined (reading 'inputBlackEnabled')",
+        );
+      }
+      return false;
+    });
     showPromotionDialog = vi.fn();
     addArrow = vi.fn();
     removeArrows = vi.fn();
@@ -92,6 +114,14 @@ function finishMove(
   handleMoveInput({ type: "moveInputFinished", squareFrom, squareTo });
 }
 
+function finishPromotion(
+  board: InstanceType<typeof MockBoard>,
+  result: { type: string; piece?: string },
+) {
+  const onPromotionResult = board.showPromotionDialog.mock.calls[0][2];
+  onPromotionResult(result);
+}
+
 // AC: "Given FEN + annotations mẫu, Then render đúng (snapshot)."
 it("creates the board with the given FEN and wires the given annotations", () => {
   render(<BoardView fen={FEN} annotations={ANNOTATIONS} />);
@@ -123,6 +153,30 @@ it("reports a plain move as onMoveAttempt(uci) with no chess-rule check", () => 
   expect(onMoveAttempt).toHaveBeenCalledWith("g1f3");
 });
 
+// Khoa #2: caller has no board reference, so BoardView must revert itself
+// when onMoveAttempt doesn't result in a new fen coming back in.
+it("snaps the board back to the pre-move fen when the caller rejects the move", async () => {
+  const onMoveAttempt = vi.fn();
+  render(<BoardView fen={FEN} onMoveAttempt={onMoveAttempt} />);
+  const board = instances[0];
+  board.getPiece.mockReturnValue("wn");
+  finishMove(board, "g1", "f3");
+  expect(onMoveAttempt).toHaveBeenCalledWith("g1f3");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(board.setPosition).toHaveBeenCalledWith(FEN, true);
+});
+
+// Khoa #3: a canceled promotion dialog leaves the pawn visually on the last
+// rank; BoardView must revert it since no onMoveAttempt is ever called.
+it("snaps the board back to the pre-move fen when the promotion dialog is canceled", () => {
+  render(<BoardView fen={FEN} />);
+  const board = instances[0];
+  board.getPiece.mockReturnValue("wp");
+  finishMove(board, "e7", "e8");
+  finishPromotion(board, { type: "canceled" });
+  expect(board.setPosition).toHaveBeenCalledWith(FEN, true);
+});
+
 it("uses square-select instead of move input when inputMode is tap", () => {
   const onSquareTap = vi.fn();
   render(<BoardView fen={FEN} inputMode="tap" onSquareTap={onSquareTap} />);
@@ -131,6 +185,18 @@ it("uses square-select instead of move input when inputMode is tap", () => {
   const handleSquareSelect = board.enableSquareSelect.mock.calls[0][1];
   handleSquareSelect({ square: "e4" });
   expect(onSquareTap).toHaveBeenCalledWith("e4");
+});
+
+// S1-A (Hà, QA): unmount threw "Cannot read properties of undefined
+// (reading 'inputWhiteEnabled')" because the interactive/inputMode effect's
+// cleanup ran after the mount-once effect's cleanup had already destroyed
+// the board. MockBoard throws the same way on a destroyed instance, so this
+// fails without the fix (cleanup reading boardRef.current fresh, not the
+// stale closed-over board).
+it("does not touch the board's input state after it has been destroyed on unmount (S1-A)", () => {
+  const { unmount } = render(<BoardView fen={FEN} />);
+  expect(() => unmount()).not.toThrow();
+  expect(instances[0].destroy).toHaveBeenCalledTimes(1);
 });
 
 // AC: "Given mount/unmount 100 lần, Then không tăng listener/DOM node."
