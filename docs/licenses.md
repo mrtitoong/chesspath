@@ -8,9 +8,10 @@ nằm trong `THIRD_PARTY_NOTICES.md` (tự sinh bởi `tools/license-check.mjs`)
 
 - **Tệp**: `apps/web/public/engine/stockfish-19-lite-single.js` + `.wasm`
 - **Nguồn**: bản release chính thức `v19.0.1` của
-  https://github.com/nmrugg/stockfish.js (asset `stockfish-19-lite-single.js`
-  / `.wasm`), tải trực tiếp từ GitHub Release, không qua gói npm `stockfish`
-  (ADR-002: chặn cứng gói `stockfish` trong dependency tree của `apps/web`).
+  https://github.com/nmrugg/stockfish.js/tree/v19.0.1 (asset
+  `stockfish-19-lite-single.js` / `.wasm`), tải trực tiếp từ GitHub Release,
+  không qua gói npm `stockfish` (ADR-002: chặn cứng gói `stockfish` trong
+  dependency tree của `apps/web`).
 - **Tác giả**: Stockfish developers (xem AUTHORS của dự án Stockfish gốc
   https://github.com/official-stockfish/Stockfish), bản build Lite WASM bởi
   nmrugg/stockfish.js.
