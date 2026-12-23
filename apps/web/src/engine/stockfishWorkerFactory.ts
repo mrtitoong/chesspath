@@ -10,10 +10,24 @@ export const STOCKFISH_WASM_PATH = "/engine/stockfish-19-lite-single.wasm";
  * nothing. Not Cache Storage: without a Service Worker, neither `new
  * Worker(path)` nor the `.wasm` fetch inside it reads from Cache Storage.
  * A Service Worker to serve engine assets from Cache Storage is C8.
+ *
+ * Rejects if a fetch fails or responds non-ok: the body must be read in
+ * full (the 1.8 MB wasm otherwise risks being dropped mid-download when the
+ * Response is garbage-collected, leaving it only partially cached). This is
+ * only a warm-up optimization, so callers should catch and ignore the
+ * rejection rather than block on it.
  */
 export async function prefetchStockfishAssets(): Promise<void> {
   await Promise.all(
-    [STOCKFISH_JS_PATH, STOCKFISH_WASM_PATH].map((path) => fetch(path)),
+    [STOCKFISH_JS_PATH, STOCKFISH_WASM_PATH].map(async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) {
+        throw new Error(
+          `prefetchStockfishAssets: ${path} responded ${response.status}`,
+        );
+      }
+      await response.arrayBuffer();
+    }),
   );
 }
 
