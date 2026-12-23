@@ -70,6 +70,21 @@ describe("evaluateSquareTap against real l0-setup-02 placePiece exercises", () =
     },
   );
 
+  it.each(
+    placementExercises.map((exercise) => [
+      exercise.id,
+      exercise as PiecePlacementExercise,
+    ]),
+  )(
+    "%s: tapping a square that already has a piece (per fen) is rejected, not a wrong attempt",
+    (_id, exercise) => {
+      // a2 is occupied by a White pawn in every l0-setup-02 placePiece
+      // exercise's fen, and is never one of their correct.squares.
+      const result = evaluateSquareTap(exercise, "a2", 0);
+      expect(result).toEqual({ status: "rejected", square: "a2" });
+    },
+  );
+
   it("makes the hint available once wrong attempts reach the exercise's own hintAfterWrongAttempts (data-driven, not hard-coded)", () => {
     const exercise = placementExercises[0];
     expect(exercise.hintAfterWrongAttempts).toBe(2);
