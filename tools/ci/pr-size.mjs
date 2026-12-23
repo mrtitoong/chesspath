@@ -9,14 +9,18 @@ if (!base) {
   process.exit(0);
 }
 
-// ADR-009 #2-3: lockfile, reports/ evidence, and design data (data/**,
-// locales/**, tests/fixtures/**/*.json) are excluded from the 400-line cap.
+// ADR-009 #2-3: lockfile, reports/ evidence, design data (data/**,
+// locales/**, tests/fixtures/**/*.json), and vendored engine binaries
+// (apps/web/public/engine/**, nobody hand-writes these, integrity is
+// checked via SHA256SUMS + docs/licenses.md instead) are excluded from the
+// 400-line cap.
 const excludePathspecs = [
   ":!pnpm-lock.yaml",
   ":!reports/**",
   ":!data/**",
   ":!locales/**",
   ":!tests/fixtures/**/*.json",
+  ":!apps/web/public/engine/**",
 ];
 
 const diffOutput = execFileSync(
