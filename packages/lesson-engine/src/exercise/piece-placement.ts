@@ -1,4 +1,5 @@
 import type { Exercise } from "../content/types";
+import { evaluateWrongAttempt, type WrongAttemptResult } from "./wrong-attempt";
 
 // content/types.ts keeps Exercise structural since shape varies by `type`
 // (that package only resolves ids, it doesn't interpret exercise
@@ -27,9 +28,7 @@ export function isPiecePlacementExercise(
 export type SquareTapResult =
   | { status: "correct"; piece: string; square: string }
   | { status: "rejected"; square: string }
-  | { status: "wrong"; wrongAttempts: number; hintAvailable: boolean };
-
-const DEFAULT_HINT_AFTER_WRONG_ATTEMPTS = 2;
+  | WrongAttemptResult;
 
 // Reads only the piece-placement field of a FEN (before the first space),
 // no need for chess-core here: this just answers "is this square occupied
@@ -75,12 +74,8 @@ export function evaluateSquareTap(
   if (isSquareOccupied(exercise.fen, square)) {
     return { status: "rejected", square };
   }
-  const wrongAttempts = wrongAttemptsBefore + 1;
-  const threshold =
-    exercise.hintAfterWrongAttempts ?? DEFAULT_HINT_AFTER_WRONG_ATTEMPTS;
-  return {
-    status: "wrong",
-    wrongAttempts,
-    hintAvailable: wrongAttempts >= threshold,
-  };
+  return evaluateWrongAttempt(
+    wrongAttemptsBefore,
+    exercise.hintAfterWrongAttempts,
+  );
 }
