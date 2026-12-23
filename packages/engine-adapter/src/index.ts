@@ -24,8 +24,18 @@ export type GoOptions = GoDepthOrMovetime & {
   timeoutMs: number;
 };
 
+/** One MultiPV line (B3a): multipv is the engine's own rank, 1 = best. */
+export interface MultiPvCandidate {
+  multipv: number;
+  move: string;
+  scoreCp?: number;
+  mate?: number;
+}
+
 export interface GoResult {
   bestMove: string | null;
+  /** Present only when at least one "info ... pv ..." line was seen (B3a weakened selection needs these to pick among go({multipv})'s N candidates). Sorted ascending by multipv rank. */
+  multipv?: MultiPvCandidate[];
 }
 
 interface PendingInit {
@@ -38,9 +48,10 @@ interface PendingGo {
   resolve: (result: GoResult) => void;
   reject: (reason: Error) => void;
   timeoutHandle: ReturnType<typeof setTimeout>;
-  /** Grace deadline (timeoutMs + 500ms): if no bestmove even after stop, settle from lastPvMove or time out. */
+  /** Grace deadline (timeoutMs + 500ms): if no bestmove even after stop, settle from the best candidate seen or time out. */
   deadlineHandle: ReturnType<typeof setTimeout>;
-  lastPvMove: string | null;
+  /** Keyed by multipv rank; overwritten as deeper "info" lines refine each rank's pv. */
+  candidates: Map<number, MultiPvCandidate>;
 }
 
 interface QueuedGo {
@@ -49,13 +60,38 @@ interface QueuedGo {
   reject: (reason: Error) => void;
 }
 
-function extractPvMove(infoLine: string): string | null {
+/** Parses one "info ... [multipv N] [score cp X | score mate X] ... pv MOVE ..." line. */
+function parseMultiPvCandidate(infoLine: string): MultiPvCandidate | null {
   const tokens = infoLine.split(" ");
   const pvIndex = tokens.indexOf("pv");
   if (pvIndex === -1 || pvIndex + 1 >= tokens.length) {
     return null;
   }
-  return tokens[pvIndex + 1];
+  const move = tokens[pvIndex + 1];
+  const multipvIndex = tokens.indexOf("multipv");
+  const multipv = multipvIndex !== -1 ? Number(tokens[multipvIndex + 1]) : 1;
+  const scoreIndex = tokens.indexOf("score");
+  let scoreCp: number | undefined;
+  let mate: number | undefined;
+  if (scoreIndex !== -1 && scoreIndex + 2 < tokens.length) {
+    const kind = tokens[scoreIndex + 1];
+    const value = Number(tokens[scoreIndex + 2]);
+    if (kind === "cp") {
+      scoreCp = value;
+    } else if (kind === "mate") {
+      mate = value;
+    }
+  }
+  return { multipv, move, scoreCp, mate };
+}
+
+function sortedCandidates(
+  candidates: Map<number, MultiPvCandidate>,
+): MultiPvCandidate[] | undefined {
+  if (candidates.size === 0) {
+    return undefined;
+  }
+  return [...candidates.values()].sort((a, b) => a.multipv - b.multipv);
 }
 
 export class EngineAdapter {
@@ -165,7 +201,7 @@ export class EngineAdapter {
       reject,
       timeoutHandle,
       deadlineHandle,
-      lastPvMove: null,
+      candidates: new Map(),
     };
     this.send(goCommand);
   }
@@ -199,10 +235,11 @@ export class EngineAdapter {
     if (!this.pendingGo) {
       return;
     }
-    const { lastPvMove } = this.pendingGo;
+    const { candidates } = this.pendingGo;
+    const bestMove = candidates.get(1)?.move ?? null;
     this.deadlinedSearches += 1;
-    if (lastPvMove) {
-      this.settleGoResolve({ bestMove: lastPvMove });
+    if (bestMove) {
+      this.settleGoResolve({ bestMove, multipv: sortedCandidates(candidates) });
     } else {
       this.settleGoReject(
         new EngineTimeoutError(
@@ -279,15 +316,18 @@ export class EngineAdapter {
       return;
     }
     if (line.startsWith("info ") && this.pendingGo) {
-      const pvMove = extractPvMove(line);
-      if (pvMove) {
-        this.pendingGo.lastPvMove = pvMove;
+      const candidate = parseMultiPvCandidate(line);
+      if (candidate) {
+        this.pendingGo.candidates.set(candidate.multipv, candidate);
       }
       return;
     }
     if (line.startsWith("bestmove") && this.pendingGo) {
       const raw = line.split(" ")[1];
-      this.settleGoResolve({ bestMove: raw === "(none)" ? null : raw });
+      this.settleGoResolve({
+        bestMove: raw === "(none)" ? null : raw,
+        multipv: sortedCandidates(this.pendingGo.candidates),
+      });
     }
   }
 }

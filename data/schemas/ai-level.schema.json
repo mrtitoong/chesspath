@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chesspath.local/schemas/ai-level.schema.json",
+  "title": "AI level config, mức 1-4 'làm yếu' (R-020, R-009, GWT-R009-07) - backlog B3a, TDD §4.2/§4.3",
+  "$comment": "Mức 5-10 dùng UCI_LimitStrength/UCI_Elo (B3b, sau cổng) - không nằm trong schema này. weakened.multiPv/temperature/blunderProbability/rngSeed cho mức 1 là giá trị ĐỀ XUẤT của Tuấn, chờ Khoa (kỹ thuật)/Lan (độ khó) duyệt - xem mô tả PR.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/Id" },
+    "tier": {
+      "const": "weakened",
+      "$comment": "Mức 1-4 (TDD §4.3); mức 5-10 sẽ dùng tier khác (limitStrength), thêm ở B3b."
+    },
+    "alwaysAcceptDraw": {
+      "type": "boolean",
+      "$comment": "GWT-R009-07: AI mức 1 luôn nhận đề nghị hòa, không điều kiện. C11 đọc field này, không hard-code trong UI."
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1,
+      "$comment": "TDD §8: timeout cứng mức 1 = 2000ms, mức 10 = 5000ms. Truyền thẳng vào EngineAdapter.go({timeoutMs})."
+    },
+    "weakened": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "$comment": "TDD §4.3: mức 1-4 dùng depth 1-3."
+        },
+        "multiPv": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 8,
+          "$comment": "TDD §4.3: mức 1-4 dùng MultiPV 4-8. Số N cụ thể cho mức 1 là đề xuất, xem PR."
+        },
+        "temperature": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "$comment": "Nhiệt độ softmax khi chọn trong N nước MultiPV theo eval; không có giá trị mặc định đã chốt trong TDD - đề xuất trong PR."
+        },
+        "blunderProbability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "$comment": "Xác suất 'bỏ sót quân treo': xấp xỉ bằng cách chọn nước MultiPV xếp hạng cuối (tệ nhất trong N nước) thay vì softmax - đề xuất, xem PR vì chưa có đặc tả chính xác thế nào là 'quân treo'."
+        },
+        "rngSeed": {
+          "type": "integer",
+          "$comment": "Seed mặc định dùng khi không có seed theo ván từ caller (AC: seed cố định -> 2 lần chạy cùng thế ra cùng nước)."
+        }
+      },
+      "required": [
+        "depth",
+        "multiPv",
+        "temperature",
+        "blunderProbability",
+        "rngSeed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "tier",
+    "alwaysAcceptDraw",
+    "timeoutMs",
+    "weakened"
+  ],
+  "additionalProperties": false
+}

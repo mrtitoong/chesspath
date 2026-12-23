@@ -14,6 +14,15 @@ class FakeStockfishWorker {
   terminate(): void {}
 }
 
+// Never replies to "uci"/"isready" at all (simulates a wasm init failure or a
+// bad /engine/ path): readyok never arrives.
+class SilentStockfishWorker {
+  onmessage: ((event: { data: string }) => void) | null = null;
+  onerror: ((event: { message?: string }) => void) | null = null;
+  terminate = vi.fn();
+  postMessage(): void {}
+}
+
 describe("createStockfishEngine (B1b)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -29,6 +38,28 @@ describe("createStockfishEngine (B1b)", () => {
     engine.dispose();
 
     expect(WorkerCtor).toHaveBeenCalledWith(STOCKFISH_JS_PATH);
+  });
+
+  // Khoa's non-blocking review item from PR #31: a Worker that never answers
+  // the handshake must reject createStockfishEngine() and still be terminated
+  // (no leaked Worker on an init failure).
+  it("rejects and terminates the worker when readyok never arrives", async () => {
+    vi.useFakeTimers();
+    const worker = new SilentStockfishWorker();
+    vi.stubGlobal(
+      "Worker",
+      vi.fn(function () {
+        return worker;
+      }),
+    );
+
+    const enginePromise = createStockfishEngine();
+    const assertion = expect(enginePromise).rejects.toThrow(/readyok/);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await assertion;
+
+    expect(worker.terminate).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });
 

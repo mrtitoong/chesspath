@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-level-1",
+  "tier": "weakened",
+  "alwaysAcceptDraw": true,
+  "timeoutMs": 2000,
+  "weakened": {
+    "depth": 1,
+    "multiPv": 4,
+    "temperature": 1.2,
+    "blunderProbability": 0.3,
+    "rngSeed": 20261223
+  }
+}

@@ -85,6 +85,11 @@ neg("tiebreak-config", lambda d: d.update(tournamentType="round-robin"), "BH in 
 neg("tiebreak-config", lambda d: d["tieBreaks"].append({"code": "ARO"}), "code outside R-042 / >5 items")
 neg("tiebreak-config", lambda d: d["tieBreaks"][2].update(cut=1), "cut on DE")
 neg("tiebreak-config", lambda d: d["regulation"].update(appliedFrom="2024-08-01"), "old C.07 version")
+# AI level config, mức 1 (R-020, R-009, GWT-R009-07)
+neg("ai-level", lambda d: d.update(tier="limitStrength"), "tier != weakened (B3b, not built yet)")
+neg("ai-level", lambda d: d["weakened"].update(multiPv=2), "MultiPV < 4 (TDD §4.3)")
+neg("ai-level", lambda d: d["weakened"].update(blunderProbability=1.5), "blunderProbability > 1")
+neg("ai-level", lambda d: d.pop("alwaysAcceptDraw"), "missing alwaysAcceptDraw (GWT-R009-07)")
 # authored content (C12 and later); folder name selects the schema
 CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise", "puzzles": "puzzle"}
 content_root = root / "data/content"
