@@ -22,7 +22,15 @@ const packagesBoundaryPattern = {
 };
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/*.tsbuildinfo"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/*.tsbuildinfo",
+      // Vendored Stockfish build (ADR-002, B1b): static asset, not our code.
+      "apps/web/public/engine/**",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,
