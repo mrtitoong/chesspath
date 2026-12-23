@@ -229,6 +229,31 @@ describe("EngineAdapter", () => {
     await expect(initPromise).rejects.toThrow(/worker reported an error/);
   });
 
+  // Re-review (bef1f5d -> new): init() failure left the worker un-terminated, so retrying init() always hit "called twice".
+  it("terminates and clears the worker on init() timeout, so init() can be called again", async () => {
+    const hangingWorker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const { worker: workingWorker } = createFakeWorker();
+    let createCount = 0;
+    const adapter = new EngineAdapter(() => {
+      createCount += 1;
+      return createCount === 1 ? hangingWorker : workingWorker;
+    });
+
+    const firstInit = adapter.init(INIT_TIMEOUT_MS);
+    const firstAssertion =
+      expect(firstInit).rejects.toBeInstanceOf(EngineTimeoutError);
+    await vi.advanceTimersByTimeAsync(INIT_TIMEOUT_MS);
+    await firstAssertion;
+
+    expect(hangingWorker.terminate).toHaveBeenCalledTimes(1);
+    await expect(adapter.init(INIT_TIMEOUT_MS)).resolves.toBeUndefined();
+  });
+
   // CHANGES_REQUESTED #3 (bug S2, Hà): dispose() while init() is still pending must
   // settle pendingInit instead of leaving it hanging forever.
   it("dispose() rejects a pending init() instead of leaving it hanging", async () => {
@@ -294,6 +319,32 @@ describe("EngineAdapter", () => {
         EngineAdapter["go"]
       >[0]),
     ).toThrow(/requires movetime or depth/);
+  });
+
+  // Re-review (bef1f5d -> new): a late bestmove for a deadline-abandoned search was resolving the next queued go() instead of being discarded.
+  it("ignores a late bestmove from a deadline-abandoned search instead of resolving the next queued go()", async () => {
+    const { worker, emit } = createFakeWorker({ replyToStop: false });
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const firstPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
+    const firstAssertion =
+      expect(firstPromise).rejects.toBeInstanceOf(EngineTimeoutError);
+    const secondPromise = adapter.go({ movetime: 1000, timeoutMs: 2000 }); // queued
+
+    await vi.advanceTimersByTimeAsync(2000); // hard timeout: stop sent, worker ignores it
+    await vi.advanceTimersByTimeAsync(500); // grace deadline: first rejects, second starts
+    await firstAssertion;
+
+    emit("bestmove a2a3"); // the abandoned first search's bestmove, arriving late
+
+    let secondSettled = false;
+    secondPromise.finally(() => (secondSettled = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(secondSettled).toBe(false);
+
+    emit("bestmove e7e5");
+    await expect(secondPromise).resolves.toEqual({ bestMove: "e7e5" });
   });
 
   it("resets MultiPV to 1 when a later go() omits multipv", async () => {

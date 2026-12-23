@@ -64,6 +64,7 @@ export class EngineAdapter {
   private pendingGo: PendingGo | null = null;
   private readonly goQueue: QueuedGo[] = [];
   private disposed = false;
+  private deadlinedSearches = 0;
 
   constructor(private readonly createWorker: () => EngineWorker) {}
 
@@ -80,8 +81,7 @@ export class EngineAdapter {
       );
     return new Promise((resolve, reject) => {
       const timeoutHandle = setTimeout(() => {
-        this.pendingInit = null;
-        reject(
+        this.failInit(
           new EngineTimeoutError(
             "EngineAdapter.init() timed out waiting for readyok",
           ),
@@ -200,6 +200,7 @@ export class EngineAdapter {
       return;
     }
     const { lastPvMove } = this.pendingGo;
+    this.deadlinedSearches += 1;
     if (lastPvMove) {
       this.settleGoResolve({ bestMove: lastPvMove });
     } else {
@@ -223,10 +224,7 @@ export class EngineAdapter {
 
   private handleWorkerError(reason: Error): void {
     if (this.pendingInit) {
-      clearTimeout(this.pendingInit.timeoutHandle);
-      const { reject } = this.pendingInit;
-      this.pendingInit = null;
-      reject(reason);
+      this.failInit(reason);
     }
     if (this.pendingGo) {
       this.settleGoReject(reason);
@@ -237,6 +235,21 @@ export class EngineAdapter {
     this.goQueue.length = 0;
   }
 
+  private failInit(reason: Error): void {
+    if (!this.pendingInit) {
+      return;
+    }
+    clearTimeout(this.pendingInit.timeoutHandle);
+    const { reject } = this.pendingInit;
+    this.pendingInit = null;
+    if (this.worker) {
+      this.worker.onmessage = null;
+      this.worker.onerror = null;
+      this.worker.terminate();
+    }
+    this.worker = null;
+    reject(reason);
+  }
   private send(command: string): void {
     if (!this.worker) {
       throw new Error(
@@ -256,6 +269,13 @@ export class EngineAdapter {
       const { resolve } = this.pendingInit;
       this.pendingInit = null;
       resolve();
+      return;
+    }
+    if (this.deadlinedSearches > 0) {
+      // Late info/bestmove from an abandoned search: discard it; its bestmove clears one slot.
+      if (line.startsWith("bestmove")) {
+        this.deadlinedSearches -= 1;
+      }
       return;
     }
     if (line.startsWith("info ") && this.pendingGo) {
