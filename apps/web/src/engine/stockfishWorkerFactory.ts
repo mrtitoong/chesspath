@@ -1,3 +1,5 @@
+import type { EngineWorker } from "@chesspath/engine-adapter";
+
 export const STOCKFISH_JS_PATH = "/engine/stockfish-19-lite-single.js";
 export const STOCKFISH_WASM_PATH = "/engine/stockfish-19-lite-single.wasm";
 
@@ -32,10 +34,11 @@ export async function prefetchStockfishAssets(): Promise<void> {
 }
 
 /**
- * Worker factory for EngineAdapter (TDD §8, R-051 / PR #20): a DOM Worker
- * already satisfies EngineAdapter's structural EngineWorker shape, so no
- * adapter object is needed once that package exposes the type.
+ * Worker factory for EngineAdapter (TDD §8, R-051 / PR #20): a DOM Worker's
+ * runtime shape already satisfies EngineWorker (postMessage/terminate/
+ * onmessage/onerror); the cast is only needed because DOM's MessageEvent is
+ * wider than the structural event type EngineAdapter declares.
  */
-export function createStockfishWorker(): Worker {
-  return new Worker(STOCKFISH_JS_PATH);
+export function createStockfishWorker(): EngineWorker {
+  return new Worker(STOCKFISH_JS_PATH) as unknown as EngineWorker;
 }
