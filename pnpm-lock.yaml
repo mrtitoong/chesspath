@@ -45,6 +45,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@chesspath/engine-adapter':
+        specifier: workspace:*
+        version: link:../../packages/engine-adapter
       cm-chessboard:
         specifier: 8.15.8
         version: 8.15.8
