@@ -30,9 +30,19 @@ export type SquareTapResult =
   | { status: "rejected"; square: string }
   | WrongAttemptResult;
 
+// A stray/garbled tap coordinate outside a1-h8 isn't a real square.
+function isValidSquare(square: string): boolean {
+  const file = square.charCodeAt(0) - "a".charCodeAt(0);
+  const rank = Number(square[1]);
+  return (
+    file >= 0 && file <= 7 && Number.isInteger(rank) && rank >= 1 && rank <= 8
+  );
+}
+
 // Reads only the piece-placement field of a FEN (before the first space),
 // no need for chess-core here: this just answers "is this square occupied
-// right now", not whether a move is legal.
+// right now", not whether a move is legal. Caller already checked
+// isValidSquare before reaching here.
 function isSquareOccupied(fen: string, square: string): boolean {
   const file = square.charCodeAt(0) - "a".charCodeAt(0);
   const rank = Number(square[1]);
@@ -56,18 +66,22 @@ function isSquareOccupied(fen: string, square: string): boolean {
 // access, no rendering, no localized text (that's the caller's job, via the
 // exercise's own feedback/localization fields). Tapping the right square
 // says to show `placePiece` there. Tapping a square that already holds a
-// piece (per the exercise's own FEN) is an action that can't be carried
-// out — same principle as an illegal move elsewhere in the app — so it's
-// "rejected": no wrong attempt, no "sai" feedback (Khoa review on #24,
-// citing core-loop.md §4.3 and first-playable.md, Lan 21–22/12). Only a
-// wrong tap on an empty square counts as 1 wrong attempt, surfacing
-// whether that attempt has crossed the hint threshold
-// (docs/gdd/first-playable.md, core-loop.md §4.3).
+// piece, or an invalid/off-board square string, is an action that can't be
+// carried out — same principle as an illegal move elsewhere in the app — so
+// it's "rejected": no wrong attempt, no "sai" feedback (Khoa review on #24
+// and #30, citing core-loop.md §4.3 and first-playable.md, Lan 21–22/12,
+// 01/12, 23/12). Only a wrong tap on a square that's validly on the board
+// and empty-but-incorrect counts as 1 wrong attempt, surfacing whether that
+// attempt has crossed the hint threshold (docs/gdd/first-playable.md,
+// core-loop.md §4.3).
 export function evaluateSquareTap(
   exercise: PiecePlacementExercise,
   square: string,
   wrongAttemptsBefore: number,
 ): SquareTapResult {
+  if (!isValidSquare(square)) {
+    return { status: "rejected", square };
+  }
   if (exercise.correct.squares.includes(square)) {
     return { status: "correct", piece: exercise.placePiece, square };
   }

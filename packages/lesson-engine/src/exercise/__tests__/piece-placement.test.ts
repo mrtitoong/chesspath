@@ -85,6 +85,12 @@ describe("evaluateSquareTap against real l0-setup-02 placePiece exercises", () =
     },
   );
 
+  it("rejects an out-of-board square (bad rank) instead of counting a wrong attempt or throwing (core-loop.md §4.3)", () => {
+    const exercise = placementExercises[0];
+    const result = evaluateSquareTap(exercise, "e9", 0);
+    expect(result).toEqual({ status: "rejected", square: "e9" });
+  });
+
   it("makes the hint available once wrong attempts reach the exercise's own hintAfterWrongAttempts (data-driven, not hard-coded)", () => {
     const exercise = placementExercises[0];
     expect(exercise.hintAfterWrongAttempts).toBe(2);
