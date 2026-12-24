@@ -15,4 +15,17 @@ export default defineConfig({
       ],
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // C5/R-003: webContentLoader lazy-imports every data/content/level-*/**
+        // file individually; group them back by level so each level-N still
+        // costs one network fetch no matter how many of its files get touched.
+        manualChunks(id) {
+          const match = /\/data\/content\/(level-\d+)\//.exec(id);
+          if (match) return `content-${match[1]}`;
+        },
+      },
+    },
+  },
 });
