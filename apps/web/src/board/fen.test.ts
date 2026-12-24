@@ -1,5 +1,14 @@
 import { expect, it } from "vitest";
-import { placePieceOnFen } from "./fen";
+import { isValidFen, placePieceOnFen } from "./fen";
+
+it("isValidFen accepts a real 8-rank fen and rejects missing/malformed ones", () => {
+  expect(isValidFen("4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1")).toBe(true);
+  expect(isValidFen(undefined)).toBe(false);
+  expect(isValidFen("")).toBe(false);
+  expect(isValidFen("8/8/8/8/8/8/8")).toBe(false); // only 7 ranks
+  expect(isValidFen("8/8/8/8/8/8/8/zz")).toBe(false); // bad char
+  expect(isValidFen("8/8/8/8/8/8/8/9")).toBe(false); // rank sums to 9
+});
 
 // Fixture: l0-setup-02-ex1's fen + placePiece "K" on its correct square
 // "e1" must equal l0-setup-02-ex2's fen exactly (real authored content,

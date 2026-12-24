@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   evaluateSquareClick,
@@ -10,9 +10,10 @@ import {
   type Exercise,
 } from "@chesspath/lesson-engine";
 import { BoardView } from "../board/BoardView";
-import { placePieceOnFen } from "../board/fen";
+import { EMPTY_FEN, isValidFen, placePieceOnFen } from "../board/fen";
 import type { Square } from "../board/types";
 import { localize, type LocalizedText } from "../i18n/localize";
+import "./exercise.css";
 
 // Display-only content fields not modeled by lesson-engine's Exercise type.
 export interface DisplayExercise extends Exercise {
@@ -26,26 +27,28 @@ export interface DisplayExercise extends Exercise {
 type Phase = "pending" | "correct" | "wrong";
 
 // Connects click_square, true_false and placePiece (onSquareTap) to
-// BoardView (first-playable.md §2, core-loop.md §4.3, R-003/C5).
-export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
+// BoardView (first-playable.md §2, core-loop.md §4.3, R-003/C5). Callers
+// must remount on exercise change via key={exercise.id} (C5) -- this
+// component does not reset its own state when the exercise prop changes.
+export function ExerciseBoard({
+  exercise,
+  onCorrect,
+}: {
+  exercise: DisplayExercise;
+  onCorrect?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [hintAvailable, setHintAvailable] = useState(false);
   const [phase, setPhase] = useState<Phase>("pending");
   const [placedSquare, setPlacedSquare] = useState<Square | null>(null);
-
-  useEffect(() => {
-    setWrongAttempts(0);
-    setHintAvailable(false);
-    setPhase("pending");
-    setPlacedSquare(null);
-  }, [exercise.id]);
+  const hintRef = useRef<HTMLParagraphElement>(null);
 
   const isTrueFalse = isTrueFalseExercise(exercise);
   // Read before narrowing `exercise` below, which would widen this field.
   const trueFalseOptions = exercise.options;
-  const fen = exercise.fen ?? "";
+  const fen = isValidFen(exercise.fen) ? exercise.fen : EMPTY_FEN;
   const displayFen =
     placedSquare && isPiecePlacementExercise(exercise)
       ? placePieceOnFen(fen, placedSquare, exercise.placePiece)
@@ -60,6 +63,11 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
     setPhase("wrong");
   }
 
+  function markCorrect() {
+    setPhase("correct");
+    onCorrect?.();
+  }
+
   function handleSquareTap(square: Square) {
     if (phase === "correct") {
       return;
@@ -68,7 +76,7 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
       const result = evaluateSquareTap(exercise, square, wrongAttempts);
       if (result.status === "correct") {
         setPlacedSquare(square);
-        setPhase("correct");
+        markCorrect();
       } else if (result.status === "wrong") {
         registerWrongAttempt(result);
       }
@@ -78,7 +86,7 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
     if (isClickSquareExercise(exercise)) {
       const result = evaluateSquareClick(exercise, square, wrongAttempts);
       if (result.status === "correct") {
-        setPhase("correct");
+        markCorrect();
       } else {
         registerWrongAttempt(result);
       }
@@ -91,7 +99,7 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
     }
     const result = evaluateTrueFalseAnswer(exercise, answer, wrongAttempts);
     if (result.status === "correct") {
-      setPhase("correct");
+      markCorrect();
     } else {
       registerWrongAttempt(result);
     }
@@ -120,6 +128,7 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
         <div data-testid="true-false-options">
           <button
             type="button"
+            className="exercise-board__option-button"
             disabled={phase === "correct"}
             onClick={() => handleTrueFalseAnswer(true)}
           >
@@ -127,6 +136,7 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
           </button>
           <button
             type="button"
+            className="exercise-board__option-button"
             disabled={phase === "correct"}
             onClick={() => handleTrueFalseAnswer(false)}
           >
@@ -136,7 +146,22 @@ export function ExerciseBoard({ exercise }: { exercise: DisplayExercise }) {
       )}
       {feedbackText && <p data-testid="exercise-feedback">{feedbackText}</p>}
       {hintAvailable && phase !== "correct" && (
-        <p data-testid="exercise-hint">{hintText}</p>
+        <>
+          {/* Scrolls/focuses the hint into view -- mobile keeps it visible
+              right under the board already, but desktop's 40/60 split can
+              put it below the fold (first-playable.md §5.2). */}
+          <button
+            type="button"
+            data-testid="hint-button"
+            className="exercise-board__hint-button"
+            onClick={() => hintRef.current?.focus()}
+          >
+            {t("exercise.hint_button")}
+          </button>
+          <p ref={hintRef} tabIndex={-1} data-testid="exercise-hint">
+            {hintText}
+          </p>
+        </>
       )}
     </div>
   );

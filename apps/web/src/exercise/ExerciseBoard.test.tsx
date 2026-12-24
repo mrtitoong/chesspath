@@ -151,14 +151,41 @@ it("localizes via i18n.language: en when present, vi fallback when missing", asy
   );
 });
 
-it("resets wrong-attempt/hint/phase state when switching to a different exercise", () => {
-  const { rerender } = render(
-    <ExerciseBoard exercise={CLICK_SQUARE_EXERCISE} />,
-  );
+it("remounting via key={exercise.id} resets wrong-attempt/hint/phase state (C5: caller owns the reset)", () => {
+  function Wrapper({ exercise }: { exercise: DisplayExercise }) {
+    return <ExerciseBoard key={exercise.id} exercise={exercise} />;
+  }
+  const { rerender } = render(<Wrapper exercise={CLICK_SQUARE_EXERCISE} />);
   tap("a1");
   tap("a1");
   expect(screen.getByTestId("exercise-hint")).not.toBeNull();
-  rerender(<ExerciseBoard exercise={PLACE_PIECE_EXERCISE} />);
+  rerender(<Wrapper exercise={PLACE_PIECE_EXERCISE} />);
   expect(screen.getByTestId("exercise-board").dataset.phase).toBe("pending");
   expect(screen.queryByTestId("exercise-hint")).toBeNull();
+});
+
+it("calls onCorrect when the exercise is answered correctly", () => {
+  const onCorrect = vi.fn();
+  render(
+    <ExerciseBoard exercise={CLICK_SQUARE_EXERCISE} onCorrect={onCorrect} />,
+  );
+  tap("e4");
+  expect(onCorrect).toHaveBeenCalledOnce();
+});
+
+it("falls back to an empty board fen when exercise.fen is missing or malformed", () => {
+  render(
+    <ExerciseBoard exercise={{ ...CLICK_SQUARE_EXERCISE, fen: "bogus" }} />,
+  );
+  expect(latestBoardProps().fen).toBe("8/8/8/8/8/8/8/8");
+});
+
+it("the hint button only appears at the wrong-attempt threshold and focuses the hint", () => {
+  render(<ExerciseBoard exercise={CLICK_SQUARE_EXERCISE} />);
+  tap("a1");
+  expect(screen.queryByTestId("hint-button")).toBeNull();
+  tap("a1");
+  const hintButton = screen.getByTestId("hint-button");
+  fireEvent.click(hintButton);
+  expect(document.activeElement).toBe(screen.getByTestId("exercise-hint"));
 });
