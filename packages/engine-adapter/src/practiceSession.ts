@@ -5,7 +5,7 @@ import {
   type Game,
   type InvalidMoveError,
 } from "@chesspath/chess-core";
-import { EngineAdapter, type EngineWorker } from "./index";
+import { EngineAdapter, type EngineWorker, type GoResult } from "./index";
 import {
   moveSeed,
   selectWeakenedMove,
@@ -39,9 +39,36 @@ export interface PracticeResult {
   reason: PracticeEndReason;
 }
 
+/** Rejected by practice-session turn/state rules (not a chess rule - see InvalidMoveError for that). */
+export interface PracticeTurnError {
+  kind: "ai-thinking" | "not-your-turn";
+  reason: string;
+}
+
 export type PracticeMoveOutcome =
   | { ok: true; fen: string; result: PracticeResult | null }
-  | { ok: false; error: InvalidMoveError };
+  | { ok: false; error: InvalidMoveError | PracticeTurnError };
+
+/** i18n key placeholder (no locales translation.json entries yet - Nam's C11 UI adds the display text). */
+export type PracticeEngineErrorCode =
+  | "practice.engine.searchFailed"
+  | "practice.engine.noMove"
+  | "practice.engine.illegalMove";
+
+/**
+ * Thrown (not returned as {ok:false}) for genuine engine-side failures during playAiMove()/
+ * retryAiMove() (PR #39 review, Khoa). Always recoverable by calling retryAiMove() again - never
+ * leaves the session softlocked on the AI's turn.
+ */
+export class PracticeEngineError extends Error {
+  constructor(
+    public readonly code: PracticeEngineErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "PracticeEngineError";
+  }
+}
 
 export interface PracticeSessionOptions {
   /** Defaults to the standard start position. */
@@ -63,6 +90,9 @@ export interface PracticeSessionOptions {
 // player CLAIM at that threshold and auto-draws only at 5-fold/75 moves.
 // Reimplemented here (not exported from chess-core) since the two policies
 // intentionally differ and chess-core's are tournament-specific.
+//
+// chess.js 1.x FEN: fields [0..3] (board, side, castling, en passant) fully
+// determine position equality for repetition (PR #39 review, Khoa).
 function positionKey(fen: string): string {
   return fen.split(" ").slice(0, 4).join(" ");
 }
@@ -84,10 +114,12 @@ function halfmoveClock(fen: string): number {
 export class PracticeSession {
   private readonly adapter: EngineAdapter;
   private readonly learnerColor: "w" | "b";
-  private readonly gameSeed: number;
+  /** QA replay (PR #39 review, Khoa): same gameSeed reproduces the same AI moves. */
+  readonly gameSeed: number;
   private game: Game;
   private result: PracticeResult | null = null;
   private aiPlyCount = 0;
+  private aiThinking = false;
   private readonly positionCounts = new Map<string, number>();
 
   constructor(
@@ -126,15 +158,39 @@ export class PracticeSession {
   async start(initTimeoutMs: number): Promise<PracticeMoveOutcome> {
     await this.adapter.init(initTimeoutMs);
     this.adapter.setPosition(this.game.fen);
+    console.debug(`[R-009 practice] gameSeed=${this.gameSeed}`);
     if (this.learnerColor === "b" && !this.result) {
       await this.playAiMove();
     }
     return { ok: true, fen: this.game.fen, result: this.result };
   }
 
+  /**
+   * PR #39 review, Khoa: rejected with {ok:false} (not thrown) while the AI is
+   * still searching, or when it is not the learner's turn - two overlapping
+   * calls can no longer apply both sides' moves out of order.
+   */
   async playLearnerMove(uci: string): Promise<PracticeMoveOutcome> {
     if (this.result) {
       throw new Error("PracticeSession: game already ended");
+    }
+    if (this.aiThinking) {
+      return {
+        ok: false,
+        error: {
+          kind: "ai-thinking",
+          reason: "cannot play a learner move while the AI is still thinking",
+        },
+      };
+    }
+    if (this.game.turn !== this.learnerColor) {
+      return {
+        ok: false,
+        error: {
+          kind: "not-your-turn",
+          reason: "it is not the learner's turn",
+        },
+      };
     }
     const applied = applyUci(this.game, uci);
     if (!applied.ok) {
@@ -149,6 +205,19 @@ export class PracticeSession {
     if (!this.result) {
       await this.playAiMove();
     }
+    return { ok: true, fen: this.game.fen, result: this.result };
+  }
+
+  /**
+   * Re-triggers the AI's move after playAiMove()/retryAiMove() threw a
+   * PracticeEngineError (PR #39 review, Khoa: must never softlock on the
+   * AI's turn).
+   */
+  async retryAiMove(): Promise<PracticeMoveOutcome> {
+    if (this.result) {
+      throw new Error("PracticeSession: game already ended");
+    }
+    await this.playAiMove();
     return { ok: true, fen: this.game.fen, result: this.result };
   }
 
@@ -168,6 +237,7 @@ export class PracticeSession {
         "PracticeSession: this AI level never accepts a draw offer and no decline behavior is specified yet",
       );
     }
+    this.stopAiSearch();
     this.finish({ outcome: "draw", reason: "draw-offer" });
     return this.result!;
   }
@@ -177,6 +247,7 @@ export class PracticeSession {
     if (this.result) {
       throw new Error("PracticeSession: game already ended");
     }
+    this.stopAiSearch();
     this.finish({ outcome: "loss", reason: "resignation" });
     return this.result!;
   }
@@ -185,36 +256,66 @@ export class PracticeSession {
     this.adapter.dispose();
   }
 
+  /** PR #39 review, Khoa: resign()/offerDraw() mid-search must try to cancel the live engine search. */
+  private stopAiSearch(): void {
+    if (this.aiThinking) {
+      this.adapter.stop();
+    }
+  }
+
   private async playAiMove(): Promise<void> {
     const seed = moveSeed(this.gameSeed, this.aiPlyCount);
-    this.aiPlyCount += 1;
+    this.aiThinking = true;
     const startedAt = Date.now();
-    const goResult = await this.adapter.go({
-      depth: this.aiLevel.weakened.depth,
-      multipv: this.aiLevel.weakened.multiPv,
-      timeoutMs: this.aiLevel.timeoutMs,
-    });
+    let goResult: GoResult;
+    try {
+      goResult = await this.adapter.go({
+        depth: this.aiLevel.weakened.depth,
+        multipv: this.aiLevel.weakened.multiPv,
+        timeoutMs: this.aiLevel.timeoutMs,
+      });
+    } catch (error) {
+      if (this.result) {
+        // resign()/offerDraw() already settled the game while this search was in flight: discard.
+        return;
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      throw new PracticeEngineError(
+        "practice.engine.searchFailed",
+        `PracticeSession: engine search failed (${message})`,
+      );
+    } finally {
+      this.aiThinking = false;
+    }
+    if (this.result) {
+      // resign()/offerDraw() already settled the game while this search was in flight: discard.
+      return;
+    }
     const elapsedMs = Date.now() - startedAt;
+    let uci: string;
+    if (goResult.multipv && goResult.multipv.length > 0) {
+      uci = selectWeakenedMove(goResult.multipv, this.aiLevel.weakened, seed);
+    } else if (goResult.bestMove) {
+      // TDD §8: no "info ... pv" lines but a bestmove was still returned - play it rather than softlock.
+      uci = goResult.bestMove;
+    } else {
+      throw new PracticeEngineError(
+        "practice.engine.noMove",
+        "PracticeSession: engine returned no bestmove and no MultiPV candidates",
+      );
+    }
+    const applied = applyUci(this.game, uci);
+    if (!applied.ok) {
+      throw new PracticeEngineError(
+        "practice.engine.illegalMove",
+        `PracticeSession: engine returned an illegal move (${uci}): ${applied.error.reason}`,
+      );
+    }
+    this.aiPlyCount += 1;
     // GWT-R009-02/B2: dev-console timing log, not user-facing text.
     console.debug(
       `[R-009 practice] AI move ply=${this.aiPlyCount} elapsedMs=${elapsedMs}`,
     );
-    if (!goResult.multipv || goResult.multipv.length === 0) {
-      throw new Error(
-        "PracticeSession: engine returned no MultiPV candidates to select from",
-      );
-    }
-    const uci = selectWeakenedMove(
-      goResult.multipv,
-      this.aiLevel.weakened,
-      seed,
-    );
-    const applied = applyUci(this.game, uci);
-    if (!applied.ok) {
-      throw new Error(
-        `PracticeSession: engine returned an illegal move (${uci}): ${applied.error.reason}`,
-      );
-    }
     this.game = applied.game;
     this.adapter.setPosition(this.game.fen);
     this.bumpPosition();
@@ -232,6 +333,10 @@ export class PracticeSession {
 
   /** moverOutcomeOnMate: the PracticeOutcome when the side that just moved delivers checkmate. */
   private checkRuleEnd(moverOutcomeOnMate: PracticeOutcome): void {
+    if (this.result) {
+      // resign()/offerDraw() may have settled the game already (PR #39 review, Khoa).
+      return;
+    }
     const ruleStatus = status(this.game);
     if (ruleStatus === "checkmate") {
       this.finish({ outcome: moverOutcomeOnMate, reason: "checkmate" });
@@ -256,6 +361,10 @@ export class PracticeSession {
   }
 
   private finish(result: PracticeResult): void {
+    if (this.result) {
+      // Never overwrite an already-settled result (PR #39 review, Khoa).
+      return;
+    }
     this.result = result;
   }
 }

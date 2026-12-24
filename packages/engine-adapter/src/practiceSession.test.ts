@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EngineWorker } from "./index";
 import {
+  PracticeEngineError,
   PracticeSession,
   type AiLevelConfig,
   type PracticeMoveOutcome,
@@ -98,6 +99,154 @@ function createConstantMultiPvWorkerFactory(): () => EngineWorker {
     return worker;
   };
 }
+
+/**
+ * Fake engine whose "go " calls do NOT answer synchronously: the test calls
+ * respond() later to simulate a delayed engine reply, so it can inspect
+ * session state (busy flag, result) while a search is still pending (PR #39
+ * review, Khoa's probe worker).
+ */
+function createControllableWorkerFactory(): {
+  createWorker: () => EngineWorker;
+  respond: (infoLines: string[], bestmove: string) => void;
+  stopCount: { value: number };
+} {
+  let worker: EngineWorker;
+  const stopCount = { value: 0 };
+  const createWorker = (): EngineWorker => {
+    worker = {
+      postMessage: (command: string) => {
+        if (command === "uci") {
+          worker.onmessage?.({ data: "uciok" });
+        } else if (command === "isready") {
+          worker.onmessage?.({ data: "readyok" });
+        } else if (command === "stop") {
+          stopCount.value += 1;
+        }
+        // "setoption"/"go "/"position" are intentionally left unanswered until respond() is called.
+      },
+      terminate: () => {},
+      onmessage: null,
+      onerror: null,
+    };
+    return worker;
+  };
+  const respond = (infoLines: string[], bestmove: string): void => {
+    for (const line of infoLines) {
+      worker.onmessage?.({ data: line });
+    }
+    worker.onmessage?.({ data: `bestmove ${bestmove}` });
+  };
+  return { createWorker, respond, stopCount };
+}
+
+describe("PracticeSession guards against overlapping moves while the AI is thinking (PR #39 review, Khoa)", () => {
+  it("rejects an overlapping playLearnerMove() call while the AI is thinking, instead of applying it out of turn", async () => {
+    const { createWorker, respond } = createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    const overlapping = await session.playLearnerMove("e7e5");
+
+    expect(overlapping).toEqual({
+      ok: false,
+      error: { kind: "ai-thinking", reason: expect.any(String) },
+    });
+
+    respond(["info depth 1 multipv 1 score cp 0 pv g8f6"], "g8f6");
+    const outcome = expectApplied(await firstMove);
+
+    // e7e5 was never applied: all 8 black pawns are still on their starting squares.
+    expect(outcome.fen).toContain("pppppppp");
+    expect(outcome.fen.split(" ")[1]).toBe("w");
+    session.dispose();
+  });
+});
+
+describe("PracticeSession resign()/offerDraw() while the AI is thinking (PR #39 review, Khoa)", () => {
+  it("resign() stops the search, and the AI's late reply never overwrites the resignation", async () => {
+    const { createWorker, respond, stopCount } =
+      createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    const result = session.resign();
+
+    expect(result).toEqual({ outcome: "loss", reason: "resignation" });
+    expect(stopCount.value).toBe(1);
+
+    // Deliberately bogus (no pawn left to promote): proves the reply is
+    // discarded before ever reaching applyUci(), not merely harmless.
+    respond(["info depth 1 multipv 1 score cp -999 pv e7e8q"], "e7e8q");
+    const outcome = expectApplied(await firstMove);
+
+    expect(outcome.result).toEqual({ outcome: "loss", reason: "resignation" });
+    expect(session.getResult()).toEqual({
+      outcome: "loss",
+      reason: "resignation",
+    });
+    session.dispose();
+  });
+
+  it("offerDraw() stops the search, and the AI's late reply never overwrites the draw", async () => {
+    const { createWorker, respond, stopCount } =
+      createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    const result = session.offerDraw();
+
+    expect(result).toEqual({ outcome: "draw", reason: "draw-offer" });
+    expect(stopCount.value).toBe(1);
+
+    respond(["info depth 1 multipv 1 score cp 0 pv g8f6"], "g8f6");
+    const outcome = expectApplied(await firstMove);
+
+    expect(outcome.result).toEqual({ outcome: "draw", reason: "draw-offer" });
+    session.dispose();
+  });
+});
+
+describe("PracticeSession.playAiMove bestmove fallback / engine failure (PR #39 review, Khoa, TDD §8)", () => {
+  it("plays the engine's bestmove when no MultiPV info lines were seen, instead of softlocking", async () => {
+    const { createWorker, respond } = createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    respond([], "g8f6");
+    const outcome = expectApplied(await firstMove);
+
+    expect(outcome.fen.split(" ")[1]).toBe("w");
+    expect(outcome.result).toBeNull();
+    session.dispose();
+  });
+
+  it("throws a PracticeEngineError (code practice.engine.noMove) when there is neither a bestmove nor MultiPV, and retryAiMove() recovers without softlocking", async () => {
+    const { createWorker, respond } = createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    respond([], "(none)");
+
+    await expect(firstMove).rejects.toBeInstanceOf(PracticeEngineError);
+    await expect(firstMove).rejects.toMatchObject({
+      code: "practice.engine.noMove",
+    });
+    expect(session.getResult()).toBeNull();
+
+    const retry = session.retryAiMove();
+    respond(["info depth 1 multipv 1 score cp 0 pv g8f6"], "g8f6");
+    const outcome = expectApplied(await retry);
+
+    expect(outcome.fen.split(" ")[1]).toBe("w");
+    session.dispose();
+  });
+});
 
 describe("PracticeSession rule-based draw (GWT-R009-05, D4/ADR-003 'ván thường')", () => {
   it("auto-declares a draw by threefold repetition, without the learner claiming it", async () => {
@@ -265,9 +414,27 @@ describe("PracticeSession AI move timing (GWT-R009-02, dev console for B2)", () 
 
     await session.start(1000);
 
+    // calls[0] is start()'s own gameSeed log (PR #39 review, Khoa); the AI move log follows it.
+    expect(debugSpy).toHaveBeenCalledTimes(2);
+    expect(debugSpy.mock.calls[1]?.[0]).toMatch(/ply=1/);
+    expect(debugSpy.mock.calls[1]?.[0]).toMatch(/elapsedMs=\d+/);
+    debugSpy.mockRestore();
+    session.dispose();
+  });
+
+  it("logs the gameSeed once at start(), and exposes it via the public gameSeed field", async () => {
+    const debugSpy = vi.spyOn(console, "debug").mockImplementation(() => {});
+    const session = new PracticeSession(
+      createScriptedWorkerFactory([]),
+      AI_LEVEL,
+      { gameSeed: 4242 },
+    );
+
+    await session.start(1000);
+
+    expect(session.gameSeed).toBe(4242);
     expect(debugSpy).toHaveBeenCalledTimes(1);
-    expect(debugSpy.mock.calls[0]?.[0]).toMatch(/ply=1/);
-    expect(debugSpy.mock.calls[0]?.[0]).toMatch(/elapsedMs=\d+/);
+    expect(debugSpy.mock.calls[0]?.[0]).toMatch(/gameSeed=4242/);
     debugSpy.mockRestore();
     session.dispose();
   });
