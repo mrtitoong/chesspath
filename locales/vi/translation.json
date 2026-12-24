@@ -17,7 +17,10 @@
     "header": {
       "back": "← Lộ trình",
       "title": "Bài {{n}}/3: {{lessonName}}"
-    }
+    },
+    "start_button": "Bắt đầu",
+    "done_message": "Bạn đã hoàn thành bài học này!",
+    "loading": "Đang tải bài học..."
   },
   "exercise": {
     "hint_button": "Gợi ý",

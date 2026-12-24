@@ -1,21 +1,58 @@
-import { ExerciseScreen } from "./exercise/ExerciseScreen";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  ContentNotFoundError,
+  type ResolvedLesson,
+} from "@chesspath/lesson-engine";
 import type { DisplayExercise } from "./exercise/ExerciseBoard";
-import ex1 from "../../../data/content/level-0/exercises/l0-board-01-ex1.json";
-import ex2 from "../../../data/content/level-0/exercises/l0-board-01-ex2.json";
-import ex3 from "../../../data/content/level-0/exercises/l0-board-01-ex3.json";
-import ex4 from "../../../data/content/level-0/exercises/l0-board-01-ex4.json";
-import ex5 from "../../../data/content/level-0/exercises/l0-board-01-ex5.json";
-import ex6 from "../../../data/content/level-0/exercises/l0-board-01-ex6.json";
+import { LessonFlow, type ExplanationBlock } from "./lesson/LessonFlow";
+import { createWebContentLoader } from "./content/webContentLoader";
 
-// Temporary: ContentSource/loadLesson(id) for the browser is Tuấn's work
-// in progress (preprod-backlog.md C5); until it lands, wire a real lesson's
-// exercises in directly so this mounts something more than a placeholder.
-const exercises = [ex1, ex2, ex3, ex4, ex5, ex6] as DisplayExercise[];
+const LESSON_ID = "l0-board-01";
 
 export default function App() {
+  const { t } = useTranslation();
+  const [lesson, setLesson] = useState<ResolvedLesson | null>(null);
+  const [error, setError] = useState<ContentNotFoundError | null>(null);
+
+  useEffect(() => {
+    createWebContentLoader()
+      .loadLesson(LESSON_ID)
+      .then(setLesson)
+      .catch((e: unknown) => {
+        if (e instanceof ContentNotFoundError) setError(e);
+        else throw e;
+      });
+  }, []);
+
+  if (error) {
+    return (
+      <div id="app">
+        <p data-testid="lesson-load-error">{t(error.messageKey)}</p>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <div id="app">
+        <p data-testid="lesson-loading">{t("lesson.loading")}</p>
+      </div>
+    );
+  }
+
   return (
     <div id="app">
-      <ExerciseScreen exercises={exercises} />
+      <LessonFlow
+        lessonId={lesson.id as string}
+        explanation={lesson.explanation as ExplanationBlock[]}
+        exercises={lesson.exercises as DisplayExercise[]}
+        test={
+          lesson.test && {
+            exercises: lesson.test.exercises as DisplayExercise[],
+          }
+        }
+      />
     </div>
   );
 }

@@ -15,7 +15,8 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
 };
 
-export function startStaticServer(rootDir, port) {
+export function startStaticServer(rootDirInput, port) {
+  const rootDir = path.resolve(rootDirInput);
   const server = createServer((req, res) => {
     const urlPath = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname,

@@ -80,6 +80,9 @@ jobs:
       - name: Tap-target check (R-054, 360px squares >=44px, no horizontal scroll)
         run: pnpm run tap-target-check
 
+      - name: Lesson-reload check (R-002/R-003, TDD §5, guest progress ACs)
+        run: pnpm run lesson-reload-check
+
       - name: PR size (ADR-009, warn only)
         if: github.event_name == 'pull_request'
         run: node tools/ci/pr-size.mjs "${{ github.event.pull_request.base.sha }}"
