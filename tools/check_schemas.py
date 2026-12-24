@@ -85,6 +85,11 @@ neg("tiebreak-config", lambda d: d.update(tournamentType="round-robin"), "BH in 
 neg("tiebreak-config", lambda d: d["tieBreaks"].append({"code": "ARO"}), "code outside R-042 / >5 items")
 neg("tiebreak-config", lambda d: d["tieBreaks"][2].update(cut=1), "cut on DE")
 neg("tiebreak-config", lambda d: d["regulation"].update(appliedFrom="2024-08-01"), "old C.07 version")
+# AI level config, mức 1 (R-020, R-009, GWT-R009-07)
+neg("ai-level", lambda d: d.update(tier="limitStrength"), "tier != weakened (B3b, not built yet)")
+neg("ai-level", lambda d: d["weakened"].update(multiPv=2), "MultiPV < 4 (TDD §4.3)")
+neg("ai-level", lambda d: d["weakened"].update(blunderProbability=1.5), "blunderProbability > 1")
+neg("ai-level", lambda d: d.pop("alwaysAcceptDraw"), "missing alwaysAcceptDraw (GWT-R009-07)")
 # authored content (C12 and later); folder name selects the schema
 CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise", "puzzles": "puzzle"}
 content_root = root / "data/content"
@@ -111,6 +116,30 @@ if content_root.is_dir():
                 where = "/".join(map(str, e.absolute_path)) or "<root>"
                 print(f"CONTENT {rel}: FAIL {where}: {e.message}")
     print(f"CONTENT checked {checked} file(s)")
+
+# data/ai-levels.json is the real, deployed array (not an .example.json) - PR #34 review
+# (Khoa) requires validating every element against ai-level.schema.json and rejecting
+# duplicate ids, same as content under data/content/ above.
+ai_levels_path = root / "data/ai-levels.json"
+if ai_levels_path.is_file():
+    levels = json.loads(ai_levels_path.read_text(encoding="utf-8"))
+    seen_ids = set()
+    for i, level in enumerate(levels):
+        errs = sorted(
+            validator("ai-level").iter_errors(level),
+            key=lambda e: list(e.absolute_path),
+        )
+        if errs:
+            fails += 1
+            for e in errs:
+                where = "/".join(map(str, e.absolute_path)) or "<root>"
+                print(f"AI-LEVELS [{i}]: FAIL {where}: {e.message}")
+        level_id = level.get("id")
+        if level_id in seen_ids:
+            fails += 1
+            print(f"AI-LEVELS [{i}]: FAIL duplicate id '{level_id}'")
+        seen_ids.add(level_id)
+    print(f"AI-LEVELS checked {len(levels)} entries")
 
 print("RESULT:", "PASS" if fails == 0 else f"{fails} FAIL")
 sys.exit(1 if fails else 0)
