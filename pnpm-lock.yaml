@@ -48,6 +48,9 @@ importers:
       '@chesspath/engine-adapter':
         specifier: workspace:*
         version: link:../../packages/engine-adapter
+      '@chesspath/lesson-engine':
+        specifier: workspace:*
+        version: link:../../packages/lesson-engine
       cm-chessboard:
         specifier: 8.15.8
         version: 8.15.8
