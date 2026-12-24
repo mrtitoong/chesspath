@@ -65,4 +65,23 @@ describe("createWebContentLoader (C5/R-003)", () => {
       },
     );
   });
+
+  // PR #35 review (Khoa): lessons and exercises are globbed separately now,
+  // so an id of the wrong kind must reject instead of silently returning the
+  // wrong shape (loadLesson used to accept an exercise id and vice versa).
+  it("rejects loadExercise() given a lesson id", async () => {
+    const loader = createWebContentLoader();
+    await expect(loader.loadExercise("l0-board-01")).rejects.toMatchObject({
+      kind: "exercise",
+      id: "l0-board-01",
+    });
+  });
+
+  it("rejects loadLesson() given an exercise id", async () => {
+    const loader = createWebContentLoader();
+    await expect(loader.loadLesson("l0-board-01-ex1")).rejects.toMatchObject({
+      kind: "lesson",
+      id: "l0-board-01-ex1",
+    });
+  });
 });
