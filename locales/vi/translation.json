@@ -25,7 +25,8 @@
     "feedback": {
       "generic_wrong": "Chưa đúng, thử lại nhé!"
     },
-    "next_button": "Tiếp"
+    "next_button": "Tiếp",
+    "empty_state": "Chưa có bài tập nào ở đây."
   },
   "quiz": {
     "title": "Bài kiểm tra — Cấp 0 (bản thử)",

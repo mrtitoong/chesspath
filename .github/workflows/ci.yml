@@ -77,6 +77,9 @@ jobs:
       - name: Smoke test (TDD §14, headless Chromium)
         run: pnpm run smoke:selftest && pnpm run smoke
 
+      - name: Tap-target check (R-054, 360px squares >=44px, no horizontal scroll)
+        run: pnpm run tap-target-check
+
       - name: PR size (ADR-009, warn only)
         if: github.event_name == 'pull_request'
         run: node tools/ci/pr-size.mjs "${{ github.event.pull_request.base.sha }}"

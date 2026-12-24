@@ -19,6 +19,14 @@ export function ExerciseScreen({
   const exercise = exercises[index];
   const isLast = index === exercises.length - 1;
 
+  if (!exercise) {
+    return (
+      <div className="exercise-screen">
+        <p data-testid="exercise-empty-state">{t("exercise.empty_state")}</p>
+      </div>
+    );
+  }
+
   function handleNext() {
     if (isLast) {
       onComplete?.();
