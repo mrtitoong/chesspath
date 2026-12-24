@@ -4,9 +4,21 @@
 // click_square, true_false, place) and this package only needs to resolve
 // ids, not interpret exercise semantics.
 
+// data/schemas/level.schema.json's `checkpoints[]` (GWT-FP-03/04, R-004).
+export interface Checkpoint {
+  id: string;
+  afterLessonIds: string[];
+  exerciseIds: string[];
+  passPercent: number;
+  hintsAllowed?: boolean;
+  onPass: "unlock-next-level" | "show-message";
+  [key: string]: unknown;
+}
+
 export interface Level {
   id: string;
   lessonIds: string[];
+  checkpoints?: Checkpoint[];
   [key: string]: unknown;
 }
 

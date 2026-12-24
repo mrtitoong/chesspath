@@ -7,6 +7,7 @@ export type { ContentLoader } from "./loader";
 export { createAsyncContentLoader } from "./async-loader";
 export type { AsyncContentLoader } from "./async-loader";
 export type {
+  Checkpoint,
   Exercise,
   Lesson,
   LessonTest,
