@@ -21,6 +21,7 @@
   },
   "exercise": {
     "hint_button": "Gợi ý",
+    "progress_label": "{{current}}/{{total}}",
     "feedback": {
       "generic_wrong": "Chưa đúng, thử lại nhé!"
     },
