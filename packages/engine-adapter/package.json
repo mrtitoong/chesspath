@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "dependencies": {
+    "@chesspath/chess-core": "workspace:*"
+  },
   "scripts": {
     "build": "tsc -b"
   }

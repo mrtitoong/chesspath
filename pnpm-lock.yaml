@@ -105,7 +105,11 @@ importers:
 
   packages/content-schema: {}
 
-  packages/engine-adapter: {}
+  packages/engine-adapter:
+    dependencies:
+      '@chesspath/chess-core':
+        specifier: workspace:*
+        version: link:../chess-core
 
   packages/lesson-engine: {}
 
