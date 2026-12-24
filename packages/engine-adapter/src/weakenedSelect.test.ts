@@ -97,7 +97,10 @@ describe("selectWeakenedMove (B3a, pure selector)", () => {
   // centipawn), softmax must give every top-3 candidate a real chance, not just
   // rank 1 - across >=1000 seeds, with blunderProbability=0 so only softmax acts.
   it("gives ranks 1-3 a real (non-degenerate) share of selections over 1000 seeds, with rank 1 still most frequent", () => {
-    const noBlunder: WeakenedLevelConfig = { ...LEVEL_1, blunderProbability: 0 };
+    const noBlunder: WeakenedLevelConfig = {
+      ...LEVEL_1,
+      blunderProbability: 0,
+    };
     const counts = new Map<string, number>();
     const trials = 1000;
     for (let seed = 0; seed < trials; seed += 1) {
