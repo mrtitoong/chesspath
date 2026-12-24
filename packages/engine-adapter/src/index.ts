@@ -28,6 +28,9 @@ export interface GoResult {
   bestMove: string | null;
 }
 
+/** Grace period after timeoutMs before settleGoOnDeadline() gives up on a late bestmove following stop(). */
+export const GO_DEADLINE_GRACE_MS = 500;
+
 interface PendingInit {
   resolve: () => void;
   reject: (reason: Error) => void;
@@ -38,7 +41,7 @@ interface PendingGo {
   resolve: (result: GoResult) => void;
   reject: (reason: Error) => void;
   timeoutHandle: ReturnType<typeof setTimeout>;
-  /** Grace deadline (timeoutMs + 500ms): if no bestmove even after stop, settle from lastPvMove or time out. */
+  /** Grace deadline (timeoutMs + GO_DEADLINE_GRACE_MS): if no bestmove even after stop, settle from lastPvMove or time out. */
   deadlineHandle: ReturnType<typeof setTimeout>;
   lastPvMove: string | null;
 }
@@ -92,6 +95,7 @@ export class EngineAdapter {
     });
   }
 
+  /** Sends immediately, even while a go() is in flight or queued — it does not wait its turn like go() does. Call stop() (or wait for the current go() to settle) first if the position must not change mid-search. */
   setPosition(fen: string, moves: string[] = []): void {
     const movesSuffix = moves.length > 0 ? ` moves ${moves.join(" ")}` : "";
     this.send(`position fen ${fen}${movesSuffix}`);
@@ -159,7 +163,7 @@ export class EngineAdapter {
     }, options.timeoutMs);
     const deadlineHandle = setTimeout(() => {
       this.settleGoOnDeadline();
-    }, options.timeoutMs + 500);
+    }, options.timeoutMs + GO_DEADLINE_GRACE_MS);
     this.pendingGo = {
       resolve,
       reject,
@@ -250,6 +254,7 @@ export class EngineAdapter {
     this.worker = null;
     reject(reason);
   }
+
   private send(command: string): void {
     if (!this.worker) {
       throw new Error(
