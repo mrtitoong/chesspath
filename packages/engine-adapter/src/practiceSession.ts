@@ -211,11 +211,31 @@ export class PracticeSession {
   /**
    * Re-triggers the AI's move after playAiMove()/retryAiMove() threw a
    * PracticeEngineError (PR #39 review, Khoa: must never softlock on the
-   * AI's turn).
+   * AI's turn). Guarded the same way as playLearnerMove(): rejected with
+   * {ok:false} (not thrown) while a search is already in flight, or when it
+   * is actually the learner's turn to move (PR #39 re-review, Khoa probes D/E).
    */
   async retryAiMove(): Promise<PracticeMoveOutcome> {
     if (this.result) {
       throw new Error("PracticeSession: game already ended");
+    }
+    if (this.aiThinking) {
+      return {
+        ok: false,
+        error: {
+          kind: "ai-thinking",
+          reason: "the AI is already searching for a move",
+        },
+      };
+    }
+    if (this.game.turn === this.learnerColor) {
+      return {
+        ok: false,
+        error: {
+          kind: "not-your-turn",
+          reason: "it is the learner's turn, not the AI's",
+        },
+      };
     }
     await this.playAiMove();
     return { ok: true, fen: this.game.fen, result: this.result };
@@ -306,6 +326,11 @@ export class PracticeSession {
     }
     const applied = applyUci(this.game, uci);
     if (!applied.ok) {
+      // Re-assert the current position (PR #39 re-review, Khoa): the illegal
+      // candidate came from moveSeed(gameSeed, aiPlyCount), which is not
+      // incremented on failure, so without this the next retryAiMove() would
+      // otherwise risk the same engine reply producing the same bad candidate.
+      this.adapter.setPosition(this.game.fen);
       throw new PracticeEngineError(
         "practice.engine.illegalMove",
         `PracticeSession: engine returned an illegal move (${uci}): ${applied.error.reason}`,

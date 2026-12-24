@@ -110,9 +110,11 @@ function createControllableWorkerFactory(): {
   createWorker: () => EngineWorker;
   respond: (infoLines: string[], bestmove: string) => void;
   stopCount: { value: number };
+  goCount: { value: number };
 } {
   let worker: EngineWorker;
   const stopCount = { value: 0 };
+  const goCount = { value: 0 };
   const createWorker = (): EngineWorker => {
     worker = {
       postMessage: (command: string) => {
@@ -122,6 +124,8 @@ function createControllableWorkerFactory(): {
           worker.onmessage?.({ data: "readyok" });
         } else if (command === "stop") {
           stopCount.value += 1;
+        } else if (command.startsWith("go ")) {
+          goCount.value += 1;
         }
         // "setoption"/"go "/"position" are intentionally left unanswered until respond() is called.
       },
@@ -137,7 +141,7 @@ function createControllableWorkerFactory(): {
     }
     worker.onmessage?.({ data: `bestmove ${bestmove}` });
   };
-  return { createWorker, respond, stopCount };
+  return { createWorker, respond, stopCount, goCount };
 }
 
 describe("PracticeSession guards against overlapping moves while the AI is thinking (PR #39 review, Khoa)", () => {
@@ -244,6 +248,61 @@ describe("PracticeSession.playAiMove bestmove fallback / engine failure (PR #39 
     const outcome = expectApplied(await retry);
 
     expect(outcome.fen.split(" ")[1]).toBe("w");
+    session.dispose();
+  });
+});
+
+describe("PracticeSession.retryAiMove guards (PR #39 re-review, Khoa probes D/E)", () => {
+  it("probe D: rejects retryAiMove() while it is actually the learner's turn, instead of playing an AI move for the wrong side", async () => {
+    const tracker = { alive: 0 };
+    const session = new PracticeSession(
+      createScriptedWorkerFactory([], tracker),
+      AI_LEVEL,
+    );
+    await session.start(1000);
+
+    // Default learnerColor "w": right after start(), it is the learner's
+    // turn. If retryAiMove() were unguarded it would call playAiMove() and
+    // the scripted worker (zero scripted moves) would throw on the
+    // unexpected go() call - proving the AI never gets asked to move here.
+    const outcome = await session.retryAiMove();
+
+    expect(outcome).toEqual({
+      ok: false,
+      error: { kind: "not-your-turn", reason: expect.any(String) },
+    });
+    expect(session.fen.split(" ")[1]).toBe("w");
+    session.dispose();
+  });
+
+  it("probe E: rejects an overlapping second retryAiMove() call while the first is still searching, instead of both calling go()", async () => {
+    const { createWorker, respond, goCount } =
+      createControllableWorkerFactory();
+    const session = new PracticeSession(createWorker, AI_LEVEL);
+    await session.start(1000);
+
+    const firstMove = session.playLearnerMove("e2e4");
+    respond([], "(none)");
+    await expect(firstMove).rejects.toBeInstanceOf(PracticeEngineError);
+    expect(session.getResult()).toBeNull();
+    const goCountBeforeRetries = goCount.value;
+
+    const retry1 = session.retryAiMove();
+    const retry2 = session.retryAiMove();
+
+    const overlapping = await retry2;
+    expect(overlapping).toEqual({
+      ok: false,
+      error: { kind: "ai-thinking", reason: expect.any(String) },
+    });
+    // Only retry1 actually called go(): retry2 was rejected before reaching the engine.
+    expect(goCount.value).toBe(goCountBeforeRetries + 1);
+
+    respond(["info depth 1 multipv 1 score cp 0 pv g8f6"], "g8f6");
+    const outcome = expectApplied(await retry1);
+
+    expect(outcome.fen.split(" ")[1]).toBe("w");
+    expect(goCount.value).toBe(goCountBeforeRetries + 1);
     session.dispose();
   });
 });
