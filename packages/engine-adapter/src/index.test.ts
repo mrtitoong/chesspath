@@ -92,6 +92,29 @@ describe("EngineAdapter", () => {
     await expect(resultPromise).resolves.toEqual({ bestMove: "g1f3" });
   });
 
+  // B3a: the weakened-level selector picks among go({multipv})'s N candidates,
+  // so GoResult must expose them (rank, move, score), not just the top bestmove.
+  it("exposes all MultiPV candidates sorted by rank, including a mate score", async () => {
+    const { worker, emit } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    const resultPromise = adapter.go({ depth: 5, multipv: 3, timeoutMs: 2000 });
+    emit("info depth 5 multipv 2 score cp -40 pv g8f6 b1c3");
+    emit("info depth 5 multipv 1 score mate 3 pv d1h5 g7g6");
+    emit("info depth 5 multipv 3 score cp -200 pv b8c6 b1c3 a7a6");
+    emit("bestmove d1h5");
+
+    await expect(resultPromise).resolves.toEqual({
+      bestMove: "d1h5",
+      multipv: [
+        { multipv: 1, move: "d1h5", mate: 3 },
+        { multipv: 2, move: "g8f6", scoreCp: -40 },
+        { multipv: 3, move: "b8c6", scoreCp: -200 },
+      ],
+    });
+  });
+
   it("uses movetime when depth is not given", async () => {
     const { worker, sent, emit } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
@@ -181,7 +204,10 @@ describe("EngineAdapter", () => {
     await vi.advanceTimersByTimeAsync(2000); // hard timeout: sends stop, worker stays silent
     await vi.advanceTimersByTimeAsync(GO_DEADLINE_GRACE_MS); // grace deadline
 
-    await expect(resultPromise).resolves.toEqual({ bestMove: "g1f3" });
+    await expect(resultPromise).resolves.toEqual({
+      bestMove: "g1f3",
+      multipv: [{ multipv: 1, move: "g1f3", scoreCp: 20 }],
+    });
   });
 
   it("rejects with EngineTimeoutError when the worker ignores stop and never sent a pv", async () => {
