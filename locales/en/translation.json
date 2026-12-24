@@ -4,6 +4,7 @@
   },
   "exercise": {
     "hint_button": "Hint",
+    "progress_label": "{{current}}/{{total}}",
     "next_button": "Next"
   }
 }
