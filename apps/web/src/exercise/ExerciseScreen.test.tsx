@@ -81,3 +81,9 @@ it("calls onComplete instead of advancing past the last exercise", () => {
   fireEvent.click(screen.getByTestId("next-button"));
   expect(onComplete).toHaveBeenCalledOnce();
 });
+
+it("shows an empty state instead of throwing when exercises is empty", () => {
+  render(<ExerciseScreen exercises={[]} />);
+  expect(screen.getByTestId("exercise-empty-state")).toBeTruthy();
+  expect(screen.queryByTestId("exercise-board")).toBeNull();
+});

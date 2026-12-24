@@ -45,6 +45,15 @@ export default tseslint.config(
     },
   },
   {
+    // page.evaluate() callbacks here run in the browser, not Node.
+    files: ["tools/tap-target-check.mjs"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+      },
+    },
+  },
+  {
     files: ["packages/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

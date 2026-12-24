@@ -1,0 +1,6 @@
+/* Browser default body margin (8px) was eating into the width available to
+   the board at narrow viewports (bug S2 / TC-R054-01): reset it so layout
+   widths match what each screen's own CSS asks for. */
+body {
+  margin: 0;
+}
