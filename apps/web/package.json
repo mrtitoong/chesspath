@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@chesspath/engine-adapter": "workspace:*",
+    "@chesspath/lesson-engine": "workspace:*",
     "cm-chessboard": "8.15.8",
     "i18next": "^27.2.11",
     "react": "^19.0.0",
