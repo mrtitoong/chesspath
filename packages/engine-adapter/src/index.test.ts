@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EngineAdapter, EngineTimeoutError, type EngineWorker } from "./index";
+import {
+  EngineAdapter,
+  EngineTimeoutError,
+  GO_DEADLINE_GRACE_MS,
+  type EngineWorker,
+} from "./index";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const INIT_TIMEOUT_MS = 10_000; // B1 AC: readyok <= 10s, passed in by the caller's config.
@@ -163,8 +168,8 @@ describe("EngineAdapter", () => {
   });
 
   // CHANGES_REQUESTED #1: worker ignores stop (hung/crashed) -> second deadline
-  // (timeoutMs + 500ms) settles from the last "info ... pv ..." seen, instead of
-  // hanging forever (violates "0 softlock").
+  // (timeoutMs + GO_DEADLINE_GRACE_MS) settles from the last "info ... pv ..."
+  // seen, instead of hanging forever (violates "0 softlock").
   it("settles from the last pv line when the worker ignores stop", async () => {
     const { worker, emit } = createFakeWorker({ replyToStop: false });
     const adapter = new EngineAdapter(() => worker);
@@ -174,7 +179,7 @@ describe("EngineAdapter", () => {
     emit("info depth 10 score cp 20 pv g1f3 g8f6 b1c3");
 
     await vi.advanceTimersByTimeAsync(2000); // hard timeout: sends stop, worker stays silent
-    await vi.advanceTimersByTimeAsync(500); // grace deadline
+    await vi.advanceTimersByTimeAsync(GO_DEADLINE_GRACE_MS); // grace deadline
 
     await expect(resultPromise).resolves.toEqual({ bestMove: "g1f3" });
   });
@@ -188,7 +193,7 @@ describe("EngineAdapter", () => {
     const assertion =
       expect(resultPromise).rejects.toBeInstanceOf(EngineTimeoutError);
 
-    await vi.advanceTimersByTimeAsync(2500);
+    await vi.advanceTimersByTimeAsync(2000 + GO_DEADLINE_GRACE_MS);
 
     await assertion;
   });
@@ -333,7 +338,7 @@ describe("EngineAdapter", () => {
     const secondPromise = adapter.go({ movetime: 1000, timeoutMs: 2000 }); // queued
 
     await vi.advanceTimersByTimeAsync(2000); // hard timeout: stop sent, worker ignores it
-    await vi.advanceTimersByTimeAsync(500); // grace deadline: first rejects, second starts
+    await vi.advanceTimersByTimeAsync(GO_DEADLINE_GRACE_MS); // grace deadline: first rejects, second starts
     await firstAssertion;
 
     emit("bestmove a2a3"); // the abandoned first search's bestmove, arriving late
