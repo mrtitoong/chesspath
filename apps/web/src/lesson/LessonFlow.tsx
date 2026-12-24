@@ -28,6 +28,21 @@ export type ExplanationBlock = ExplanationTextBlock | ExplanationBoardBlock;
 
 type Phase = "explain" | "exercises" | "test" | "done";
 
+// Khoa review (PR #41, df7e46c): completedExerciseIds().size doesn't account
+// for order -- an out-of-order event (ex2 done, ex1 not) would resume past
+// ex1. Resume at the first exercise whose id isn't in the completed set
+// instead; an event for an id no longer in `exercises` just doesn't match
+// anything, so it can't skew the result.
+function firstIncompleteExerciseIndex(
+  completedIds: Set<string>,
+  exercises: DisplayExercise[],
+): number {
+  const index = exercises.findIndex(
+    (exercise) => !completedIds.has(exercise.id),
+  );
+  return index === -1 ? exercises.length : index;
+}
+
 // C6/R-002/R-003, TDD §5: giải thích -> 6 bài tập (ExerciseScreen) -> kiểm
 // tra cuối bài 3 câu (không chặn tiến độ, không gợi ý). Tiến độ khách được
 // lưu dưới dạng sự kiện append-only trong localStorage, nên tải lại trang
@@ -54,19 +69,23 @@ export function LessonFlow({
   const progressRef = useRef<ProgressState>(
     storage ? loadProgress(storage) : { schemaVersion: 1, events: [] },
   );
+  const completedIdsRef = useRef(
+    completedExerciseIds(progressRef.current, lessonId),
+  );
   const resumeIndexRef = useRef(
-    Math.min(
-      completedExerciseIds(progressRef.current, lessonId).size,
-      exercises.length,
-    ),
+    firstIncompleteExerciseIndex(completedIdsRef.current, exercises),
   );
   const testDoneRef = useRef(
     isLessonTestCompleted(progressRef.current, lessonId),
   );
 
   const [phase, setPhase] = useState<Phase>(() => {
+    // Any completed exercise at all (not just resumeIndexRef > 0) means the
+    // explain screen has already been seen -- an out-of-order completion can
+    // leave resumeIndexRef at 0 while progress still exists.
+    const hasProgress = completedIdsRef.current.size > 0;
     if (resumeIndexRef.current < exercises.length) {
-      return resumeIndexRef.current > 0 ? "exercises" : "explain";
+      return hasProgress ? "exercises" : "explain";
     }
     if (testDoneRef.current || !test) return "done";
     return "test";
@@ -144,6 +163,15 @@ export function LessonFlow({
         exercises={test.exercises}
         nextMode="always"
         hintsEnabled={false}
+        onExerciseCorrect={(exerciseId) =>
+          persist({
+            type: "lesson_test_answered",
+            lessonId,
+            exerciseId,
+            correct: true,
+            ts: Date.now(),
+          })
+        }
         onExerciseWrong={(exerciseId) =>
           persist({
             type: "lesson_test_answered",

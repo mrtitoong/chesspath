@@ -20,7 +20,9 @@
     },
     "start_button": "Bắt đầu",
     "done_message": "Bạn đã hoàn thành bài học này!",
-    "loading": "Đang tải bài học..."
+    "loading": "Đang tải bài học...",
+    "load_failed": "Không tải được bài học này. Vui lòng thử lại.",
+    "retry_button": "Thử lại"
   },
   "exercise": {
     "hint_button": "Gợi ý",

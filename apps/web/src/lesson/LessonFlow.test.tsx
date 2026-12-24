@@ -117,6 +117,80 @@ it("resumes at the first incomplete exercise after reload (AC1)", () => {
   expect(screen.getByTestId("exercise-progress").textContent).toContain("2/2");
 });
 
+it("resumes at the first incomplete exercise, not completedIds().size, when events are out of order (Khoa review, PR #41)", () => {
+  const storage = fakeStorage({
+    [PROGRESS_STORAGE_KEY]: JSON.stringify({
+      schemaVersion: 1,
+      events: [
+        // ex2 done but ex1 isn't -- a naive count would resume at 2/2
+        // (skipping ex1); resume must land on ex1 (1/2) instead.
+        {
+          type: "exercise_completed",
+          lessonId: "l0-board-01",
+          exerciseId: "ex2",
+          ts: 1,
+        },
+        // An id that isn't one of this lesson's exercises must not skew
+        // the resume point either.
+        {
+          type: "exercise_completed",
+          lessonId: "l0-board-01",
+          exerciseId: "no-such-exercise",
+          ts: 2,
+        },
+      ],
+    }),
+  });
+  render(
+    <LessonFlow
+      lessonId="l0-board-01"
+      explanation={EXPLANATION}
+      exercises={EXERCISES}
+      storage={storage}
+    />,
+  );
+  expect(screen.queryByTestId("lesson-explain")).toBeNull();
+  expect(screen.getByTestId("exercise-progress").textContent).toContain("1/2");
+});
+
+it("records lesson_test_answered with correct:true on a right test answer, and correct:false on a wrong one", () => {
+  const twoTestQuestions: DisplayExercise[] = [
+    TEST_QUESTIONS[0],
+    {
+      id: "t2",
+      type: "click_square",
+      fen: "8/8/8/8/8/8/8/8 w - - 0 1",
+      correct: { squares: ["b2"] },
+    },
+  ];
+  const storage = fakeStorage();
+  render(
+    <LessonFlow
+      lessonId="l0-board-01"
+      explanation={EXPLANATION}
+      exercises={[EXERCISES[0]]}
+      test={{ exercises: twoTestQuestions }}
+      storage={storage}
+    />,
+  );
+  fireEvent.click(screen.getByTestId("lesson-start-button"));
+  tap("e4");
+  fireEvent.click(screen.getByTestId("next-button"));
+  tap("f3"); // correct answer for t1
+  fireEvent.click(screen.getByTestId("next-button"));
+  tap("a1"); // wrong answer for t2 (correct is b2)
+  fireEvent.click(screen.getByTestId("next-button"));
+
+  const saved = JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY) as string);
+  const testAnswered = saved.events.filter(
+    (e: { type: string }) => e.type === "lesson_test_answered",
+  );
+  expect(testAnswered).toEqual([
+    expect.objectContaining({ exerciseId: "t1", correct: true }),
+    expect.objectContaining({ exerciseId: "t2", correct: false }),
+  ]);
+});
+
 it("still reaches done after the lesson test is answered wrong 3/3 times (AC3)", () => {
   const onLessonComplete = vi.fn();
   render(

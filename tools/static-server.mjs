@@ -23,7 +23,7 @@ export function startStaticServer(rootDirInput, port) {
     );
     const relative = urlPath.endsWith("/") ? `${urlPath}index.html` : urlPath;
     const filePath = path.join(rootDir, relative);
-    if (!filePath.startsWith(rootDir)) {
+    if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
       res.writeHead(403).end();
       return;
     }

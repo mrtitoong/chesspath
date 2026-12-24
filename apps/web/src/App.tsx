@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ContentNotFoundError,
-  type ResolvedLesson,
-} from "@chesspath/lesson-engine";
+import type { ResolvedLesson } from "@chesspath/lesson-engine";
 import type { DisplayExercise } from "./exercise/ExerciseBoard";
 import { LessonFlow, type ExplanationBlock } from "./lesson/LessonFlow";
 import { createWebContentLoader } from "./content/webContentLoader";
@@ -13,22 +10,30 @@ const LESSON_ID = "l0-board-01";
 export default function App() {
   const { t } = useTranslation();
   const [lesson, setLesson] = useState<ResolvedLesson | null>(null);
-  const [error, setError] = useState<ContentNotFoundError | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  // Khoa review (PR #41, df7e46c): any load failure (not just
+  // ContentNotFoundError -- e.g. a broken dynamic-import chunk) must show a
+  // retry affordance instead of crashing the app.
+  const load = useCallback(() => {
+    setFailed(false);
     createWebContentLoader()
       .loadLesson(LESSON_ID)
       .then(setLesson)
-      .catch((e: unknown) => {
-        if (e instanceof ContentNotFoundError) setError(e);
-        else throw e;
-      });
+      .catch(() => setFailed(true));
   }, []);
 
-  if (error) {
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (failed) {
     return (
       <div id="app">
-        <p data-testid="lesson-load-error">{t(error.messageKey)}</p>
+        <p data-testid="lesson-load-error">{t("lesson.load_failed")}</p>
+        <button type="button" data-testid="lesson-load-retry" onClick={load}>
+          {t("lesson.retry_button")}
+        </button>
       </div>
     );
   }
@@ -44,6 +49,8 @@ export default function App() {
   return (
     <div id="app">
       <LessonFlow
+        // TODO(PR riêng, việc 2 brief C6): bỏ cast khi ResolvedLesson.id
+        // được khai tường minh (packages/lesson-engine/src/content/types.ts)
         lessonId={lesson.id as string}
         explanation={lesson.explanation as ExplanationBlock[]}
         exercises={lesson.exercises as DisplayExercise[]}
