@@ -73,6 +73,11 @@ function parseMultiPvCandidate(infoLine: string): MultiPvCandidate | null {
   const move = tokens[pvIndex + 1];
   const multipvIndex = tokens.indexOf("multipv");
   const multipv = multipvIndex !== -1 ? Number(tokens[multipvIndex + 1]) : 1;
+  if (Number.isNaN(multipv)) {
+    // Malformed "multipv" token (PR #34 review, non-blocking item): ignore the
+    // line rather than storing it under a NaN key in pendingGo.candidates.
+    return null;
+  }
   const scoreIndex = tokens.indexOf("score");
   let scoreCp: number | undefined;
   let mate: number | undefined;

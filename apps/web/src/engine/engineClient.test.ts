@@ -26,6 +26,10 @@ class SilentStockfishWorker {
 describe("createStockfishEngine (B1b)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    // PR #34 review (Khoa, non-blocking): restore real timers here too, not just
+    // inline at the end of the fake-timers test, so a failure before that line
+    // can't leak fake timers into later tests.
+    vi.useRealTimers();
   });
 
   it("wires the real Stockfish Worker into EngineAdapter and resolves once readyok arrives", async () => {
@@ -59,7 +63,6 @@ describe("createStockfishEngine (B1b)", () => {
     await assertion;
 
     expect(worker.terminate).toHaveBeenCalledTimes(1);
-    vi.useRealTimers();
   });
 });
 

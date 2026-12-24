@@ -6,6 +6,7 @@ import {
 } from "./index";
 import {
   createSeededRng,
+  moveSeed,
   selectWeakenedMove,
   type WeakenedLevelConfig,
 } from "./weakenedSelect";
@@ -90,6 +91,53 @@ describe("selectWeakenedMove (B3a, pure selector)", () => {
     expect(() => selectWeakenedMove([], LEVEL_1, 1)).toThrow(
       /at least one candidate/,
     );
+  });
+
+  // PR #34 review item 1 (Khoa): with the temperature unit fixed (pawn, not raw
+  // centipawn), softmax must give every top-3 candidate a real chance, not just
+  // rank 1 - across >=1000 seeds, with blunderProbability=0 so only softmax acts.
+  it("gives ranks 1-3 a real (non-degenerate) share of selections over 1000 seeds, with rank 1 still most frequent", () => {
+    const noBlunder: WeakenedLevelConfig = { ...LEVEL_1, blunderProbability: 0 };
+    const counts = new Map<string, number>();
+    const trials = 1000;
+    for (let seed = 0; seed < trials; seed += 1) {
+      const move = selectWeakenedMove(FIXED_CANDIDATES, noBlunder, seed);
+      counts.set(move, (counts.get(move) ?? 0) + 1);
+    }
+    const MIN_SHARE = 0.03;
+    for (const rank of ["e2e4", "d2d4", "g1f3"]) {
+      expect((counts.get(rank) ?? 0) / trials).toBeGreaterThan(MIN_SHARE);
+    }
+    const rank1Count = counts.get("e2e4") ?? 0;
+    for (const [move, count] of counts) {
+      if (move !== "e2e4") {
+        expect(rank1Count).toBeGreaterThan(count);
+      }
+    }
+  });
+});
+
+describe("moveSeed (B3a, PR #34 review item 2)", () => {
+  it("derives a different seed per ply from one game seed", () => {
+    const seeds = new Set(
+      Array.from({ length: 20 }, (_, ply) => moveSeed(42, ply)),
+    );
+    expect(seeds.size).toBe(20);
+  });
+
+  it("produces a reasonable (non-0%/non-100%) blunder rate across 100 plies of one game, and replays identically for the same gameSeed", () => {
+    const config: WeakenedLevelConfig = { ...LEVEL_1, blunderProbability: 0.3 };
+    const playGame = (gameSeed: number) =>
+      Array.from({ length: 100 }, (_, ply) =>
+        selectWeakenedMove(FIXED_CANDIDATES, config, moveSeed(gameSeed, ply)),
+      );
+
+    const moves = playGame(2026);
+    const blunderCount = moves.filter((m) => m === "b1c3").length;
+    expect(blunderCount).toBeGreaterThan(0);
+    expect(blunderCount).toBeLessThan(100);
+
+    expect(playGame(2026)).toEqual(moves);
   });
 });
 

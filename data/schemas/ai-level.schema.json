@@ -38,7 +38,7 @@
         "temperature": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "$comment": "Nhiệt độ softmax khi chọn trong N nước MultiPV theo eval; không có giá trị mặc định đã chốt trong TDD - đề xuất trong PR."
+          "$comment": "Nhiệt độ softmax khi chọn trong N nước MultiPV theo eval, đơn vị PAWN (1.0 pawn = 100 centipawn): trọng số = exp((score_cp - max_cp) / 100 / temperature). Trước PR #34 review (Khoa) temperature chia thẳng vào centipawn nên softmax gần như luôn chọn nước tốt nhất; từ nay luôn quy đổi cp -> pawn (chia 100) trước khi chia cho temperature. Không có giá trị mặc định đã chốt trong TDD - đề xuất [ƯT] trong PR, Lan duyệt theo bảng phân phối thực đo."
         },
         "blunderProbability": {
           "type": "number",

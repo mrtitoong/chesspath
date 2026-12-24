@@ -24,6 +24,22 @@ export function createSeededRng(seed: number): () => number {
   };
 }
 
+/**
+ * Derives a per-ply seed from one per-game seed (B3a, PR #34 review item 2, Khoa):
+ * selectWeakenedMove()'s first rng() draw is the blunder-probability roll, so calling
+ * it with the same `seed` on every ply of a game would make that roll identical every
+ * time (every move blunders, or none ever does). Callers must pass moveSeed(gameSeed,
+ * ply) - never a constant gameSeed - as selectWeakenedMove()'s seed argument, one call
+ * per ply. Same (gameSeed, ply) always derives the same per-ply seed (murmur3-style
+ * finalizer mix, not a plain sum, so adjacent plies don't produce correlated seeds).
+ */
+export function moveSeed(gameSeed: number, ply: number): number {
+  let h = (gameSeed ^ ply) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
 /** UCI "score cp"/"score mate" for the side to move, as one comparable number (higher = better). */
 function candidateValue(candidate: MultiPvCandidate): number {
   if (candidate.mate !== undefined) {
@@ -42,10 +58,23 @@ function candidateValue(candidate: MultiPvCandidate): number {
  *   (proposed stand-in for "missed a hanging piece" - true hanging-piece
  *   detection needs board analysis MultiPV scores alone don't give us; see
  *   data/schemas/ai-level.schema.json $comment and the PR description).
- * - otherwise softmax-samples among all N candidates by score/temperature.
+ * - otherwise softmax-samples among all N candidates by score/temperature,
+ *   with scores converted from centipawns to pawns before dividing by
+ *   temperature (PR #34 review item 1, Khoa: dividing raw centipawns by a
+ *   ~1-sized temperature made softmax deterministic - e.g. a 15cp gap with
+ *   temperature=1.2 gave the runner-up a weight of exp(-12.5) =~ 4e-6).
+ *   temperature is therefore in pawn units: see $comment on
+ *   data/schemas/ai-level.schema.json's weakened.temperature field.
  *
  * Pure and seeded: same (candidates, config, seed) always returns the same
- * move (AC: fixed seed -> same position run twice -> same move).
+ * move (AC: fixed seed -> same position run twice -> same move). Callers
+ * driving a real game must pass moveSeed(gameSeed, ply), not one constant
+ * seed for the whole game (see moveSeed's JSDoc above).
+ *
+ * `candidates` must all come from the same search (one GoResult.multipv
+ * array from a single go()/bestmove cycle) - comparing scoreCp/mate across
+ * different depths would not be a meaningful ranking (PR #34 review,
+ * non-blocking item, Khoa).
  */
 export function selectWeakenedMove(
   candidates: MultiPvCandidate[],
@@ -64,7 +93,9 @@ export function selectWeakenedMove(
 
   const values = byRank.map(candidateValue);
   const max = Math.max(...values);
-  const weights = values.map((v) => Math.exp((v - max) / config.temperature));
+  const weights = values.map((v) =>
+    Math.exp((v - max) / 100 / config.temperature),
+  );
   const total = weights.reduce((sum, w) => sum + w, 0);
   const roll = rng() * total;
   let cumulative = 0;

@@ -117,5 +117,29 @@ if content_root.is_dir():
                 print(f"CONTENT {rel}: FAIL {where}: {e.message}")
     print(f"CONTENT checked {checked} file(s)")
 
+# data/ai-levels.json is the real, deployed array (not an .example.json) - PR #34 review
+# (Khoa) requires validating every element against ai-level.schema.json and rejecting
+# duplicate ids, same as content under data/content/ above.
+ai_levels_path = root / "data/ai-levels.json"
+if ai_levels_path.is_file():
+    levels = json.loads(ai_levels_path.read_text(encoding="utf-8"))
+    seen_ids = set()
+    for i, level in enumerate(levels):
+        errs = sorted(
+            validator("ai-level").iter_errors(level),
+            key=lambda e: list(e.absolute_path),
+        )
+        if errs:
+            fails += 1
+            for e in errs:
+                where = "/".join(map(str, e.absolute_path)) or "<root>"
+                print(f"AI-LEVELS [{i}]: FAIL {where}: {e.message}")
+        level_id = level.get("id")
+        if level_id in seen_ids:
+            fails += 1
+            print(f"AI-LEVELS [{i}]: FAIL duplicate id '{level_id}'")
+        seen_ids.add(level_id)
+    print(f"AI-LEVELS checked {len(levels)} entries")
+
 print("RESULT:", "PASS" if fails == 0 else f"{fails} FAIL")
 sys.exit(1 if fails else 0)

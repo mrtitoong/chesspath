@@ -8,7 +8,7 @@
     "weakened": {
       "depth": 1,
       "multiPv": 4,
-      "temperature": 1.2,
+      "temperature": 0.3,
       "blunderProbability": 0.3,
       "rngSeed": 20261223
     }
