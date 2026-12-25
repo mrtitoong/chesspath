@@ -10,5 +10,14 @@
     "progress_label": "{{current}}/{{total}}",
     "next_button": "Next",
     "empty_state": "No exercises here yet."
+  },
+  "checkpoint": {
+    "ineligible_message": "Finish these lessons first before taking this checkpoint test:",
+    "score": "You got {{correct}}/{{total}} right",
+    "pass_message": "Congratulations! You passed the checkpoint.",
+    "fail_message": "Not quite. Review the wrong ones and try again!",
+    "retry_button": "Retry",
+    "practice_button": "Practice match",
+    "practice_placeholder": "The practice match is coming soon!"
   }
 }

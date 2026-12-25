@@ -4,7 +4,10 @@
 // itself in isolation):
 //   AC1 - finish 3/6 exercises, reload -> resumes at exercise 4.
 //   AC2 - corrupted localStorage doesn't crash the app.
-//   AC3 - answer all 3 lesson-test questions wrong -> still reaches "done".
+//   AC3 - answer all 3 lesson-test questions wrong -> still proceeds (now
+//         onward to the checkpoint's ineligible screen, C10/R-004: level-0
+//         has a checkpoint, so finishing the demo lesson's test moves on to
+//         it instead of stopping at a dead-end "done" screen).
 // Taps real squares read from data/content (never invented fixtures) via
 // cm-chessboard's [data-square] attribute.
 // Usage: node tools/lesson-reload-check.mjs (expects apps/web/dist to
@@ -135,10 +138,12 @@ async function main() {
       await answer(page, id, { correct: false });
       await clickNext(page);
     }
-    await page.waitForSelector('[data-testid="lesson-done"]', {
+    await page.waitForSelector('[data-testid="checkpoint-ineligible"]', {
       timeout: 5_000,
     });
-    console.log("AC3 ok: 3/3 wrong lesson-test answers still reached done.");
+    console.log(
+      "AC3 ok: 3/3 wrong lesson-test answers still proceeded on to the checkpoint.",
+    );
   } catch (error) {
     failures.push(`unexpected error: ${error.message}`);
   } finally {

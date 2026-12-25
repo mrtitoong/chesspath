@@ -33,6 +33,15 @@
     "next_button": "Tiếp",
     "empty_state": "Chưa có bài tập nào ở đây."
   },
+  "checkpoint": {
+    "ineligible_message": "Bạn cần hoàn thành các bài học sau trước khi làm bài kiểm tra này:",
+    "score": "Bạn đúng {{correct}}/{{total}} câu",
+    "pass_message": "Chúc mừng! Bạn đã qua bài kiểm tra.",
+    "fail_message": "Chưa đạt. Hãy xem lại các câu sai rồi làm lại nhé!",
+    "retry_button": "Làm lại",
+    "practice_button": "Trận thực hành",
+    "practice_placeholder": "Trận thực hành đang được chuẩn bị, sẽ có sớm!"
+  },
   "quiz": {
     "title": "Bài kiểm tra — Cấp 0 (bản thử)",
     "question_counter": "Câu {{current}}/{{total}}",
