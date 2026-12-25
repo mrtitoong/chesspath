@@ -5,6 +5,7 @@ import { CheckpointScreen } from "./checkpoint/CheckpointScreen";
 import type { DisplayExercise } from "./exercise/ExerciseBoard";
 import { LessonFlow, type ExplanationBlock } from "./lesson/LessonFlow";
 import { createWebContentLoader } from "./content/webContentLoader";
+import { localize, type LocalizedText } from "./i18n/localize";
 import { isLessonCompleted, loadProgress } from "./progress/progressEvents";
 
 const LEVEL_ID = "level-0";
@@ -14,10 +15,12 @@ interface CheckpointData {
   checkpoint: Checkpoint;
   exercises: DisplayExercise[];
   completedLessonIds: Set<string>;
+  lessonTitles: Record<string, string>;
+  exercisePrompts: Record<string, string>;
 }
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [lesson, setLesson] = useState<ResolvedLesson | null>(null);
   const [checkpointData, setCheckpointData] = useState<CheckpointData | null>(
     null,
@@ -68,18 +71,39 @@ export default function App() {
         if (!demoLesson) throw new Error(`lesson ${LESSON_ID} not in level`);
         setLesson(demoLesson);
 
+        // TODO(C9, navigation/roadmap): hardcodes the level's first
+        // checkpoint. Fine while level-0 has exactly one; needs picking the
+        // checkpoint for the level/position the learner is actually at once
+        // there's real navigation between levels (Khoa review, PR #44).
         const checkpoint = level.checkpoints?.[0];
         if (!checkpoint) {
           setCheckpointData(null);
           return;
         }
-        const checkpointExercises = await Promise.all(
+        const checkpointExercises = (await Promise.all(
           checkpoint.exerciseIds.map((id) => loader.loadExercise(id)),
-        );
+        )) as DisplayExercise[];
+        // Khoa review (PR #44): the checkpoint's "missing lessons"/"wrong
+        // answers" lists must show the real title/prompt, not raw ids --
+        // resolved here (app layer owns locale + progress, same as
+        // completedLessonIds above), not inside CheckpointScreen.
+        const lang = i18n.language;
+        const lessonTitles: Record<string, string> = {};
+        for (const l of lessons) {
+          const title = localize(l.title as LocalizedText | undefined, lang);
+          if (title) lessonTitles[l.id] = title;
+        }
+        const exercisePrompts: Record<string, string> = {};
+        for (const ex of checkpointExercises) {
+          const prompt = localize(ex.prompt, lang);
+          if (prompt) exercisePrompts[ex.id] = prompt;
+        }
         setCheckpointData({
           checkpoint,
-          exercises: checkpointExercises as DisplayExercise[],
+          exercises: checkpointExercises,
           completedLessonIds: completedLessonIds(),
+          lessonTitles,
+          exercisePrompts,
         });
         // Reloading after the demo lesson is already done should land back
         // on the checkpoint, not replay "done" with no way forward -- but
@@ -137,6 +161,8 @@ export default function App() {
           checkpoint={checkpointData.checkpoint}
           exercises={checkpointData.exercises}
           completedLessonIds={checkpointData.completedLessonIds}
+          lessonTitles={checkpointData.lessonTitles}
+          exercisePrompts={checkpointData.exercisePrompts}
         />
       </div>
     );

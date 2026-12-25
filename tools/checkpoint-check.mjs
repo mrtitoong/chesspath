@@ -9,16 +9,18 @@
 //         is still ineligible, missing l0-setup-02 and l0-king-03.
 //   AC1 - with all 3 real lessons marked done (seeded progress, same
 //         localStorage technique as lesson-reload-check.mjs's AC2).
-//         answering 7/10 of the checkpoint's own real exercises -> no
-//         congrats, immediate unlimited retry; answering 8/10 -> congrats
+//         answering one below the pass bar -> no congrats, immediate
+//         unlimited retry; answering exactly at the pass bar -> congrats
 //         within well under 1s, "Trận thực hành" placeholder reachable.
-// Two of the checkpoint's 10 real exercises (l0-king-03-ex1/ex2) are
-// drag-style "move" exercises with no placePiece -- ExerciseBoard has no tap
-// handler for that shape yet (separate, future work), so they're always
-// left unanswered here, which gradeCheckpoint already counts as wrong. That
-// still allows a real 7/10 and 8/10 via the other 8 supported exercises
-// (click_square, true_false, piece-placement), matching level-0's real
-// passPercent of 80.
+// The number of exercises deliberately answered wrong is derived from the
+// checkpoint's own real passPercent and exerciseIds.length (not hardcoded),
+// so this keeps working regardless of how many exercises are supported.
+// Any of the checkpoint's real exercises with no supported tap input (e.g.
+// drag-style "move" exercises -- ExerciseBoard has no handler for that shape
+// yet, separate future work) are always left unanswered, which
+// gradeCheckpoint already counts as wrong; planWrongIds() spends those
+// toward the wrong-count budget first and throws a clear error if that
+// budget is too small to reach a given score with real content.
 // Usage: node tools/checkpoint-check.mjs (expects apps/web/dist to already
 // exist -- run `pnpm --filter web build` first).
 import { existsSync, readFileSync } from "node:fs";
@@ -43,6 +45,8 @@ const level = loadJson(levelsDir, "level-0");
 const checkpoint = level.checkpoints[0];
 const lessons = level.lessonIds.map((id) => loadJson(lessonsDir, id));
 const demoLesson = lessons.find((l) => l.id === "l0-board-01");
+const setupLesson = lessons.find((l) => l.id === "l0-setup-02");
+const kingLesson = lessons.find((l) => l.id === "l0-king-03");
 
 function wrongSquareFor(correctSquare) {
   return correctSquare === "a1" ? "a2" : "a1";
@@ -82,7 +86,7 @@ function allLessonsDoneEvents() {
 // correct.squares) -- those are always left unanswered, same as a learner
 // who never taps a valid square; gradeCheckpoint already counts that as
 // wrong.
-async function answerExercise(page, exerciseId, { wantCorrect }) {
+async function selectAnswer(page, exerciseId, { wantCorrect }) {
   const exercise = loadJson(exercisesDir, exerciseId);
   await page.waitForSelector('[data-testid="exercise-board"]');
   if (exercise.type === "true_false") {
@@ -100,6 +104,10 @@ async function answerExercise(page, exerciseId, { wantCorrect }) {
     await page.click(`[data-square="${square}"]`);
   }
   // else: drag-move exercise, no supported tap -- leave unanswered.
+}
+
+async function answerExercise(page, exerciseId, { wantCorrect }) {
+  await selectAnswer(page, exerciseId, { wantCorrect });
   await page.click('[data-testid="next-button"]');
 }
 
@@ -135,12 +143,15 @@ async function main() {
     const missingText = await page
       .locator('[data-testid="checkpoint-missing-lessons"]')
       .textContent();
+    // Khoa review (PR #44): CheckpointScreen now shows the lesson's real
+    // title here, not its raw id -- assert against that (vi, the app's
+    // default language), read from the same lesson JSON the UI resolves.
     if (
-      !missingText?.includes("l0-setup-02") ||
-      !missingText?.includes("l0-king-03")
+      !missingText?.includes(setupLesson.title.vi) ||
+      !missingText?.includes(kingLesson.title.vi)
     ) {
       failures.push(
-        `AC2 FAIL: expected l0-setup-02 and l0-king-03 listed as missing, got "${missingText}".`,
+        `AC2 FAIL: expected "${setupLesson.title.vi}" and "${kingLesson.title.vi}" listed as missing, got "${missingText}".`,
       );
     } else {
       console.log(
@@ -161,33 +172,58 @@ async function main() {
       timeout: 5_000,
     });
 
-    // 7/10: all 8 supported exercises answered correct except one, plus the
-    // 2 unsupported drag-move ones -- 7 correct total, below passPercent 80.
+    // Derive how many of the checkpoint's exercises to deliberately miss,
+    // from the real data (passPercent, total) -- not from exercise type, so
+    // this keeps working once PR #50 makes every exercise here supported.
+    const total = checkpoint.exerciseIds.length;
+    const minCorrectToPass = Math.ceil((checkpoint.passPercent / 100) * total);
     const supportedIds = checkpoint.exerciseIds.filter((id) => {
       const ex = loadJson(exercisesDir, id);
       return ex.type === "true_false" || Boolean(ex.correct.squares);
     });
+    const unsupportedIds = checkpoint.exerciseIds.filter(
+      (id) => !supportedIds.includes(id),
+    );
+    // Exercises with no supported tap input are always left unanswered
+    // (always wrong); pick any further deliberate misses from the
+    // supported ones, in order, to reach exactly `wrongCount` wrong.
+    function planWrongIds(wrongCount) {
+      if (unsupportedIds.length > wrongCount) {
+        throw new Error(
+          `checkpoint-check.mjs: need ${wrongCount} wrong answer(s) but ${unsupportedIds.length} exercise(s) (${unsupportedIds.join(", ")}) have no supported tap input and are always wrong -- this score isn't reachable with real content.`,
+        );
+      }
+      const deliberateCount = wrongCount - unsupportedIds.length;
+      return new Set([
+        ...unsupportedIds,
+        ...supportedIds.slice(0, deliberateCount),
+      ]);
+    }
+
+    // Below-threshold case: one fewer correct than the pass bar.
+    const failWrongCount = total - minCorrectToPass + 1;
+    const failScore = total - failWrongCount;
+    const failWrongIds = planWrongIds(failWrongCount);
     for (const id of checkpoint.exerciseIds) {
-      const isFirstSupported = id === supportedIds[0];
-      await answerExercise(page, id, {
-        wantCorrect: supportedIds.includes(id) && !isFirstSupported,
-      });
+      await answerExercise(page, id, { wantCorrect: !failWrongIds.has(id) });
     }
     await page.waitForSelector('[data-testid="checkpoint-result"]', {
       timeout: 5_000,
     });
-    const score7 = await page
+    const scoreFail = await page
       .locator('[data-testid="checkpoint-score"]')
       .textContent();
-    const hasPass7 =
+    const hasPassFail =
       (await page.locator('[data-testid="checkpoint-pass-message"]').count()) >
       0;
-    if (!score7?.includes("7/10") || hasPass7) {
+    if (!scoreFail?.includes(`${failScore}/${total}`) || hasPassFail) {
       failures.push(
-        `AC1 FAIL (7/10): expected "7/10" and no congrats, got score="${score7}" pass=${hasPass7}.`,
+        `AC1 FAIL (${failScore}/${total}): expected "${failScore}/${total}" and no congrats, got score="${scoreFail}" pass=${hasPassFail}.`,
       );
     } else {
-      console.log(`AC1 ok: 7/10 shows "${score7.trim()}", no congrats.`);
+      console.log(
+        `AC1 ok: ${failScore}/${total} shows "${scoreFail.trim()}", no congrats.`,
+      );
     }
     await page.click('[data-testid="checkpoint-retry-button"]');
     await page.waitForSelector('[data-testid="exercise-progress"]', {
@@ -196,7 +232,7 @@ async function main() {
     const resumeText = await page
       .locator('[data-testid="exercise-progress"]')
       .textContent();
-    if (!resumeText?.includes("1/10")) {
+    if (!resumeText?.includes(`1/${total}`)) {
       failures.push(
         `AC1 FAIL: retry did not start the checkpoint test over, got "${resumeText}".`,
       );
@@ -204,28 +240,38 @@ async function main() {
       console.log("AC1 ok: retry restarts the checkpoint test, unlimited.");
     }
 
-    // 8/10: every supported exercise correct, only the 2 unsupported ones
-    // wrong -- meets passPercent 80 exactly.
-    const start = Date.now();
-    for (const id of checkpoint.exerciseIds) {
-      await answerExercise(page, id, {
-        wantCorrect: supportedIds.includes(id),
-      });
+    // Exactly-at-threshold case: passes with the minimum correct count.
+    const passWrongCount = total - minCorrectToPass;
+    const passScore = total - passWrongCount;
+    const passWrongIds = planWrongIds(passWrongCount);
+    const allExceptLastId = checkpoint.exerciseIds.slice(0, -1);
+    const lastId = checkpoint.exerciseIds[checkpoint.exerciseIds.length - 1];
+    for (const id of allExceptLastId) {
+      await answerExercise(page, id, { wantCorrect: !passWrongIds.has(id) });
     }
+    // Time only from clicking "Tiếp" on the final question to the congrats
+    // screen appearing, not the time spent answering the other 9 (blocker 1,
+    // PR #44 review): select the last answer first, untimed, then time just
+    // the click + transition.
+    await selectAnswer(page, lastId, {
+      wantCorrect: !passWrongIds.has(lastId),
+    });
+    const start = Date.now();
+    await page.click('[data-testid="next-button"]');
     await page.waitForSelector('[data-testid="checkpoint-pass-message"]', {
       timeout: 5_000,
     });
     const elapsedMs = Date.now() - start;
-    const score8 = await page
+    const scorePass = await page
       .locator('[data-testid="checkpoint-score"]')
       .textContent();
-    if (!score8?.includes("8/10") || elapsedMs > 1_000) {
+    if (!scorePass?.includes(`${passScore}/${total}`) || elapsedMs > 1_000) {
       failures.push(
-        `AC1 FAIL (8/10): expected "8/10" congrats within 1s, got score="${score8}" elapsedMs=${elapsedMs}.`,
+        `AC1 FAIL (${passScore}/${total}): expected "${passScore}/${total}" congrats within 1s, got score="${scorePass}" elapsedMs=${elapsedMs}.`,
       );
     } else {
       console.log(
-        `AC1 ok: 8/10 shows congrats ("${score8.trim()}") in ${elapsedMs}ms.`,
+        `AC1 ok: ${passScore}/${total} shows congrats ("${scorePass.trim()}") in ${elapsedMs}ms.`,
       );
     }
 

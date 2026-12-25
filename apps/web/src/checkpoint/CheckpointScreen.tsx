@@ -21,10 +21,18 @@ export function CheckpointScreen({
   checkpoint,
   exercises,
   completedLessonIds,
+  lessonTitles = {},
+  exercisePrompts = {},
 }: {
   checkpoint: Checkpoint;
   exercises: DisplayExercise[];
   completedLessonIds: ReadonlySet<string> | readonly string[];
+  // Khoa review (PR #44): learners should see the real lesson title /
+  // exercise prompt, not the raw content id -- resolved by the caller
+  // (App.tsx owns locale), since this component has no locale of its own
+  // to pick a language from.
+  lessonTitles?: Record<string, string>;
+  exercisePrompts?: Record<string, string>;
 }) {
   const { t } = useTranslation();
   const eligibility = checkCheckpointEligibility(
@@ -58,7 +66,7 @@ export function CheckpointScreen({
         <p>{t("checkpoint.ineligible_message")}</p>
         <ul data-testid="checkpoint-missing-lessons">
           {eligibility.missingLessonIds.map((lessonId) => (
-            <li key={lessonId}>{lessonId}</li>
+            <li key={lessonId}>{lessonTitles[lessonId] ?? lessonId}</li>
           ))}
         </ul>
       </div>
@@ -129,7 +137,9 @@ export function CheckpointScreen({
           </p>
           <ul data-testid="checkpoint-wrong-list">
             {result.wrongIds.map((exerciseId) => (
-              <li key={exerciseId}>{exerciseId}</li>
+              <li key={exerciseId}>
+                {exercisePrompts[exerciseId] ?? exerciseId}
+              </li>
             ))}
           </ul>
           <button

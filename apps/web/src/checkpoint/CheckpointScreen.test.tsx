@@ -103,6 +103,41 @@ it("shows the ineligible message with the missing lesson ids when not all afterL
   expect(missing).toContain("l0-king-03");
 });
 
+it("shows resolved lesson titles (not raw ids) in the missing-lessons list when given lessonTitles (PR #44 review)", () => {
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={new Set(["l0-board-01"])}
+      lessonTitles={{
+        "l0-setup-02": "Cách đặt quân cờ ban đầu",
+        "l0-king-03": "Vua đi như thế nào",
+      }}
+    />,
+  );
+  const missing = screen.getByTestId("checkpoint-missing-lessons").textContent;
+  expect(missing).toContain("Cách đặt quân cờ ban đầu");
+  expect(missing).toContain("Vua đi như thế nào");
+  expect(missing).not.toContain("l0-setup-02");
+});
+
+it("shows resolved exercise prompts (not raw ids) in the wrong-answer list when given exercisePrompts (PR #44 review)", () => {
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={ALL_LESSONS_DONE}
+      exercisePrompts={{ c8: "Nhấn vào ô b1.", c9: "Nhấn vào ô b2." }}
+    />,
+  );
+  answerAll([true, true, true, true, true, true, true, false, false, false]);
+
+  const wrongList = screen.getByTestId("checkpoint-wrong-list").textContent;
+  expect(wrongList).toContain("Nhấn vào ô b1.");
+  expect(wrongList).toContain("Nhấn vào ô b2.");
+  expect(wrongList).not.toContain("c8");
+});
+
 it("7/10 shows no congrats and an immediate retry, not blocked (AC1)", () => {
   render(
     <CheckpointScreen
