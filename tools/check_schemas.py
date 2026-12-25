@@ -95,6 +95,10 @@ CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise"
 content_root = root / "data/content"
 if content_root.is_dir():
     checked = 0
+    # Duplicate id across all of data/content (PR #42 review, Khoa note 3),
+    # same id string can collide across levels/lessons/exercises/puzzles too,
+    # since lesson-engine's loaders index every kind into one lookup.
+    seen_content_ids: dict[str, str] = {}
     for p in sorted(content_root.rglob("*.json")):
         rel = p.relative_to(root).as_posix()
         kind = CONTENT_KINDS.get(p.parent.name)
@@ -115,6 +119,13 @@ if content_root.is_dir():
             for e in errs:
                 where = "/".join(map(str, e.absolute_path)) or "<root>"
                 print(f"CONTENT {rel}: FAIL {where}: {e.message}")
+        content_id = doc.get("id")
+        if content_id is not None:
+            if content_id in seen_content_ids:
+                fails += 1
+                print(f"CONTENT {rel}: FAIL duplicate id '{content_id}' (also in {seen_content_ids[content_id]})")
+            else:
+                seen_content_ids[content_id] = rel
     print(f"CONTENT checked {checked} file(s)")
 
 # data/ai-levels.json is the real, deployed array (not an .example.json) - PR #34 review

@@ -62,6 +62,32 @@ describe("gradeCheckpoint against level-0's real checkpoint (GWT-FP-03/04, R-004
   });
 });
 
+describe("gradeCheckpoint passPercent boundary, integer comparison (PR #42 review, Khoa note 1)", () => {
+  it("passPercent=70, total=10: 7/10 passes (700 >= 700), 6/10 does not (600 < 700)", () => {
+    const seventyPercentCheckpoint = { ...checkpoint!, passPercent: 70 };
+    expect(
+      gradeCheckpoint(seventyPercentCheckpoint, answersWith(7)).passed,
+    ).toBe(true);
+    expect(
+      gradeCheckpoint(seventyPercentCheckpoint, answersWith(6)).passed,
+    ).toBe(false);
+  });
+
+  it("passPercent=70, total=3: 3/3 passes (300 >= 210), 2/3 does not (200 < 210)", () => {
+    const threeExerciseCheckpoint = {
+      ...checkpoint!,
+      exerciseIds: checkpoint!.exerciseIds.slice(0, 3),
+      passPercent: 70,
+    };
+    expect(
+      gradeCheckpoint(threeExerciseCheckpoint, answersWith(3)).passed,
+    ).toBe(true);
+    expect(
+      gradeCheckpoint(threeExerciseCheckpoint, answersWith(2)).passed,
+    ).toBe(false);
+  });
+});
+
 describe("checkCheckpointEligibility against level-0's real checkpoint (GWT-FP-03/04, R-004)", () => {
   it("allows the checkpoint once every afterLessonIds lesson is complete", () => {
     const result = checkCheckpointEligibility(

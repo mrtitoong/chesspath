@@ -18,6 +18,15 @@ export interface CheckpointGradeResult {
  * one, rather than being left out of the count. The pass threshold is always
  * read from checkpoint.passPercent (data/schemas/level.schema.json) -- never
  * hard-coded here.
+ *
+ * When `answers` has more than one entry for the same exerciseId, the LAST
+ * one in the array wins (PR #42 review, Khoa note 2: Map construction keeps
+ * the last write for a repeated key) -- callers that re-grade an answer
+ * should append the new attempt rather than keep the old one.
+ *
+ * Compares with integer arithmetic (`correct * 100 >= passPercent * total`),
+ * never a `(correct / total) * 100` float percentage, so the pass/fail line
+ * can't shift by floating-point rounding (PR #42 review, Khoa note 1).
  */
 export function gradeCheckpoint(
   checkpoint: Checkpoint,
@@ -36,11 +45,10 @@ export function gradeCheckpoint(
     }
   }
   const total = checkpoint.exerciseIds.length;
-  const percent = total === 0 ? 100 : (correct / total) * 100;
   return {
     correct,
     total,
     wrongIds,
-    passed: percent >= checkpoint.passPercent,
+    passed: total === 0 || correct * 100 >= checkpoint.passPercent * total,
   };
 }
