@@ -347,6 +347,7 @@ export type { WeakenedLevelConfig } from "./weakenedSelect";
 export { PracticeEngineError, PracticeSession } from "./practiceSession";
 export type {
   AiLevelConfig,
+  DrawOfferOutcome,
   PracticeEndReason,
   PracticeEngineErrorCode,
   PracticeMoveOutcome,
