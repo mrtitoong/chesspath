@@ -341,3 +341,17 @@ export class EngineAdapter {
     }
   }
 }
+
+export { moveSeed, selectWeakenedMove } from "./weakenedSelect";
+export type { WeakenedLevelConfig } from "./weakenedSelect";
+export { PracticeEngineError, PracticeSession } from "./practiceSession";
+export type {
+  AiLevelConfig,
+  PracticeEndReason,
+  PracticeEngineErrorCode,
+  PracticeMoveOutcome,
+  PracticeOutcome,
+  PracticeResult,
+  PracticeSessionOptions,
+  PracticeTurnError,
+} from "./practiceSession";
