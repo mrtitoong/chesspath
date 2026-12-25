@@ -1,21 +1,65 @@
-import { ExerciseScreen } from "./exercise/ExerciseScreen";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { ResolvedLesson } from "@chesspath/lesson-engine";
 import type { DisplayExercise } from "./exercise/ExerciseBoard";
-import ex1 from "../../../data/content/level-0/exercises/l0-board-01-ex1.json";
-import ex2 from "../../../data/content/level-0/exercises/l0-board-01-ex2.json";
-import ex3 from "../../../data/content/level-0/exercises/l0-board-01-ex3.json";
-import ex4 from "../../../data/content/level-0/exercises/l0-board-01-ex4.json";
-import ex5 from "../../../data/content/level-0/exercises/l0-board-01-ex5.json";
-import ex6 from "../../../data/content/level-0/exercises/l0-board-01-ex6.json";
+import { LessonFlow, type ExplanationBlock } from "./lesson/LessonFlow";
+import { createWebContentLoader } from "./content/webContentLoader";
 
-// Temporary: ContentSource/loadLesson(id) for the browser is Tuấn's work
-// in progress (preprod-backlog.md C5); until it lands, wire a real lesson's
-// exercises in directly so this mounts something more than a placeholder.
-const exercises = [ex1, ex2, ex3, ex4, ex5, ex6] as DisplayExercise[];
+const LESSON_ID = "l0-board-01";
 
 export default function App() {
+  const { t } = useTranslation();
+  const [lesson, setLesson] = useState<ResolvedLesson | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  // Khoa review (PR #41, df7e46c): any load failure (not just
+  // ContentNotFoundError -- e.g. a broken dynamic-import chunk) must show a
+  // retry affordance instead of crashing the app.
+  const load = useCallback(() => {
+    setFailed(false);
+    createWebContentLoader()
+      .loadLesson(LESSON_ID)
+      .then(setLesson)
+      .catch(() => setFailed(true));
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (failed) {
+    return (
+      <div id="app">
+        <p data-testid="lesson-load-error">{t("lesson.load_failed")}</p>
+        <button type="button" data-testid="lesson-load-retry" onClick={load}>
+          {t("lesson.retry_button")}
+        </button>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <div id="app">
+        <p data-testid="lesson-loading">{t("lesson.loading")}</p>
+      </div>
+    );
+  }
+
   return (
     <div id="app">
-      <ExerciseScreen exercises={exercises} />
+      <LessonFlow
+        // TODO(PR riêng, việc 2 brief C6): bỏ cast khi ResolvedLesson.id
+        // được khai tường minh (packages/lesson-engine/src/content/types.ts)
+        lessonId={lesson.id as string}
+        explanation={lesson.explanation as ExplanationBlock[]}
+        exercises={lesson.exercises as DisplayExercise[]}
+        test={
+          lesson.test && {
+            exercises: lesson.test.exercises as DisplayExercise[],
+          }
+        }
+      />
     </div>
   );
 }

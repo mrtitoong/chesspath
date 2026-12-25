@@ -9,12 +9,26 @@ import "./exercise.css";
 export function ExerciseScreen({
   exercises,
   onComplete,
+  startIndex = 0,
+  nextMode = "gated",
+  hintsEnabled = true,
+  onExerciseCorrect,
+  onExerciseWrong,
 }: {
   exercises: DisplayExercise[];
   onComplete?: () => void;
+  /** Resume point after reload (C6, R-002): index of the first not-yet-completed exercise. */
+  startIndex?: number;
+  /** "always" is the lesson test (R-002): wrong answers don't block progress. */
+  nextMode?: "gated" | "always";
+  hintsEnabled?: boolean;
+  onExerciseCorrect?: (exerciseId: string) => void;
+  onExerciseWrong?: (exerciseId: string) => void;
 }) {
   const { t } = useTranslation();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    Math.min(startIndex, Math.max(exercises.length - 1, 0)),
+  );
   const [answered, setAnswered] = useState(false);
   const exercise = exercises[index];
   const isLast = index === exercises.length - 1;
@@ -65,13 +79,18 @@ export function ExerciseScreen({
       <ExerciseBoard
         key={exercise.id}
         exercise={exercise}
-        onCorrect={() => setAnswered(true)}
+        hintsEnabled={hintsEnabled}
+        onCorrect={() => {
+          setAnswered(true);
+          onExerciseCorrect?.(exercise.id);
+        }}
+        onWrongAttempt={() => onExerciseWrong?.(exercise.id)}
       />
       <button
         type="button"
         className="exercise-screen__next"
         data-testid="next-button"
-        disabled={!answered}
+        disabled={nextMode === "gated" && !answered}
         onClick={handleNext}
       >
         {t("exercise.next_button")}

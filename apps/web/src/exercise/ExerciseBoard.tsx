@@ -33,9 +33,14 @@ type Phase = "pending" | "correct" | "wrong";
 export function ExerciseBoard({
   exercise,
   onCorrect,
+  onWrongAttempt,
+  hintsEnabled = true,
 }: {
   exercise: DisplayExercise;
   onCorrect?: () => void;
+  onWrongAttempt?: () => void;
+  /** Lesson test questions disallow hints (lesson JSON `test.hintsAllowed`). */
+  hintsEnabled?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -59,8 +64,9 @@ export function ExerciseBoard({
     hintAvailable: boolean;
   }) {
     setWrongAttempts(result.wrongAttempts);
-    setHintAvailable(result.hintAvailable);
+    setHintAvailable(hintsEnabled && result.hintAvailable);
     setPhase("wrong");
+    onWrongAttempt?.();
   }
 
   function markCorrect() {
