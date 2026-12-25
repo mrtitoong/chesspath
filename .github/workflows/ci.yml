@@ -83,6 +83,9 @@ jobs:
       - name: Lesson-reload check (R-002/R-003, TDD §5, guest progress ACs)
         run: pnpm run lesson-reload-check
 
+      - name: Checkpoint check (R-004/R-002, GWT-FP-03/04, C10)
+        run: pnpm run checkpoint-check
+
       - name: PR size (ADR-009, warn only)
         if: github.event_name == 'pull_request'
         run: node tools/ci/pr-size.mjs "${{ github.event.pull_request.base.sha }}"

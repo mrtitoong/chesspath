@@ -3,6 +3,7 @@ import {
   appendEvent,
   completedExerciseIds,
   emptyProgress,
+  isLessonCompleted,
   isLessonTestCompleted,
   loadProgress,
   parseProgress,
@@ -107,6 +108,47 @@ it("isLessonTestCompleted finds a lesson_test_completed event for the lesson", (
   };
   expect(isLessonTestCompleted(state, "l0-board-01")).toBe(true);
   expect(isLessonTestCompleted(state, "other-lesson")).toBe(false);
+});
+
+it("isLessonCompleted requires every exercise id done, and the test too when the lesson has one", () => {
+  const state = {
+    schemaVersion: 1,
+    events: [
+      {
+        type: "exercise_completed" as const,
+        lessonId: "l0-setup-02",
+        exerciseId: "ex1",
+        ts: 1,
+      },
+      {
+        type: "exercise_completed" as const,
+        lessonId: "l0-setup-02",
+        exerciseId: "ex2",
+        ts: 2,
+      },
+    ],
+  };
+  // Missing an exercise.
+  expect(
+    isLessonCompleted(state, "l0-setup-02", ["ex1", "ex2", "ex3"], false),
+  ).toBe(false);
+  // All exercises done, no test required.
+  expect(isLessonCompleted(state, "l0-setup-02", ["ex1", "ex2"], false)).toBe(
+    true,
+  );
+  // All exercises done but the lesson has a test that hasn't been completed.
+  expect(isLessonCompleted(state, "l0-setup-02", ["ex1", "ex2"], true)).toBe(
+    false,
+  );
+
+  const withTest = appendEvent(state, {
+    type: "lesson_test_completed",
+    lessonId: "l0-setup-02",
+    ts: 3,
+  });
+  expect(isLessonCompleted(withTest, "l0-setup-02", ["ex1", "ex2"], true)).toBe(
+    true,
+  );
 });
 
 function fakeStorage(initial: Record<string, string> = {}): Storage {

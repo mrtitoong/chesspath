@@ -128,3 +128,19 @@ export function isLessonTestCompleted(
       event.type === "lesson_test_completed" && event.lessonId === lessonId,
   );
 }
+
+// C10/R-004: a checkpoint's afterLessonIds eligibility check needs to know
+// whether a whole lesson is done, not just individual exercises -- every one
+// of its exerciseIds must be completed, and its test (if it has one) too.
+export function isLessonCompleted(
+  state: ProgressState,
+  lessonId: string,
+  exerciseIds: string[],
+  hasTest: boolean,
+): boolean {
+  const completedIds = completedExerciseIds(state, lessonId);
+  const allExercisesDone = exerciseIds.every((id) => completedIds.has(id));
+  return (
+    allExercisesDone && (!hasTest || isLessonTestCompleted(state, lessonId))
+  );
+}
