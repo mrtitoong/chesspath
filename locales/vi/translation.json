@@ -59,9 +59,18 @@
     "header": {
       "title": "Trận thực hành — AI mức 1"
     },
+    "loading": "Đang chuẩn bị ván đấu...",
+    "load_failed": "Không tải được ván đấu này.",
     "button": {
       "offer_draw": "Đề nghị hòa",
       "resign": "Xin thua"
+    },
+    "draw_declined": "AI mức này không nhận lời đề nghị hòa. Ván vẫn tiếp tục.",
+    "engine": {
+      "searchFailed": "AI gặp lỗi khi tìm nước đi.",
+      "noMove": "AI không trả về nước đi nào.",
+      "illegalMove": "AI trả về một nước đi không hợp lệ.",
+      "retry_button": "Thử lại nước AI"
     }
   },
   "result": {

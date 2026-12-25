@@ -20,5 +20,32 @@
     "retry_button": "Retry",
     "practice_button": "Practice match",
     "practice_placeholder": "The practice match is coming soon!"
+  },
+  "practice": {
+    "header": {
+      "title": "Practice match — AI level 1"
+    },
+    "loading": "Preparing the match...",
+    "load_failed": "Couldn't load this match.",
+    "button": {
+      "offer_draw": "Offer draw",
+      "resign": "Resign"
+    },
+    "draw_declined": "This AI level does not accept draw offers. The game continues.",
+    "engine": {
+      "searchFailed": "The AI ran into an error finding a move.",
+      "noMove": "The AI didn't return a move.",
+      "illegalMove": "The AI returned an illegal move.",
+      "retry_button": "Retry AI move"
+    }
+  },
+  "result": {
+    "win": "You won!",
+    "loss": "You lost.",
+    "draw": "The game is a draw.",
+    "button": {
+      "play_again": "Play again",
+      "back_to_roadmap": "Back to Roadmap"
+    }
   }
 }
