@@ -1,0 +1,249 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  PracticeEngineError,
+  PracticeSession,
+  type AiLevelConfig,
+  type EngineWorker,
+  type PracticeEngineErrorCode,
+  type PracticeResult,
+} from "@chesspath/engine-adapter";
+import { BoardView } from "../board/BoardView";
+import { ENGINE_INIT_TIMEOUT_MS } from "../engine/engineClient";
+import { createStockfishWorker } from "../engine/stockfishWorkerFactory";
+import "./practice.css";
+
+type Phase = "loading" | "playing" | "ended" | "load-failed";
+
+// GWT-R009-01..07, first-playable.md §4 (R-009): one practice game vs
+// PracticeSession's AI, learner always plays white. Owns the session's
+// lifetime (creates it on mount/"Chơi lại", disposes on unmount/restart) --
+// no history/rating/unlock-state is read or written here, matching
+// PracticeSession's own non-persistence contract (GWT-R009-04: an abandoned
+// game is simply never recorded in the first place).
+export function PracticeScreen({
+  aiLevel,
+  createWorker = createStockfishWorker,
+  onExit,
+}: {
+  aiLevel: AiLevelConfig;
+  /** Test seam: production defaults to the real Stockfish worker. */
+  createWorker?: () => EngineWorker;
+  onExit?: () => void;
+}) {
+  const { t } = useTranslation();
+  const sessionRef = useRef<PracticeSession | null>(null);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [fen, setFen] = useState("");
+  const [result, setResult] = useState<PracticeResult | null>(null);
+  const [engineError, setEngineError] =
+    useState<PracticeEngineErrorCode | null>(null);
+  const [drawDeclined, setDrawDeclined] = useState(false);
+
+  const startGame = useCallback(() => {
+    sessionRef.current?.dispose();
+    setPhase("loading");
+    setResult(null);
+    setEngineError(null);
+    setDrawDeclined(false);
+    const session = new PracticeSession(createWorker, aiLevel);
+    sessionRef.current = session;
+    session
+      .start(ENGINE_INIT_TIMEOUT_MS)
+      .then((outcome) => {
+        if (sessionRef.current !== session) {
+          return; // superseded by a later startGame() (e.g. a fast "Chơi lại")
+        }
+        if (!outcome.ok) {
+          // start() never actually returns {ok:false} today (no learner
+          // move/turn check applies before the first move), but the return
+          // type is shared with playLearnerMove()'s -- narrow defensively.
+          setPhase("load-failed");
+          return;
+        }
+        setFen(outcome.fen);
+        if (outcome.result) {
+          setResult(outcome.result);
+          setPhase("ended");
+        } else {
+          setPhase("playing");
+        }
+      })
+      .catch(() => {
+        if (sessionRef.current === session) {
+          setPhase("load-failed");
+        }
+      });
+  }, [aiLevel, createWorker]);
+
+  useEffect(() => {
+    startGame();
+    return () => sessionRef.current?.dispose();
+  }, [startGame]);
+
+  function applyMoveOutcome(outcome: {
+    fen: string;
+    result: PracticeResult | null;
+  }) {
+    setFen(outcome.fen);
+    if (outcome.result) {
+      setResult(outcome.result);
+      setPhase("ended");
+    }
+  }
+
+  async function handleMoveAttempt(uci: string) {
+    const session = sessionRef.current;
+    if (!session || phase !== "playing") {
+      return;
+    }
+    setDrawDeclined(false);
+    try {
+      const outcome = await session.playLearnerMove(uci);
+      if (outcome.ok) {
+        applyMoveOutcome(outcome);
+      }
+      // {ok:false}: illegal move or a turn-order rejection -- BoardView snaps
+      // itself back since `fen` state here never changes.
+    } catch (error) {
+      if (!(error instanceof PracticeEngineError)) {
+        throw error;
+      }
+      setEngineError(error.code);
+    }
+  }
+
+  async function handleRetryAiMove() {
+    const session = sessionRef.current;
+    if (!session) {
+      return;
+    }
+    setEngineError(null);
+    try {
+      const outcome = await session.retryAiMove();
+      if (outcome.ok) {
+        applyMoveOutcome(outcome);
+      }
+    } catch (error) {
+      if (!(error instanceof PracticeEngineError)) {
+        throw error;
+      }
+      setEngineError(error.code);
+    }
+  }
+
+  function handleOfferDraw() {
+    const session = sessionRef.current;
+    if (!session || phase !== "playing") {
+      return;
+    }
+    const outcome = session.offerDraw();
+    if (outcome.accepted) {
+      setResult(outcome.result);
+      setPhase("ended");
+    } else {
+      // Lan, 25/12 (core-loop.md §4.6, option A): not yet reachable with
+      // today's single AI level (alwaysAcceptDraw: true), but handled for
+      // when a future level sets it to false.
+      setDrawDeclined(true);
+    }
+  }
+
+  function handleResign() {
+    const session = sessionRef.current;
+    if (!session || phase !== "playing") {
+      return;
+    }
+    setResult(session.resign());
+    setPhase("ended");
+  }
+
+  if (phase === "loading") {
+    return (
+      <div className="practice-screen">
+        <p data-testid="practice-loading">{t("practice.loading")}</p>
+      </div>
+    );
+  }
+
+  if (phase === "load-failed") {
+    return (
+      <div className="practice-screen">
+        <p data-testid="practice-load-failed">{t("practice.load_failed")}</p>
+        <button
+          type="button"
+          className="practice-screen__button"
+          data-testid="practice-retry-button"
+          onClick={startGame}
+        >
+          {t("lesson.retry_button")}
+        </button>
+      </div>
+    );
+  }
+
+  if (phase === "ended" && result) {
+    return (
+      <div className="practice-screen">
+        <p data-testid="practice-result">{t(`result.${result.outcome}`)}</p>
+        <button
+          type="button"
+          className="practice-screen__button"
+          data-testid="play-again-button"
+          onClick={startGame}
+        >
+          {t("result.button.play_again")}
+        </button>
+        <button
+          type="button"
+          className="practice-screen__button"
+          data-testid="back-to-roadmap-button"
+          onClick={onExit}
+        >
+          {t("result.button.back_to_roadmap")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="practice-screen">
+      <h1 className="practice-screen__title">{t("practice.header.title")}</h1>
+      <BoardView fen={fen} inputMode="drag" onMoveAttempt={handleMoveAttempt} />
+      {engineError && (
+        <div data-testid="practice-engine-error">
+          <p>{t(engineError)}</p>
+          <button
+            type="button"
+            className="practice-screen__button"
+            data-testid="retry-ai-move-button"
+            onClick={handleRetryAiMove}
+          >
+            {t("practice.engine.retry_button")}
+          </button>
+        </div>
+      )}
+      {drawDeclined && (
+        <p data-testid="practice-draw-declined">
+          {t("practice.draw_declined")}
+        </p>
+      )}
+      <button
+        type="button"
+        className="practice-screen__button"
+        data-testid="offer-draw-button"
+        onClick={handleOfferDraw}
+      >
+        {t("practice.button.offer_draw")}
+      </button>
+      <button
+        type="button"
+        className="practice-screen__button"
+        data-testid="resign-button"
+        onClick={handleResign}
+      >
+        {t("practice.button.resign")}
+      </button>
+    </div>
+  );
+}
