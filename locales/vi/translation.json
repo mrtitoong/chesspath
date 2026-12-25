@@ -35,6 +35,7 @@
   },
   "checkpoint": {
     "ineligible_message": "Bạn cần hoàn thành các bài học sau trước khi làm bài kiểm tra này:",
+    "first_attempt_notice": "Bạn có thể thử lại mỗi câu để học thêm, nhưng điểm được tính theo câu trả lời đầu tiên của bạn.",
     "score": "Bạn đúng {{correct}}/{{total}} câu",
     "pass_message": "Chúc mừng! Bạn đã qua bài kiểm tra.",
     "fail_message": "Chưa đạt. Hãy xem lại các câu sai rồi làm lại nhé!",

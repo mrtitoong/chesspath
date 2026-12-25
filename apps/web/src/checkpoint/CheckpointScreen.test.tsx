@@ -78,6 +78,17 @@ function answerAll(correctFlags: boolean[]) {
   });
 }
 
+it("shows the first-attempt-scoring notice during the test (GDD core-loop §4.2)", () => {
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={ALL_LESSONS_DONE}
+    />,
+  );
+  expect(screen.getByTestId("checkpoint-first-attempt-notice")).toBeTruthy();
+});
+
 it("shows the ineligible message with the missing lesson ids when not all afterLessonIds are done (AC2)", () => {
   render(
     <CheckpointScreen

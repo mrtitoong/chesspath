@@ -67,18 +67,26 @@ export function CheckpointScreen({
 
   if (phase === "test") {
     return (
-      <ExerciseScreen
-        key="checkpoint-test"
-        exercises={exercises}
-        nextMode="always"
-        // GWT-FP-03/04, R-004: the checkpoint test never offers hints,
-        // regardless of checkpoint.hintsAllowed (same hard rule as the
-        // lesson test phase in LessonFlow.tsx).
-        hintsEnabled={false}
-        onExerciseCorrect={(exerciseId) => recordAnswer(exerciseId, true)}
-        onExerciseWrong={(exerciseId) => recordAnswer(exerciseId, false)}
-        onComplete={handleComplete}
-      />
+      <div>
+        {/* Lan, GDD core-loop §4.2: retrying a question is allowed for
+            learning, but gradeCheckpoint (lesson-engine) scores the first
+            answer per exercise, so the learner must be told up front. */}
+        <p data-testid="checkpoint-first-attempt-notice">
+          {t("checkpoint.first_attempt_notice")}
+        </p>
+        <ExerciseScreen
+          key="checkpoint-test"
+          exercises={exercises}
+          nextMode="always"
+          // GWT-FP-03/04, R-004: the checkpoint test never offers hints,
+          // regardless of checkpoint.hintsAllowed (same hard rule as the
+          // lesson test phase in LessonFlow.tsx).
+          hintsEnabled={false}
+          onExerciseCorrect={(exerciseId) => recordAnswer(exerciseId, true)}
+          onExerciseWrong={(exerciseId) => recordAnswer(exerciseId, false)}
+          onComplete={handleComplete}
+        />
+      </div>
     );
   }
 
