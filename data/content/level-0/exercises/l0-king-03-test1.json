@@ -4,9 +4,9 @@
   "fen": "k7/8/8/3K4/8/8/8/8 w - - 0 1",
   "boardMode": "standard",
   "prompt": {
-    "vi": "Đưa Vua từ d5 đến c6."
+    "vi": "Vua ở d5 đi 1 ô theo đường chéo lên bên trái. Chạm vào ô đó."
   },
-  "type": "move",
+  "type": "click_square",
   "hint": {
     "vi": "Vua đi 1 ô theo đường chéo lên bên trái."
   },
@@ -20,10 +20,6 @@
     }
   },
   "correct": {
-    "steps": [
-      {
-        "accepted": ["d5c6"]
-      }
-    ]
+    "squares": ["c6"]
   }
 }
