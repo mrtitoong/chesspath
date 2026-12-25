@@ -263,6 +263,7 @@ R-009 (Should — trận thực hành mỗi cấp), R-020 (Must — engine AI, m
 - **GWT-R009-04:** Given người học thoát ván giữa chừng (đóng tab hoặc bấm Về Lộ trình), Then ván không xuất hiện trong lịch sử ván (R-052) và không tính vào bất kỳ rating nào (R-033).
 - **GWT-R009-05 (luật cờ trong ván thực hành, R-021 + D4):** Given ván thực hành đạt trạng thái lặp 3 lần hoặc 50 nước không bắt/đi Tốt, Then hệ thống tự động báo hòa ngay (không chờ người chơi yêu cầu), đúng quyết định D4/ADR-003 cho "ván thường".
 - **GWT-R009-06 (trả lời Q-TP2 — ngưỡng gợi ý tăng mức):** Given người học vừa thắng ván thứ 3 liên tiếp ở cùng một mức AI (không có ván hòa/thua/thoát giữa chừng xen vào), When màn tổng kết ván thứ 3 hiện ra, Then hiện thêm gợi ý không chặn "Bạn chơi tốt ở mức này — thử mức cao hơn?" với 2 nút "Lên mức kế"/"Tiếp tục mức này", không tự chuyển mức; Given người học thua hoặc hòa 1 ván, Then bộ đếm ván thắng liên tiếp về 0 và gợi ý không hiện cho tới khi đủ 3 ván thắng liên tiếp mới.
+  - **Lưu trữ (Lan, 25/12, trả lời câu hỏi của Minh về C11):** bộ đếm ván thắng liên tiếp chỉ lưu **trong phiên** (biến cục bộ ở màn Trận thực hành), không lưu vào tiến độ tài khoản (R-006) — tải lại trang hoặc rời màn về Lộ trình thì bộ đếm reset về 0, coi như một lần "rời giữa chừng" bình thường. Lý do: Pillar 5 (tối giản) — R-009 tự nó đã là **Should**, không cần xây tầng lưu trữ bền vững cho một gợi ý phụ bên trong nó trước khi các phần Must ổn; đủ để PO kiểm chứng cảm giác nếu thắng 3 ván liên tiếp trong cùng một lượt chơi. Lưu bền qua nhiều phiên (nếu cần sau này) thuộc phạm vi R-006, chưa chốt ở đây.
 - **GWT-R009-07 (trả lời Q-C11-11 — AI mức 1 nhận đề nghị hòa):** Given đang trong ván thực hành với AI mức 1 (bất kỳ thời điểm, bất kỳ thế cờ), When người học bấm "Đề nghị hòa", Then AI nhận ngay không điều kiện trong ≤1s, hiện màn tổng kết "Ván cờ hòa." như mọi ván hòa khác (GWT-R009-03).
 
 ---
@@ -281,6 +282,7 @@ Quy ước: `[ ]` = vùng/khối UI, `→` = luồng chuyển màn. Mobile 360px
 [Thanh trên: Logo ChessPath | (chưa đăng nhập: nút "Đăng ký/Đăng nhập")]
 [Lưới 10 thẻ cấp, 5 thẻ/hàng x 2 hàng]
   Thẻ Cấp 0: [Tên "Cấp 0 — Làm quen"] [ELO 0→350] [Số bài "3/12 (bản thử)"] [thanh % hoàn thành] → bấm vào mở Bài đang học / màn Bài học đầu
+    + Nút phụ "Trận thực hành" trên thẻ (góc dưới, không che vùng chạm chính) → vào thẳng Trận thực hành AI mức 1 (mục 4), **luôn sáng, không bị khóa bởi bài kiểm tra** — đây là nhánh (b) của GWT-R009-01 (khác nhánh (a), nút trên màn kết quả bài kiểm tra, chỉ sáng khi ≥80%). Không cần học xong bài nào cũng bấm được, vì Trận thực hành không phải cổng R-004 (core-loop.md §4.6: "không chặn mở cấp").
   Thẻ Cấp 1–9: [icon khóa] [Tên cấp] [ELO] → bấm vào hiện tooltip, không chuyển màn
 ```
 
