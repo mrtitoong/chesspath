@@ -13,7 +13,7 @@
     },
     "alwaysAcceptDraw": {
       "const": true,
-      "$comment": "GWT-R009-07: AI mức 1 luôn nhận đề nghị hòa, không điều kiện. C11 đọc field này, không hard-code trong UI. Khoá true (PR #39 review, Khoa) cho tới khi Lan chốt cách AI từ chối hòa - PracticeSession.offerDraw() ném lỗi nếu field này false, vì chưa có đặc tả hành vi từ chối."
+      "$comment": "GWT-R009-07: AI mức 1 luôn nhận đề nghị hòa, không điều kiện. C11 đọc field này, không hard-code trong UI. Khoá true vì mức 1 là AI duy nhất có data hôm nay; Lan đã chốt (25/12, core-loop.md §4.6, phương án A) hành vi khi field này false cho mức 2+ sau này: PracticeSession.offerDraw() trả về từ chối (ván tiếp tục), không ném lỗi và không nhận hòa giả."
     },
     "timeoutMs": {
       "type": "integer",

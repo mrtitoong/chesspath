@@ -201,9 +201,12 @@ describe("PracticeSession resign()/offerDraw() while the AI is thinking (PR #39 
     await session.start(1000);
 
     const firstMove = session.playLearnerMove("e2e4");
-    const result = session.offerDraw();
+    const drawOutcome = session.offerDraw();
 
-    expect(result).toEqual({ outcome: "draw", reason: "draw-offer" });
+    expect(drawOutcome).toEqual({
+      accepted: true,
+      result: { outcome: "draw", reason: "draw-offer" },
+    });
     expect(stopCount.value).toBe(1);
 
     respond(["info depth 1 multipv 1 score cp 0 pv g8f6"], "g8f6");
@@ -362,14 +365,19 @@ describe("PracticeSession.offerDraw (GWT-R009-07)", () => {
 
     // offerDraw() is not async: settling with no engine round-trip trivially
     // meets the "<=1s" budget (TC-C11-11/TC-C11-11b).
-    const result = session.offerDraw();
+    const outcome = session.offerDraw();
 
-    expect(result).toEqual({ outcome: "draw", reason: "draw-offer" });
-    expect(session.getResult()).toEqual(result);
+    expect(outcome).toEqual({
+      accepted: true,
+      result: { outcome: "draw", reason: "draw-offer" },
+    });
+    expect(session.getResult()).toEqual(
+      outcome.accepted ? outcome.result : null,
+    );
     session.dispose();
   });
 
-  it("throws instead of fabricating a result when the AI level does not always accept draws", async () => {
+  it("declines (game continues) rather than ending or throwing, when the AI level does not always accept draws (Lan 25/12, core-loop.md §4.6)", async () => {
     const declineLevel: AiLevelConfig = {
       ...AI_LEVEL,
       alwaysAcceptDraw: false,
@@ -380,7 +388,9 @@ describe("PracticeSession.offerDraw (GWT-R009-07)", () => {
     );
     await session.start(1000);
 
-    expect(() => session.offerDraw()).toThrow(/does not|never accepts/);
+    const outcome = session.offerDraw();
+
+    expect(outcome).toEqual({ accepted: false });
     expect(session.getResult()).toBeNull();
     session.dispose();
   });

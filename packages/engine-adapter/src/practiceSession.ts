@@ -49,6 +49,10 @@ export type PracticeMoveOutcome =
   | { ok: true; fen: string; result: PracticeResult | null }
   | { ok: false; error: InvalidMoveError | PracticeTurnError };
 
+/** offerDraw()'s result: declined means the game continues (GDD core-loop.md §4.6, option A). */
+export type DrawOfferOutcome =
+  { accepted: true; result: PracticeResult } | { accepted: false };
+
 /** i18n key placeholder (no locales translation.json entries yet - Nam's C11 UI adds the display text). */
 export type PracticeEngineErrorCode =
   | "practice.engine.searchFailed"
@@ -244,22 +248,24 @@ export class PracticeSession {
   /**
    * GWT-R009-07/TC-C11-11b: AI always accepts when alwaysAcceptDraw is set
    * (no engine round-trip needed, so this settles synchronously, well within
-   * the 1s budget). No AI level declines a draw today (every entry in
-   * data/ai-levels.json has alwaysAcceptDraw: true) - a decline path isn't
-   * specified by any GWT/AC yet, so this throws rather than fabricate one.
+   * the 1s budget).
+   *
+   * Lan, 25/12 (core-loop.md §4.6, option A - every ai-levels.json entry
+   * today has alwaysAcceptDraw: true, so this only matters once a future
+   * level sets it to false): an AI level that never accepts always declines,
+   * with a clear reason for the UI to show, instead of ending the game or
+   * throwing. The game continues; the learner can keep playing or resign.
    */
-  offerDraw(): PracticeResult {
+  offerDraw(): DrawOfferOutcome {
     if (this.result) {
       throw new Error("PracticeSession: game already ended");
     }
     if (!this.aiLevel.alwaysAcceptDraw) {
-      throw new Error(
-        "PracticeSession: this AI level never accepts a draw offer and no decline behavior is specified yet",
-      );
+      return { accepted: false };
     }
     this.stopAiSearch();
     this.finish({ outcome: "draw", reason: "draw-offer" });
-    return this.result!;
+    return { accepted: true, result: this.result! };
   }
 
   /** TC-C11-10: ends immediately, no AI confirmation needed. */
