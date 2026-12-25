@@ -90,11 +90,45 @@ neg("ai-level", lambda d: d.update(tier="limitStrength"), "tier != weakened (B3b
 neg("ai-level", lambda d: d["weakened"].update(multiPv=2), "MultiPV < 4 (TDD §4.3)")
 neg("ai-level", lambda d: d["weakened"].update(blunderProbability=1.5), "blunderProbability > 1")
 neg("ai-level", lambda d: d.pop("alwaysAcceptDraw"), "missing alwaysAcceptDraw (GWT-R009-07)")
+def find_duplicate_content_ids(entries):
+    """entries: iterable of (kind, id, rel). Returns a list of (rel, id, kind,
+    first_rel) for every entry whose id already occurred for that same kind.
+    One dict per kind, mirroring fs-content-source.ts's separate levels/
+    lessons/exercises Maps (PR #47 review): a level and an exercise are free
+    to reuse the same id string, but two lessons (or two exercises) sharing an
+    id -- even across different level-*/ directories -- silently overwrite
+    each other in that kind's Map instead of erroring."""
+    seen_by_kind: dict[str, dict[str, str]] = {}
+    duplicates = []
+    for kind, content_id, rel in entries:
+        ids_for_kind = seen_by_kind.setdefault(kind, {})
+        if content_id in ids_for_kind:
+            duplicates.append((rel, content_id, kind, ids_for_kind[content_id]))
+        else:
+            ids_for_kind[content_id] = rel
+    return duplicates
+
+# Self-test for find_duplicate_content_ids itself (PR #47 review, non-blocking
+# item 4): proves it catches a same-kind duplicate across two level
+# directories, and does NOT flag the same id string reused across kinds,
+# since that never collides at runtime (separate Maps per kind).
+_dup_cases = find_duplicate_content_ids(
+    [
+        ("lesson", "dup-id", "data/content/level-0/lessons/a.json"),
+        ("lesson", "dup-id", "data/content/level-1/lessons/b.json"),
+        ("level", "dup-id", "data/content/levels/c.json"),
+    ]
+)
+_dup_ok = len(_dup_cases) == 1 and _dup_cases[0][1] == "dup-id" and _dup_cases[0][2] == "lesson"
+print(f"NEG content duplicate id (same kind across levels): {'rejected OK' if _dup_ok else 'NOT rejected (FAIL)'}")
+fails += not _dup_ok
+
 # authored content (C12 and later); folder name selects the schema
 CONTENT_KINDS = {"levels": "level", "lessons": "lesson", "exercises": "exercise", "puzzles": "puzzle"}
 content_root = root / "data/content"
 if content_root.is_dir():
     checked = 0
+    content_id_entries = []
     for p in sorted(content_root.rglob("*.json")):
         rel = p.relative_to(root).as_posix()
         kind = CONTENT_KINDS.get(p.parent.name)
@@ -115,6 +149,12 @@ if content_root.is_dir():
             for e in errs:
                 where = "/".join(map(str, e.absolute_path)) or "<root>"
                 print(f"CONTENT {rel}: FAIL {where}: {e.message}")
+        content_id = doc.get("id") if isinstance(doc, dict) else None
+        if content_id is not None:
+            content_id_entries.append((kind, content_id, rel))
+    for rel, content_id, kind, first_rel in find_duplicate_content_ids(content_id_entries):
+        fails += 1
+        print(f"CONTENT {rel}: FAIL duplicate {kind} id '{content_id}' (also in {first_rel})")
     print(f"CONTENT checked {checked} file(s)")
 
 # data/ai-levels.json is the real, deployed array (not an .example.json) - PR #34 review
