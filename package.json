@@ -18,6 +18,7 @@
     "smoke:selftest": "node tools/smoke-test.test.mjs",
     "smoke": "pnpm --filter web build && node tools/smoke-test.mjs",
     "tap-target-check": "pnpm --filter web build && node tools/tap-target-check.mjs",
+    "lesson-reload-check": "pnpm --filter web build && node tools/lesson-reload-check.mjs",
     "license-check:selftest": "node tools/license-check.test.mjs",
     "license-check": "node tools/license-check.mjs"
   },

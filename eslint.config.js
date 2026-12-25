@@ -46,10 +46,11 @@ export default tseslint.config(
   },
   {
     // page.evaluate() callbacks here run in the browser, not Node.
-    files: ["tools/tap-target-check.mjs"],
+    files: ["tools/tap-target-check.mjs", "tools/lesson-reload-check.mjs"],
     languageOptions: {
       globals: {
         document: "readonly",
+        window: "readonly",
       },
     },
   },

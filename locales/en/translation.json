@@ -2,6 +2,9 @@
   "roadmap": {
     "title": "Roadmap"
   },
+  "lesson": {
+    "load_failed": "Couldn't load this lesson. Please try again."
+  },
   "exercise": {
     "hint_button": "Hint",
     "progress_label": "{{current}}/{{total}}",

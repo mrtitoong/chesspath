@@ -87,3 +87,39 @@ it("shows an empty state instead of throwing when exercises is empty", () => {
   expect(screen.getByTestId("exercise-empty-state")).toBeTruthy();
   expect(screen.queryByTestId("exercise-board")).toBeNull();
 });
+
+it("starts at startIndex (C6 resume after reload)", () => {
+  render(<ExerciseScreen exercises={EXERCISES} startIndex={1} />);
+  expect(screen.getByTestId("exercise-progress").textContent).toContain("2/2");
+});
+
+it("nextMode=always never gates Tiếp, even on a wrong answer (C6 lesson test)", () => {
+  const onComplete = vi.fn();
+  const onExerciseWrong = vi.fn();
+  render(
+    <ExerciseScreen
+      exercises={[EXERCISES[0]]}
+      nextMode="always"
+      onComplete={onComplete}
+      onExerciseWrong={onExerciseWrong}
+    />,
+  );
+  expect(nextButtonDisabled()).toBe(false);
+  tap("a1"); // wrong answer (correct is e4)
+  expect(onExerciseWrong).toHaveBeenCalledWith("ex1");
+  expect(nextButtonDisabled()).toBe(false);
+  fireEvent.click(screen.getByTestId("next-button"));
+  expect(onComplete).toHaveBeenCalledOnce();
+});
+
+it("hintsEnabled=false suppresses the hint button after wrong attempts (C6 lesson test)", () => {
+  const exercise: DisplayExercise = {
+    ...EXERCISES[0],
+    hint: { vi: "Gợi ý." },
+    hintAfterWrongAttempts: 1,
+  };
+  render(<ExerciseScreen exercises={[exercise]} hintsEnabled={false} />);
+  tap("a1");
+  tap("a1");
+  expect(screen.queryByTestId("hint-button")).toBeNull();
+});
