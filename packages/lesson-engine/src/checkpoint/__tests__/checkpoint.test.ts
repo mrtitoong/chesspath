@@ -102,6 +102,25 @@ describe("gradeCheckpoint passPercent boundary, integer comparison (PR #42 revie
       gradeCheckpoint(threeExerciseCheckpoint, answersWith(2)).passed,
     ).toBe(false);
   });
+
+  it("passPercent=58, total=50: 29/50 passes exactly at the threshold (2900 >= 2900); a float (correct/total)*100 comparison wrongly fails here (57.99999999999999 < 58) due to rounding (PR #47 review, Khoa)", () => {
+    const exerciseIds = Array.from(
+      { length: 50 },
+      (_, index) => `synthetic-ex-${index}`,
+    );
+    const fiftyExerciseCheckpoint = {
+      ...checkpoint!,
+      exerciseIds,
+      passPercent: 58,
+    };
+    const answers: CheckpointAnswer[] = exerciseIds.map(
+      (exerciseId, index) => ({
+        exerciseId,
+        correct: index < 29,
+      }),
+    );
+    expect(gradeCheckpoint(fiftyExerciseCheckpoint, answers).passed).toBe(true);
+  });
 });
 
 describe("checkCheckpointEligibility against level-0's real checkpoint (GWT-FP-03/04, R-004)", () => {
