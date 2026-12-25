@@ -43,13 +43,26 @@ export interface Exercise {
   [key: string]: unknown;
 }
 
-export interface ResolvedLessonTest extends Omit<LessonTest, "exerciseIds"> {
+// Khoa review (PR #41 follow-up, việc 2): `Omit<T, K>` on a type whose only
+// other properties come alongside a `[key: string]: unknown` index signature
+// widens `keyof T` to plain `string`, so `Pick`/`Omit`'s mapped-type
+// machinery loses every named property's specific type -- `id`/`levelId`
+// below silently became `unknown`. Explicit fields (plus the index
+// signature, so other passthrough content fields like `explanation` still
+// resolve) keep their own declared type when accessed by name.
+export interface ResolvedLessonTest {
+  blocking: boolean;
+  hintsAllowed: boolean;
   exerciseIds: string[];
   exercises: Exercise[];
+  [key: string]: unknown;
 }
 
-export interface ResolvedLesson extends Omit<Lesson, "exerciseIds" | "test"> {
+export interface ResolvedLesson {
+  id: string;
+  levelId: string;
   exerciseIds: string[];
   exercises: Exercise[];
   test?: ResolvedLessonTest;
+  [key: string]: unknown;
 }
