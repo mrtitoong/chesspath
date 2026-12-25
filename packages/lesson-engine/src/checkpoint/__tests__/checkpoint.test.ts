@@ -60,6 +60,22 @@ describe("gradeCheckpoint against level-0's real checkpoint (GWT-FP-03/04, R-004
     expect(result.wrongIds).toEqual([checkpoint!.exerciseIds[9]]);
     expect(result.passed).toBe(true);
   });
+
+  it("counts a retried exercise by its FIRST answer: wrong then correct still counts as wrong (GDD core-loop.md §4.2)", () => {
+    const retriedId = checkpoint!.exerciseIds[0];
+    const answers: CheckpointAnswer[] = [
+      { exerciseId: retriedId, correct: false },
+      { exerciseId: retriedId, correct: true },
+      ...checkpoint!.exerciseIds.slice(1).map((exerciseId) => ({
+        exerciseId,
+        correct: true,
+      })),
+    ];
+    const result = gradeCheckpoint(checkpoint!, answers);
+    expect(result.correct).toBe(9);
+    expect(result.wrongIds).toEqual([retriedId]);
+    expect(result.passed).toBe(true);
+  });
 });
 
 describe("gradeCheckpoint passPercent boundary, integer comparison (PR #42 review, Khoa note 1)", () => {
