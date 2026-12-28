@@ -40,8 +40,7 @@
     "pass_message": "Chúc mừng! Bạn đã qua bài kiểm tra.",
     "fail_message": "Chưa đạt. Hãy xem lại các câu sai rồi làm lại nhé!",
     "retry_button": "Làm lại",
-    "practice_button": "Trận thực hành",
-    "practice_placeholder": "Trận thực hành đang được chuẩn bị, sẽ có sớm!"
+    "practice_button": "Trận thực hành"
   },
   "quiz": {
     "title": "Bài kiểm tra — Cấp 0 (bản thử)",

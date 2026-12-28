@@ -103,6 +103,31 @@ it("shows the ineligible message with the missing lesson ids when not all afterL
   expect(missing).toContain("l0-king-03");
 });
 
+it("ineligible screen's back-to-roadmap button only shows up with onExit, and calls it (C9 scope item 3)", () => {
+  const onExit = vi.fn();
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={new Set(["l0-board-01"])}
+      onExit={onExit}
+    />,
+  );
+  fireEvent.click(screen.getByTestId("checkpoint-back-to-roadmap"));
+  expect(onExit).toHaveBeenCalledTimes(1);
+});
+
+it("ineligible screen has no back-to-roadmap button without onExit", () => {
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={new Set(["l0-board-01"])}
+    />,
+  );
+  expect(screen.queryByTestId("checkpoint-back-to-roadmap")).toBeNull();
+});
+
 it("shows resolved lesson titles (not raw ids) in the missing-lessons list when given lessonTitles (PR #44 review)", () => {
   render(
     <CheckpointScreen
@@ -195,15 +220,17 @@ it("passPercent overridden to 100 makes 8/10 fail instead of pass (AC3)", () => 
   expect(screen.getByTestId("checkpoint-fail-message")).toBeTruthy();
 });
 
-it("the practice button after passing shows a placeholder, not any level-1 content", () => {
+it("the practice button after passing calls onPracticeMatch (real PracticeScreen, not a placeholder; C9 scope item 4)", () => {
+  const onPracticeMatch = vi.fn();
   render(
     <CheckpointScreen
       checkpoint={CHECKPOINT}
       exercises={EXERCISES}
       completedLessonIds={ALL_LESSONS_DONE}
+      onPracticeMatch={onPracticeMatch}
     />,
   );
   answerAll([true, true, true, true, true, true, true, true, true, true]);
   fireEvent.click(screen.getByTestId("checkpoint-practice-button"));
-  expect(screen.getByTestId("checkpoint-practice")).toBeTruthy();
+  expect(onPracticeMatch).toHaveBeenCalledTimes(1);
 });

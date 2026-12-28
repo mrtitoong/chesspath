@@ -26,6 +26,16 @@ describe("isMoveExercise against real l0-king-03 content", () => {
       ].sort(),
     );
   });
+
+  it("returns false for a type: move exercise that has placePiece (l0-setup-02-ex1, Khoa review on #53)", () => {
+    const placePieceLesson = loader.loadLesson("l0-setup-02");
+    const exercise = placePieceLesson.exercises.find(
+      (e) => e.id === "l0-setup-02-ex1",
+    );
+    if (!exercise) throw new Error("fixture l0-setup-02-ex1 should exist");
+    expect(exercise.type).toBe("move");
+    expect(isMoveExercise(exercise)).toBe(false);
+  });
 });
 
 describe("evaluateMoveAttempt against real l0-king-03 move exercises", () => {
