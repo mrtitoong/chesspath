@@ -36,6 +36,12 @@ function tap(square: Square) {
   });
 }
 
+function move(uci: string) {
+  act(() => {
+    (latestBoardProps().onMoveAttempt as (u: string) => void)(uci);
+  });
+}
+
 const PLACE_PIECE_EXERCISE: DisplayExercise = {
   id: "l0-setup-02-ex1",
   type: "move",
@@ -76,6 +82,53 @@ const TRUE_FALSE_EXERCISE: DisplayExercise = {
     wrong: { vi: "Chưa đúng, thử lại nhé!" },
   },
 };
+
+const MOVE_EXERCISE: DisplayExercise = {
+  id: "l0-king-03-ex1",
+  type: "move",
+  fen: "k7/8/8/8/4K3/8/8/8 w - - 0 1",
+  correct: { steps: [{ accepted: ["e4f5"] }] },
+  hintAfterWrongAttempts: 2,
+  prompt: { vi: "Đưa Vua từ e4 đến f5." },
+  hint: { vi: "Vua đi 1 ô theo đường chéo lên bên phải." },
+  feedback: {
+    correct: { vi: "Đúng rồi, nước đi hợp lệ!" },
+    wrong: { vi: "Chưa đúng, Vua chỉ đi được 1 ô — thử lại nhé!" },
+  },
+};
+
+it("move: uses drag input (not tap) so cm-chessboard accepts drag-drop and tap-to-tap", () => {
+  render(<ExerciseBoard exercise={MOVE_EXERCISE} />);
+  expect(latestBoardProps().inputMode).toBe("drag");
+});
+
+it("move: the accepted uci marks correct and updates the board to the resulting fen", () => {
+  render(<ExerciseBoard exercise={MOVE_EXERCISE} />);
+  move("e4f5");
+  expect(latestBoardProps().fen).toBe("k7/8/8/5K2/8/8/8/8 b - - 1 1");
+  expect(screen.getByTestId("exercise-feedback").textContent).toBe(
+    "Đúng rồi, nước đi hợp lệ!",
+  );
+  expect(screen.getByTestId("exercise-board").dataset.phase).toBe("correct");
+});
+
+it("move: a different legal uci counts a wrong attempt, board stays on the original fen", () => {
+  render(<ExerciseBoard exercise={MOVE_EXERCISE} />);
+  move("e4d3");
+  expect(latestBoardProps().fen).toBe(MOVE_EXERCISE.fen);
+  expect(screen.getByTestId("exercise-feedback").textContent).toBe(
+    "Chưa đúng, Vua chỉ đi được 1 ô — thử lại nhé!",
+  );
+  expect(screen.getByTestId("exercise-board").dataset.phase).toBe("wrong");
+});
+
+it("move: a chess-illegal uci is rejected, not a wrong attempt (core-loop.md §4.3)", () => {
+  render(<ExerciseBoard exercise={MOVE_EXERCISE} />);
+  move("e4e9");
+  expect(screen.queryByTestId("exercise-feedback")).toBeNull();
+  expect(screen.getByTestId("exercise-board").dataset.phase).toBe("pending");
+  expect(latestBoardProps().fen).toBe(MOVE_EXERCISE.fen);
+});
 
 it("placePiece: tapping the correct square shows the piece and the correct feedback", () => {
   render(<ExerciseBoard exercise={PLACE_PIECE_EXERCISE} />);
