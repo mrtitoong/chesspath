@@ -92,6 +92,22 @@ export default function App() {
     load();
   }, [load]);
 
+  // Khoa review (PR #58 non-blocker 2): logging from the render body fires
+  // on every re-render while aiLevelId stays unresolved (e.g. the learner
+  // stays on this view and the app re-renders for an unrelated reason) --
+  // an effect only re-logs when view/level actually change.
+  useEffect(() => {
+    if (view !== "practice" || !level) return;
+    const aiLevelId = (level.practice as { aiLevelId?: string } | undefined)
+      ?.aiLevelId;
+    const aiLevel = AI_LEVELS.find((lvl) => lvl.id === aiLevelId);
+    if (!aiLevel) {
+      console.error(
+        `practice: no AiLevelConfig found for aiLevelId "${aiLevelId}"`,
+      );
+    }
+  }, [view, level]);
+
   // GWT-R009-01: no checkpoint configured for the level means no checkpoint.
   //
   // TODO(C9, navigation/roadmap): hardcodes the level's first checkpoint.
@@ -163,9 +179,6 @@ export default function App() {
         </div>
       );
     }
-    console.error(
-      `practice: no AiLevelConfig found for aiLevelId "${aiLevelId}"`,
-    );
   }
 
   if (view === "checkpoint" && checkpointData) {

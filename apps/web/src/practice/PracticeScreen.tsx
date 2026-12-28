@@ -43,10 +43,10 @@ export function PracticeScreen({
     useState<PracticeEngineErrorCode | null>(null);
   const [drawDeclined, setDrawDeclined] = useState(false);
   // GWT-R009-06 (first-playable.md §4): consecutive-win counter at this AI
-  // level. Session-only by design (Lan, 25/12) -- plain component state, no
-  // schema/API, resets to 0 on reload/leaving this screen (unmount) same as
-  // any other abandoned-session state here.
-  const [winStreak, setWinStreak] = useState(0);
+  // level. Session-only by design (Lan, 25/12) -- not read in render, so a
+  // ref (not state) avoids both an unneeded re-render per game and reading a
+  // stale value from startGame's memoized closure (Khoa #57 non-blocker 1).
+  const winStreakRef = useRef(0);
   const [levelUpSuggestionDismissed, setLevelUpSuggestionDismissed] =
     useState(false);
 
@@ -92,7 +92,7 @@ export function PracticeScreen({
 
   // The streak is scoped to one AI level; switching levels starts it over.
   useEffect(() => {
-    setWinStreak(0);
+    winStreakRef.current = 0;
   }, [aiLevel.id]);
 
   function finishGame(gameResult: PracticeResult) {
@@ -100,7 +100,7 @@ export function PracticeScreen({
     setPhase("ended");
     if (gameResult.outcome !== "win") {
       // GWT-R009-06: a loss/draw breaks the streak.
-      setWinStreak(0);
+      winStreakRef.current = 0;
       setLevelUpSuggestionDismissed(true);
       return;
     }
@@ -109,12 +109,12 @@ export function PracticeScreen({
     // every win after -- so the counter resets right when it fires (wins
     // 1,2,3 -> show, 4,5 -> quiet, 6 -> show again), independent of whether
     // the learner picked a button on the previous suggestion.
-    const nextStreak = winStreak + 1;
+    const nextStreak = winStreakRef.current + 1;
     if (nextStreak >= 3) {
-      setWinStreak(0);
+      winStreakRef.current = 0;
       setLevelUpSuggestionDismissed(false);
     } else {
-      setWinStreak(nextStreak);
+      winStreakRef.current = nextStreak;
       setLevelUpSuggestionDismissed(true);
     }
   }

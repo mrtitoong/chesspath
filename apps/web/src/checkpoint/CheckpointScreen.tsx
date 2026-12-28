@@ -126,14 +126,16 @@ export function CheckpointScreen({
           <p data-testid="checkpoint-pass-message">
             {t("checkpoint.pass_message")}
           </p>
-          <button
-            type="button"
-            className="exercise-screen__next"
-            data-testid="checkpoint-practice-button"
-            onClick={onPracticeMatch}
-          >
-            {t("checkpoint.practice_button")}
-          </button>
+          {onPracticeMatch && (
+            <button
+              type="button"
+              className="exercise-screen__next"
+              data-testid="checkpoint-practice-button"
+              onClick={onPracticeMatch}
+            >
+              {t("checkpoint.practice_button")}
+            </button>
+          )}
         </>
       ) : (
         <>
