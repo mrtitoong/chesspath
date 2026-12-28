@@ -9,3 +9,6 @@ export type { ClickSquareExercise, SquareClickResult } from "./click-square";
 
 export { evaluateTrueFalseAnswer, isTrueFalseExercise } from "./true-false";
 export type { TrueFalseExercise, TrueFalseAnswerResult } from "./true-false";
+
+export { evaluateMoveAttempt, isMoveExercise } from "./move";
+export type { MoveExercise, MoveAttemptResult, MoveStep } from "./move";
