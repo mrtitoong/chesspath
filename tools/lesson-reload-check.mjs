@@ -55,6 +55,12 @@ async function clickNext(page) {
   await page.click('[data-testid="next-button"]');
 }
 
+// Reselect the lesson after each reload; it resets App's view state.
+async function selectLessonFromRoadmap(page) {
+  await page.waitForSelector('[data-testid="lesson-select-l0-board-01"]');
+  await page.click('[data-testid="lesson-select-l0-board-01"]');
+}
+
 async function main() {
   if (!existsSync(path.join(distDir, "index.html"))) {
     console.error(
@@ -72,6 +78,7 @@ async function main() {
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+    await selectLessonFromRoadmap(page);
     await page.waitForSelector('[data-testid="lesson-start-button"]');
     await page.click('[data-testid="lesson-start-button"]');
 
@@ -85,6 +92,7 @@ async function main() {
       await clickNext(page);
     }
     await page.reload({ waitUntil: "load" });
+    await selectLessonFromRoadmap(page);
     const progressText = await page
       .locator('[data-testid="exercise-progress"]')
       .textContent();
@@ -116,6 +124,7 @@ async function main() {
     // Corruption above wiped valid progress for this lesson too (including
     // the 3 already-done exercises), so it's back at the explain screen --
     // start again and finish all 6 exercises.
+    await selectLessonFromRoadmap(page);
     await page.click('[data-testid="lesson-start-button"]');
     for (const id of [
       "l0-board-01-ex1",
