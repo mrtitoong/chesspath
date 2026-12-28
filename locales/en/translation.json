@@ -32,6 +32,11 @@
       "resign": "Resign"
     },
     "draw_declined": "This AI level does not accept draw offers. The game continues.",
+    "suggestion": {
+      "message": "You're doing great at this level -- try a higher one?",
+      "level_up_button": "Go up a level",
+      "stay_button": "Stay at this level"
+    },
     "engine": {
       "searchFailed": "The AI ran into an error finding a move.",
       "noMove": "The AI didn't return a move.",
