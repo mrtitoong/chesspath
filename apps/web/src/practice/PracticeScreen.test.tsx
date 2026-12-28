@@ -360,6 +360,40 @@ it("calls onLevelUp and dismisses the suggestion when the learner picks Lên m�
   expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
 });
 
+it("hides Lên mức kế and shows the no-next-level banner when onLevelUp is not passed (GWT-R009-06, First Playable has 1 AI level)", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+
+  const suggestion = screen.getByTestId("practice-level-up-suggestion");
+  expect(suggestion.textContent).toContain("Bạn chơi tốt ở mức này!");
+  expect(suggestion.textContent).not.toContain("thử mức cao hơn");
+  expect(screen.queryByTestId("level-up-button")).toBeNull();
+
+  fireEvent.click(screen.getByTestId("stay-at-level-button"));
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+});
+
 it("resets the win streak on a loss, so 1 win after it doesn't suggest leveling up (GWT-R009-06)", async () => {
   render(
     <PracticeScreen

@@ -235,15 +235,23 @@ export function PracticeScreen({
         <p data-testid="practice-result">{t(`result.${result.outcome}`)}</p>
         {showLevelUpSuggestion && (
           <div data-testid="practice-level-up-suggestion">
-            <p>{t("practice.suggestion.message")}</p>
-            <button
-              type="button"
-              className="practice-screen__button"
-              data-testid="level-up-button"
-              onClick={handleLevelUpSuggestionChoice}
-            >
-              {t("practice.suggestion.level_up_button")}
-            </button>
+            <p>
+              {t(
+                onLevelUp
+                  ? "practice.suggestion.message"
+                  : "practice.suggestion.no_next_level_message",
+              )}
+            </p>
+            {onLevelUp && (
+              <button
+                type="button"
+                className="practice-screen__button"
+                data-testid="level-up-button"
+                onClick={handleLevelUpSuggestionChoice}
+              >
+                {t("practice.suggestion.level_up_button")}
+              </button>
+            )}
             <button
               type="button"
               className="practice-screen__button"
