@@ -39,9 +39,18 @@ export default function App() {
     null,
   );
   const [failed, setFailed] = useState(false);
+  // C10/R-004: the lessons list is needed again every time we're about to
+  // show the checkpoint, to recompute completedLessonIds from *current*
+  // progress (not the progress snapshot from page-load time) -- a ref
+  // avoids re-fetching content just to re-check completion.
   const lessonsRef = useRef<ResolvedLesson[]>([]);
   const levelRef = useRef<Level | null>(null);
 
+  // C10/R-004: completedLessonIds must be computed fresh at the moment the
+  // checkpoint is about to be shown, not baked in once at page-load time --
+  // otherwise finishing a lesson live (not via reload) still shows it as
+  // incomplete, since checkpointData was set before that lesson_* progress
+  // existed.
   const completedLessonIds = useCallback(() => {
     const progress = loadProgress(window.localStorage);
     return new Set(
@@ -53,6 +62,9 @@ export default function App() {
     );
   }, []);
 
+  // Khoa review (PR #41, df7e46c): any load failure (not just
+  // ContentNotFoundError -- e.g. a broken dynamic-import chunk) must show a
+  // retry affordance instead of crashing the app.
   const load = useCallback(() => {
     setFailed(false);
     const loader = createWebContentLoader();
@@ -81,6 +93,11 @@ export default function App() {
   }, [load]);
 
   // GWT-R009-01: no checkpoint configured for the level means no checkpoint.
+  //
+  // TODO(C9, navigation/roadmap): hardcodes the level's first checkpoint.
+  // Fine while level-0 has exactly one; needs picking the checkpoint for the
+  // level/position the learner is actually at once there's real navigation
+  // between levels (Khoa review, PR #44).
   async function enterCheckpoint() {
     const checkpoint = levelRef.current?.checkpoints?.[0];
     if (!checkpoint) {
@@ -91,6 +108,10 @@ export default function App() {
     const checkpointExercises = (await Promise.all(
       checkpoint.exerciseIds.map((id) => loader.loadExercise(id)),
     )) as DisplayExercise[];
+    // Khoa review (PR #44): the checkpoint's "missing lessons"/"wrong
+    // answers" lists must show the real title/prompt, not raw ids --
+    // resolved here (app layer owns locale + progress, same as
+    // completedLessonIds above), not inside CheckpointScreen.
     const lang = i18n.language;
     const lessonTitles: Record<string, string> = {};
     for (const l of lessonsRef.current) {
@@ -142,6 +163,9 @@ export default function App() {
         </div>
       );
     }
+    console.error(
+      `practice: no AiLevelConfig found for aiLevelId "${aiLevelId}"`,
+    );
   }
 
   if (view === "checkpoint" && checkpointData) {
@@ -153,6 +177,8 @@ export default function App() {
           completedLessonIds={checkpointData.completedLessonIds}
           lessonTitles={checkpointData.lessonTitles}
           exercisePrompts={checkpointData.exercisePrompts}
+          onExit={() => setView("roadmap")}
+          onPracticeMatch={() => setView("practice")}
         />
       </div>
     );

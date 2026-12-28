@@ -18,8 +18,7 @@
     "pass_message": "Congratulations! You passed the checkpoint.",
     "fail_message": "Not quite. Review the wrong ones and try again!",
     "retry_button": "Retry",
-    "practice_button": "Practice match",
-    "practice_placeholder": "The practice match is coming soon!"
+    "practice_button": "Practice match"
   },
   "practice": {
     "header": {
