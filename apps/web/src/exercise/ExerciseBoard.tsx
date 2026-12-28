@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  evaluateMoveAttempt,
   evaluateSquareClick,
   evaluateSquareTap,
   evaluateTrueFalseAnswer,
   isClickSquareExercise,
+  isMoveExercise,
   isPiecePlacementExercise,
   isTrueFalseExercise,
   type Exercise,
@@ -48,16 +50,19 @@ export function ExerciseBoard({
   const [hintAvailable, setHintAvailable] = useState(false);
   const [phase, setPhase] = useState<Phase>("pending");
   const [placedSquare, setPlacedSquare] = useState<Square | null>(null);
+  const [solvedFen, setSolvedFen] = useState<string | null>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
 
   const isTrueFalse = isTrueFalseExercise(exercise);
+  const isMove = isMoveExercise(exercise);
   // Read before narrowing `exercise` below, which would widen this field.
   const trueFalseOptions = exercise.options;
   const fen = isValidFen(exercise.fen) ? exercise.fen : EMPTY_FEN;
   const displayFen =
-    placedSquare && isPiecePlacementExercise(exercise)
+    solvedFen ??
+    (placedSquare && isPiecePlacementExercise(exercise)
       ? placePieceOnFen(fen, placedSquare, exercise.placePiece)
-      : fen;
+      : fen);
 
   function registerWrongAttempt(result: {
     wrongAttempts: number;
@@ -99,6 +104,22 @@ export function ExerciseBoard({
     }
   }
 
+  function handleMoveAttempt(uci: string) {
+    if (!isMoveExercise(exercise) || phase === "correct") {
+      return;
+    }
+    const result = evaluateMoveAttempt(exercise, uci, wrongAttempts);
+    if (result.status === "correct") {
+      setSolvedFen(result.fen);
+      markCorrect();
+    } else if (result.status === "wrong") {
+      registerWrongAttempt(result);
+    }
+    // "rejected" (chess-illegal or malformed uci) is a no-op: no feedback,
+    // no wrong-attempt count, no new fen -- BoardView's own
+    // snapPositionIfRejected then snaps the piece back (§4.3).
+  }
+
   function handleTrueFalseAnswer(answer: boolean) {
     if (!isTrueFalseExercise(exercise) || phase === "correct") {
       return;
@@ -127,8 +148,9 @@ export function ExerciseBoard({
       <BoardView
         fen={displayFen}
         interactive={phase !== "correct" && !isTrueFalse}
-        inputMode="tap"
+        inputMode={isMove ? "drag" : "tap"}
         onSquareTap={handleSquareTap}
+        onMoveAttempt={handleMoveAttempt}
       />
       {isTrueFalse && (
         <div data-testid="true-false-options">

@@ -15,12 +15,16 @@
 // The number of exercises deliberately answered wrong is derived from the
 // checkpoint's own real passPercent and exerciseIds.length (not hardcoded),
 // so this keeps working regardless of how many exercises are supported.
-// Any of the checkpoint's real exercises with no supported tap input (e.g.
-// drag-style "move" exercises -- ExerciseBoard has no handler for that shape
-// yet, separate future work) are always left unanswered, which
-// gradeCheckpoint already counts as wrong; planWrongIds() spends those
-// toward the wrong-count budget first and throws a clear error if that
-// budget is too small to reach a given score with real content.
+// A "move" exercise (no placePiece, e.g. l0-king-03-ex1/ex2) is answered
+// correctly by clicking its accepted uci's from/to squares in turn --
+// cm-chessboard's moveInput accepts tap-to-tap the same as drag-drop (R-003).
+// Answering one deliberately wrong is left unanswered instead of simulating
+// a legal-but-wrong move: gradeCheckpoint already counts an unanswered
+// exerciseId as wrong, same end result with no need to compute a second
+// legal move here. planWrongIds() spends any exercise with no "answer
+// correctly" support (none currently) toward the wrong-count budget first,
+// and throws a clear error if that budget is too small to reach a given
+// score with real content.
 // Usage: node tools/checkpoint-check.mjs (expects apps/web/dist to already
 // exist -- run `pnpm --filter web build` first).
 import { existsSync, readFileSync } from "node:fs";
@@ -81,11 +85,11 @@ function allLessonsDoneEvents() {
 }
 
 // Answers one real exercise by id (demo lesson or checkpoint, same JSON
-// shape either way). `wantCorrect` is ignored for the two unsupported
-// drag-move exercises (no placePiece, correct.steps instead of
-// correct.squares) -- those are always left unanswered, same as a learner
-// who never taps a valid square; gradeCheckpoint already counts that as
-// wrong.
+// shape either way). A "wantCorrect: false" move exercise is left
+// unanswered rather than playing a legal-but-wrong move: no supported way
+// here to pick a second legal move generically (would need chess-core, not
+// a dependency of this plain Node script), and leaving it unanswered
+// reaches the same gradeCheckpoint outcome (counted as wrong either way).
 async function selectAnswer(page, exerciseId, { wantCorrect }) {
   const exercise = loadJson(exercisesDir, exerciseId);
   await page.waitForSelector('[data-testid="exercise-board"]');
@@ -102,8 +106,14 @@ async function selectAnswer(page, exerciseId, { wantCorrect }) {
       ? exercise.correct.squares[0]
       : wrongSquareFor(exercise.correct.squares[0]);
     await page.click(`[data-square="${square}"]`);
+  } else if (exercise.correct.steps) {
+    if (!wantCorrect) {
+      return;
+    }
+    const uci = exercise.correct.steps[0].accepted[0];
+    await page.click(`[data-square="${uci.slice(0, 2)}"]`);
+    await page.click(`[data-square="${uci.slice(2, 4)}"]`);
   }
-  // else: drag-move exercise, no supported tap -- leave unanswered.
 }
 
 async function answerExercise(page, exerciseId, { wantCorrect }) {
@@ -174,12 +184,21 @@ async function main() {
 
     // Derive how many of the checkpoint's exercises to deliberately miss,
     // from the real data (passPercent, total) -- not from exercise type, so
-    // this keeps working once PR #50 makes every exercise here supported.
+    // this keeps working regardless of how many exercises are supported.
+    // Integer arithmetic (Khoa review, PR #44 non-blocker): avoids a
+    // floating-point (passPercent / 100) * total rounding the threshold off
+    // by one, the same class of bug fixed in gradeCheckpoint itself (#47).
     const total = checkpoint.exerciseIds.length;
-    const minCorrectToPass = Math.ceil((checkpoint.passPercent / 100) * total);
+    const minCorrectToPass = Math.ceil(
+      (checkpoint.passPercent * total) / 100,
+    );
     const supportedIds = checkpoint.exerciseIds.filter((id) => {
       const ex = loadJson(exercisesDir, id);
-      return ex.type === "true_false" || Boolean(ex.correct.squares);
+      return (
+        ex.type === "true_false" ||
+        Boolean(ex.correct.squares) ||
+        Boolean(ex.correct.steps)
+      );
     });
     const unsupportedIds = checkpoint.exerciseIds.filter(
       (id) => !supportedIds.includes(id),

@@ -111,7 +111,11 @@ importers:
         specifier: workspace:*
         version: link:../chess-core
 
-  packages/lesson-engine: {}
+  packages/lesson-engine:
+    dependencies:
+      '@chesspath/chess-core':
+        specifier: workspace:*
+        version: link:../chess-core
 
   packages/protocol: {}
 
