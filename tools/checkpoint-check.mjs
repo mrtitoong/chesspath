@@ -6,12 +6,15 @@
 // App.tsx + webContentLoader + real content + real locale strings hang
 // together end to end:
 //   AC2 - finish the only playable demo lesson (l0-board-01) -> checkpoint
-//         is still ineligible, missing l0-setup-02 and l0-king-03.
+//         is still ineligible, missing l0-setup-02 and l0-king-03; its "Về
+//         Lộ trình" button (C9, Khoa review PR #55) returns to the roadmap
+//         instead of being a dead end.
 //   AC1 - with all 3 real lessons marked done (seeded progress, same
 //         localStorage technique as lesson-reload-check.mjs's AC2).
 //         answering one below the pass bar -> no congrats, immediate
 //         unlimited retry; answering exactly at the pass bar -> congrats
-//         within well under 1s, "Trận thực hành" placeholder reachable.
+//         within well under 1s, "Trận thực hành" reaches the real practice
+//         match (C9, Khoa review PR #55), not a placeholder.
 // The number of exercises deliberately answered wrong is derived from the
 // checkpoint's own real passPercent and exerciseIds.length (not hardcoded),
 // so this keeps working regardless of how many exercises are supported.
@@ -174,6 +177,17 @@ async function main() {
       );
     }
 
+    // C9 scope item 1 (Khoa review, PR #55): the ineligible screen must not
+    // be a dead end until F5 -- its "Về Lộ trình" button returns to the
+    // roadmap.
+    await page.click('[data-testid="checkpoint-back-to-roadmap"]');
+    await page.waitForSelector('[data-testid="roadmap-screen"]', {
+      timeout: 5_000,
+    });
+    console.log(
+      'AC2 ok: "Về Lộ trình" on the ineligible screen returns to the roadmap.',
+    );
+
     // AC1: seed all 3 real lessons as done, reload -> lands straight in the
     // checkpoint's test phase (eligible).
     await page.evaluate((events) => {
@@ -297,11 +311,14 @@ async function main() {
       );
     }
 
+    // C9 scope item 4 (Khoa review, PR #55): "Trận thực hành" after passing
+    // leads to the real PracticeScreen (offer-draw-button only renders once
+    // its board is up), not a placeholder.
     await page.click('[data-testid="checkpoint-practice-button"]');
-    await page.waitForSelector('[data-testid="checkpoint-practice"]', {
+    await page.waitForSelector('[data-testid="offer-draw-button"]', {
       timeout: 5_000,
     });
-    console.log('AC1 ok: "Trận thực hành" leads to the placeholder screen.');
+    console.log('AC1 ok: "Trận thực hành" leads to the real practice match.');
   } catch (error) {
     failures.push(`unexpected error: ${error.message}`);
   } finally {
