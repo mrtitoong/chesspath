@@ -19,6 +19,9 @@ const MIN_SQUARE_PX = 44;
 async function measure(page, viewport) {
   await page.setViewportSize(viewport);
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+  // The app opens on the roadmap now; pick a lesson to reach a board.
+  await page.waitForSelector('[data-testid="lesson-select-l0-board-01"]');
+  await page.click('[data-testid="lesson-select-l0-board-01"]');
   await page.waitForSelector('[data-testid="boardview"] svg');
   const boardBox = await page
     .locator('[data-testid="boardview"] svg')

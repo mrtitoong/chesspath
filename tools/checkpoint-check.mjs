@@ -139,6 +139,11 @@ async function main() {
 
     // AC2: finish the demo lesson for real; the checkpoint needs all 3 real
     // lessons, so it must still refuse entry and name what's missing.
+    // Pick it from the roadmap first.
+    await page.waitForSelector(
+      `[data-testid="lesson-select-${demoLesson.id}"]`,
+    );
+    await page.click(`[data-testid="lesson-select-${demoLesson.id}"]`);
     await page.waitForSelector('[data-testid="lesson-start-button"]');
     await page.click('[data-testid="lesson-start-button"]');
     for (const id of demoLesson.exerciseIds) {

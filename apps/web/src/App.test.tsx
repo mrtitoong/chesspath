@@ -1,18 +1,8 @@
 // @vitest-environment jsdom
-// App loads level-0 via createWebContentLoader().loadLevel(id), then its
-// lessons, and must show a retry affordance on any failure, not just
-// ContentNotFoundError (Khoa review, PR #41 df7e46c) -- the loader and
-// LessonFlow/CheckpointScreen are mocked out here so this only exercises
-// App's own loading/error/retry state, not checkpoint logic (covered by
-// CheckpointScreen.test.tsx) or lesson flow (LessonFlow.test.tsx).
-import { act } from "react";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+// Exercises App's own loading/error/retry/navigation state; LessonFlow,
+// CheckpointScreen and PracticeScreen are mocked (own test files cover
+// them). RoadmapScreen is real here since it's what this task adds.
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "./i18n";
 
@@ -27,11 +17,19 @@ vi.mock("./content/webContentLoader", () => ({
 }));
 
 vi.mock("./lesson/LessonFlow", () => ({
-  LessonFlow: () => <div data-testid="lesson-flow" />,
+  LessonFlow: ({ onLessonComplete }: { onLessonComplete?: () => void }) => (
+    <button data-testid="lesson-flow" onClick={onLessonComplete} />
+  ),
 }));
 
 vi.mock("./checkpoint/CheckpointScreen", () => ({
-  CheckpointScreen: () => <div data-testid="checkpoint-screen" />,
+  CheckpointScreen: () => <button data-testid="checkpoint-screen" />,
+}));
+
+vi.mock("./practice/PracticeScreen", () => ({
+  PracticeScreen: ({ onExit }: { onExit?: () => void }) => (
+    <button data-testid="practice-screen" onClick={onExit} />
+  ),
 }));
 
 const { default: App } = await import("./App");
@@ -39,11 +37,25 @@ const { default: App } = await import("./App");
 const RESOLVED_LESSON = {
   id: "l0-board-01",
   levelId: "level-0",
-  exerciseIds: [],
+  exerciseIds: ["l0-board-01-ex1"],
   exercises: [],
   explanation: [],
 };
 const LEVEL_NO_CHECKPOINT = { id: "level-0", lessonIds: ["l0-board-01"] };
+const LEVEL_WITH_CHECKPOINT_AND_PRACTICE = {
+  id: "level-0",
+  lessonIds: ["l0-board-01"],
+  checkpoints: [
+    {
+      id: "level-0-checkpoint-1",
+      afterLessonIds: ["l0-board-01"],
+      exerciseIds: [],
+      passPercent: 80,
+      onPass: "show-message",
+    },
+  ],
+  practice: { aiLevelId: "ai-level-1" },
+};
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -56,12 +68,14 @@ afterEach(() => {
   loadExercise.mockReset();
 });
 
-it("shows a loading state, then the lesson once it resolves", async () => {
+it("shows a loading state, then the roadmap, then the lesson once it's selected (C9)", async () => {
   loadLevel.mockResolvedValue(LEVEL_NO_CHECKPOINT);
   loadLesson.mockResolvedValue(RESOLVED_LESSON);
   render(<App />);
   expect(screen.getByTestId("lesson-loading")).toBeTruthy();
-  await waitFor(() => expect(screen.getByTestId("lesson-flow")).toBeTruthy());
+  await screen.findByTestId("roadmap-screen");
+  fireEvent.click(screen.getByTestId("lesson-select-l0-board-01"));
+  expect(screen.getByTestId("lesson-flow")).toBeTruthy();
 });
 
 it("shows lesson.load_failed and a working retry button on any load error", async () => {
@@ -69,14 +83,27 @@ it("shows lesson.load_failed and a working retry button on any load error", asyn
   loadLevel.mockResolvedValueOnce(LEVEL_NO_CHECKPOINT);
   loadLesson.mockResolvedValue(RESOLVED_LESSON);
   render(<App />);
-  await waitFor(() =>
-    expect(screen.getByTestId("lesson-load-error")).toBeTruthy(),
-  );
+  await screen.findByTestId("lesson-load-error");
   expect(loadLevel).toHaveBeenCalledTimes(1);
 
-  await act(async () => {
-    fireEvent.click(screen.getByTestId("lesson-load-retry"));
-  });
-  await waitFor(() => expect(screen.getByTestId("lesson-flow")).toBeTruthy());
+  fireEvent.click(screen.getByTestId("lesson-load-retry"));
+  await screen.findByTestId("roadmap-screen");
   expect(loadLevel).toHaveBeenCalledTimes(2);
+});
+
+it("practice-match button opens PracticeScreen and returns to roadmap on exit (GWT-R009-01 b); finishing a lesson enters the checkpoint", async () => {
+  loadLevel.mockResolvedValue(LEVEL_WITH_CHECKPOINT_AND_PRACTICE);
+  loadLesson.mockResolvedValue(RESOLVED_LESSON);
+  loadExercise.mockResolvedValue({ id: "ex1", type: "click_square" });
+  render(<App />);
+  await screen.findByTestId("roadmap-screen");
+
+  fireEvent.click(screen.getByTestId("practice-match-button"));
+  expect(screen.getByTestId("practice-screen")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("practice-screen"));
+  await screen.findByTestId("roadmap-screen");
+
+  fireEvent.click(screen.getByTestId("lesson-select-l0-board-01"));
+  fireEvent.click(screen.getByTestId("lesson-flow"));
+  await screen.findByTestId("checkpoint-screen");
 });
