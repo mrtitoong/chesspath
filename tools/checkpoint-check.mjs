@@ -189,9 +189,7 @@ async function main() {
     // floating-point (passPercent / 100) * total rounding the threshold off
     // by one, the same class of bug fixed in gradeCheckpoint itself (#47).
     const total = checkpoint.exerciseIds.length;
-    const minCorrectToPass = Math.ceil(
-      (checkpoint.passPercent * total) / 100,
-    );
+    const minCorrectToPass = Math.ceil((checkpoint.passPercent * total) / 100);
     const supportedIds = checkpoint.exerciseIds.filter((id) => {
       const ex = loadJson(exercisesDir, id);
       return (
