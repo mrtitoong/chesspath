@@ -66,6 +66,11 @@
       "resign": "Xin thua"
     },
     "draw_declined": "AI mức này không nhận lời đề nghị hòa. Ván vẫn tiếp tục.",
+    "suggestion": {
+      "message": "Bạn chơi tốt ở mức này -- thử mức cao hơn?",
+      "level_up_button": "Lên mức kế",
+      "stay_button": "Tiếp tục mức này"
+    },
     "engine": {
       "searchFailed": "AI gặp lỗi khi tìm nước đi.",
       "noMove": "AI không trả về nước đi nào.",
