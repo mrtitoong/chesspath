@@ -10,7 +10,7 @@ import {
 import type { DisplayExercise } from "../exercise/ExerciseBoard";
 import { ExerciseScreen } from "../exercise/ExerciseScreen";
 
-type Phase = "ineligible" | "test" | "result" | "practice";
+type Phase = "ineligible" | "test" | "result";
 
 // C10/R-004, GWT-FP-03/04: bài kiểm tra rút gọn cấp độ, dùng lại
 // level.checkpoints[]. Chấm điểm và xét điều kiện vào bài đều gọi thẳng
@@ -23,6 +23,8 @@ export function CheckpointScreen({
   completedLessonIds,
   lessonTitles = {},
   exercisePrompts = {},
+  onExit,
+  onPracticeMatch,
 }: {
   checkpoint: Checkpoint;
   exercises: DisplayExercise[];
@@ -33,6 +35,8 @@ export function CheckpointScreen({
   // to pick a language from.
   lessonTitles?: Record<string, string>;
   exercisePrompts?: Record<string, string>;
+  onExit?: () => void;
+  onPracticeMatch?: () => void;
 }) {
   const { t } = useTranslation();
   const eligibility = checkCheckpointEligibility(
@@ -69,6 +73,15 @@ export function CheckpointScreen({
             <li key={lessonId}>{lessonTitles[lessonId] ?? lessonId}</li>
           ))}
         </ul>
+        {onExit && (
+          <button
+            type="button"
+            data-testid="checkpoint-back-to-roadmap"
+            onClick={onExit}
+          >
+            {t("result.button.back_to_roadmap")}
+          </button>
+        )}
       </div>
     );
   }
@@ -98,14 +111,6 @@ export function CheckpointScreen({
     );
   }
 
-  if (phase === "practice") {
-    return (
-      <div className="exercise-screen" data-testid="checkpoint-practice">
-        <p>{t("checkpoint.practice_placeholder")}</p>
-      </div>
-    );
-  }
-
   if (!result) return null;
 
   return (
@@ -125,7 +130,7 @@ export function CheckpointScreen({
             type="button"
             className="exercise-screen__next"
             data-testid="checkpoint-practice-button"
-            onClick={() => setPhase("practice")}
+            onClick={onPracticeMatch}
           >
             {t("checkpoint.practice_button")}
           </button>

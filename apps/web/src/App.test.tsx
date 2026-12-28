@@ -56,9 +56,15 @@ const LEVEL_WITH_CHECKPOINT_AND_PRACTICE = {
   ],
   practice: { aiLevelId: "ai-level-1" },
 };
+const LEVEL_WITH_UNKNOWN_AI_LEVEL = {
+  id: "level-0",
+  lessonIds: ["l0-board-01"],
+  practice: { aiLevelId: "no-such-ai-level" },
+};
 
 beforeEach(() => {
   window.localStorage.clear();
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -66,6 +72,7 @@ afterEach(() => {
   loadLevel.mockReset();
   loadLesson.mockReset();
   loadExercise.mockReset();
+  vi.restoreAllMocks();
 });
 
 it("shows a loading state, then the roadmap, then the lesson once it's selected (C9)", async () => {
@@ -106,4 +113,17 @@ it("practice-match button opens PracticeScreen and returns to roadmap on exit (G
   fireEvent.click(screen.getByTestId("lesson-select-l0-board-01"));
   fireEvent.click(screen.getByTestId("lesson-flow"));
   await screen.findByTestId("checkpoint-screen");
+});
+
+it("logs an error instead of silently failing when practice.aiLevelId matches no AiLevelConfig (C9 scope item 3)", async () => {
+  loadLevel.mockResolvedValue(LEVEL_WITH_UNKNOWN_AI_LEVEL);
+  loadLesson.mockResolvedValue(RESOLVED_LESSON);
+  render(<App />);
+  await screen.findByTestId("roadmap-screen");
+
+  fireEvent.click(screen.getByTestId("practice-match-button"));
+  expect(screen.queryByTestId("practice-screen")).toBeNull();
+  expect(console.error).toHaveBeenCalledWith(
+    expect.stringContaining("no-such-ai-level"),
+  );
 });
