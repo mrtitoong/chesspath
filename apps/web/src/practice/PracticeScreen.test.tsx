@@ -387,3 +387,83 @@ it("resets the win streak on a loss, so 1 win after it doesn't suggest leveling 
   await playLearnerCheckmateWin();
   expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
 });
+
+it("resets the win streak on a draw too, so 1 win after it doesn't suggest leveling up (GWT-R009-06, Khoa #52 review)", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+
+  await playAgainAndWaitReady();
+  fireEvent.click(screen.getByTestId("offer-draw-button"));
+  expect(screen.getByTestId("practice-result").textContent).toBe("Ván cờ hòa.");
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+});
+
+it("resets the win streak when the AI level changes, even mid-streak", async () => {
+  const otherLevel: AiLevelConfig = { ...AI_LEVEL, id: "ai-level-2" };
+  const { rerender } = render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+
+  rerender(
+    <PracticeScreen
+      aiLevel={otherLevel}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() =>
+    expect(screen.queryByTestId("practice-loading")).toBeNull(),
+  );
+
+  await playLearnerCheckmateWin();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+});

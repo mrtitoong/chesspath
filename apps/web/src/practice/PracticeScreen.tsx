@@ -90,7 +90,7 @@ export function PracticeScreen({
     return () => sessionRef.current?.dispose();
   }, [startGame]);
 
-  // GWT-R009-06: a loss/draw breaks the streak; only a win extends it.
+  // The streak is scoped to one AI level; switching levels starts it over.
   useEffect(() => {
     setWinStreak(0);
   }, [aiLevel.id]);
@@ -99,6 +99,7 @@ export function PracticeScreen({
     setResult(gameResult);
     setPhase("ended");
     setLevelUpSuggestionDismissed(false);
+    // GWT-R009-06: a loss/draw breaks the streak; only a win extends it.
     setWinStreak((previous) =>
       gameResult.outcome === "win" ? previous + 1 : 0,
     );
