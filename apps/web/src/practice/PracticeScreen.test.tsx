@@ -327,6 +327,59 @@ it("suggests leveling up only once the learner has 3 wins in a row at this level
   expect(onLevelUp).not.toHaveBeenCalled();
 });
 
+it("re-suggests only every 3 new consecutive wins, not on every win once the streak holds (GWT-R009-06, Lan 28/12)", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin(); // win 1
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin(); // win 2
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin(); // win 3
+  expect(screen.getByTestId("practice-level-up-suggestion")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("stay-at-level-button"));
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin(); // win 4
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin(); // win 5
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin(); // win 6
+  expect(screen.getByTestId("practice-level-up-suggestion")).toBeTruthy();
+});
+
 it("calls onLevelUp and dismisses the suggestion when the learner picks Lên mức kế (GWT-R009-06)", async () => {
   const onLevelUp = vi.fn();
   render(
