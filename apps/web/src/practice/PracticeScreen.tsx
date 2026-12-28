@@ -25,11 +25,14 @@ export function PracticeScreen({
   aiLevel,
   createWorker = createStockfishWorker,
   onExit,
+  onLevelUp,
 }: {
   aiLevel: AiLevelConfig;
   /** Test seam: production defaults to the real Stockfish worker. */
   createWorker?: () => EngineWorker;
   onExit?: () => void;
+  /** GWT-R009-06's "Lên mức kế" button -- undefined until a caller can act on it (no level-switch wiring yet, C9). */
+  onLevelUp?: () => void;
 }) {
   const { t } = useTranslation();
   const sessionRef = useRef<PracticeSession | null>(null);
@@ -39,6 +42,13 @@ export function PracticeScreen({
   const [engineError, setEngineError] =
     useState<PracticeEngineErrorCode | null>(null);
   const [drawDeclined, setDrawDeclined] = useState(false);
+  // GWT-R009-06 (first-playable.md §4): consecutive-win counter at this AI
+  // level. Session-only by design (Lan, 25/12) -- plain component state, no
+  // schema/API, resets to 0 on reload/leaving this screen (unmount) same as
+  // any other abandoned-session state here.
+  const [winStreak, setWinStreak] = useState(0);
+  const [levelUpSuggestionDismissed, setLevelUpSuggestionDismissed] =
+    useState(false);
 
   const startGame = useCallback(() => {
     sessionRef.current?.dispose();
@@ -63,8 +73,7 @@ export function PracticeScreen({
         }
         setFen(outcome.fen);
         if (outcome.result) {
-          setResult(outcome.result);
-          setPhase("ended");
+          finishGame(outcome.result);
         } else {
           setPhase("playing");
         }
@@ -81,14 +90,27 @@ export function PracticeScreen({
     return () => sessionRef.current?.dispose();
   }, [startGame]);
 
+  // GWT-R009-06: a loss/draw breaks the streak; only a win extends it.
+  useEffect(() => {
+    setWinStreak(0);
+  }, [aiLevel.id]);
+
+  function finishGame(gameResult: PracticeResult) {
+    setResult(gameResult);
+    setPhase("ended");
+    setLevelUpSuggestionDismissed(false);
+    setWinStreak((previous) =>
+      gameResult.outcome === "win" ? previous + 1 : 0,
+    );
+  }
+
   function applyMoveOutcome(outcome: {
     fen: string;
     result: PracticeResult | null;
   }) {
     setFen(outcome.fen);
     if (outcome.result) {
-      setResult(outcome.result);
-      setPhase("ended");
+      finishGame(outcome.result);
     }
   }
 
@@ -100,12 +122,18 @@ export function PracticeScreen({
     setDrawDeclined(false);
     try {
       const outcome = await session.playLearnerMove(uci);
+      if (sessionRef.current !== session) {
+        return; // superseded by a startGame() that ran while this await was pending (PR #49 review, Khoa).
+      }
       if (outcome.ok) {
         applyMoveOutcome(outcome);
       }
       // {ok:false}: illegal move or a turn-order rejection -- BoardView snaps
       // itself back since `fen` state here never changes.
     } catch (error) {
+      if (sessionRef.current !== session) {
+        return;
+      }
       if (!(error instanceof PracticeEngineError)) {
         throw error;
       }
@@ -121,10 +149,16 @@ export function PracticeScreen({
     setEngineError(null);
     try {
       const outcome = await session.retryAiMove();
+      if (sessionRef.current !== session) {
+        return; // superseded by a startGame() that ran while this await was pending (PR #49 review, Khoa).
+      }
       if (outcome.ok) {
         applyMoveOutcome(outcome);
       }
     } catch (error) {
+      if (sessionRef.current !== session) {
+        return;
+      }
       if (!(error instanceof PracticeEngineError)) {
         throw error;
       }
@@ -139,8 +173,7 @@ export function PracticeScreen({
     }
     const outcome = session.offerDraw();
     if (outcome.accepted) {
-      setResult(outcome.result);
-      setPhase("ended");
+      finishGame(outcome.result);
     } else {
       // Lan, 25/12 (core-loop.md §4.6, option A): not yet reachable with
       // today's single AI level (alwaysAcceptDraw: true), but handled for
@@ -154,8 +187,16 @@ export function PracticeScreen({
     if (!session || phase !== "playing") {
       return;
     }
-    setResult(session.resign());
-    setPhase("ended");
+    finishGame(session.resign());
+  }
+
+  function handleLevelUpSuggestionChoice() {
+    onLevelUp?.();
+    setLevelUpSuggestionDismissed(true);
+  }
+
+  function handleStaySuggestionChoice() {
+    setLevelUpSuggestionDismissed(true);
   }
 
   if (phase === "loading") {
@@ -183,9 +224,35 @@ export function PracticeScreen({
   }
 
   if (phase === "ended" && result) {
+    // GWT-R009-06: non-blocking, doesn't auto-switch level -- shown while the
+    // streak holds (>=3), not just on the exact 3rd win, and until the
+    // learner picks either button or starts a new game.
+    const showLevelUpSuggestion =
+      result.outcome === "win" && winStreak >= 3 && !levelUpSuggestionDismissed;
     return (
       <div className="practice-screen">
         <p data-testid="practice-result">{t(`result.${result.outcome}`)}</p>
+        {showLevelUpSuggestion && (
+          <div data-testid="practice-level-up-suggestion">
+            <p>{t("practice.suggestion.message")}</p>
+            <button
+              type="button"
+              className="practice-screen__button"
+              data-testid="level-up-button"
+              onClick={handleLevelUpSuggestionChoice}
+            >
+              {t("practice.suggestion.level_up_button")}
+            </button>
+            <button
+              type="button"
+              className="practice-screen__button"
+              data-testid="stay-at-level-button"
+              onClick={handleStaySuggestionChoice}
+            >
+              {t("practice.suggestion.stay_button")}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           className="practice-screen__button"
@@ -194,14 +261,16 @@ export function PracticeScreen({
         >
           {t("result.button.play_again")}
         </button>
-        <button
-          type="button"
-          className="practice-screen__button"
-          data-testid="back-to-roadmap-button"
-          onClick={onExit}
-        >
-          {t("result.button.back_to_roadmap")}
-        </button>
+        {onExit && (
+          <button
+            type="button"
+            className="practice-screen__button"
+            data-testid="back-to-roadmap-button"
+            onClick={onExit}
+          >
+            {t("result.button.back_to_roadmap")}
+          </button>
+        )}
       </div>
     );
   }

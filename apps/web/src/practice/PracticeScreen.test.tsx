@@ -178,6 +178,31 @@ it("declines the draw and keeps the game going when the AI level never accepts (
   expect(screen.queryByTestId("practice-result")).toBeNull();
 });
 
+it("lets the learner keep playing after the AI declines a draw offer (PR #49 review, Khoa)", async () => {
+  const declineLevel: AiLevelConfig = { ...AI_LEVEL, alwaysAcceptDraw: false };
+  render(
+    <PracticeScreen
+      aiLevel={declineLevel}
+      createWorker={createScriptedWorkerFactory(["e7e5"])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+  fireEvent.click(screen.getByTestId("offer-draw-button"));
+  expect(screen.getByTestId("practice-draw-declined")).toBeTruthy();
+
+  await act(async () => {
+    (latestBoardProps().onMoveAttempt as (uci: string) => void)("e2e4");
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await waitFor(() =>
+    expect(latestBoardProps().fen as string).toContain(
+      "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR",
+    ),
+  );
+  expect(screen.queryByTestId("practice-result")).toBeNull();
+});
+
 it("shows a recoverable engine error, then stays recoverable via retry (GWT engine-failure contract, PR #39 review)", async () => {
   // A short timeoutMs so EngineAdapter's own stop()/deadline timers (real,
   // not faked -- GO_DEADLINE_GRACE_MS=500ms) settle within the test's wait.
@@ -224,4 +249,141 @@ it("restarts a fresh game on Chơi lại after the game ends", async () => {
     expect(screen.queryByTestId("practice-loading")).toBeNull(),
   );
   expect(screen.getByTestId("offer-draw-button")).toBeTruthy();
+});
+
+it("hides Về Lộ trình when no onExit is given, instead of a dead button", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+  fireEvent.click(screen.getByTestId("resign-button"));
+  expect(screen.getByTestId("practice-result")).toBeTruthy();
+  expect(screen.queryByTestId("back-to-roadmap-button")).toBeNull();
+  expect(screen.getByTestId("play-again-button")).toBeTruthy();
+});
+
+// Scholar's mate (1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#): the AI's scripted
+// replies cooperate so the learner (always White, GWT-R009-01) delivers
+// checkmate on their 4th move without needing a real engine to search.
+async function playLearnerCheckmateWin() {
+  for (const uci of ["e2e4", "f1c4", "d1h5", "h5f7"]) {
+    await act(async () => {
+      (latestBoardProps().onMoveAttempt as (uci: string) => void)(uci);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  }
+  await waitFor(() =>
+    expect(screen.getByTestId("practice-result").textContent).toBe(
+      "Bạn đã thắng!",
+    ),
+  );
+}
+
+async function playAgainAndWaitReady() {
+  fireEvent.click(screen.getByTestId("play-again-button"));
+  await waitFor(() =>
+    expect(screen.queryByTestId("practice-loading")).toBeNull(),
+  );
+}
+
+it("suggests leveling up only once the learner has 3 wins in a row at this level (GWT-R009-06)", async () => {
+  const onLevelUp = vi.fn();
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+      onLevelUp={onLevelUp}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  expect(screen.getByTestId("practice-level-up-suggestion")).toBeTruthy();
+
+  fireEvent.click(screen.getByTestId("stay-at-level-button"));
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+  expect(onLevelUp).not.toHaveBeenCalled();
+});
+
+it("calls onLevelUp and dismisses the suggestion when the learner picks Lên mức kế (GWT-R009-06)", async () => {
+  const onLevelUp = vi.fn();
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+      onLevelUp={onLevelUp}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  expect(screen.getByTestId("practice-level-up-suggestion")).toBeTruthy();
+
+  fireEvent.click(screen.getByTestId("level-up-button"));
+  expect(onLevelUp).toHaveBeenCalledOnce();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
+});
+
+it("resets the win streak on a loss, so 1 win after it doesn't suggest leveling up (GWT-R009-06)", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createScriptedWorkerFactory([
+        "e7e5",
+        "b8c6",
+        "g8f6",
+        "e7e5",
+        "b8c6",
+        "g8f6",
+      ])}
+    />,
+  );
+  await waitFor(() => expect(capturedProps.length).toBeGreaterThan(0));
+
+  await playLearnerCheckmateWin();
+  await playAgainAndWaitReady();
+  fireEvent.click(screen.getByTestId("resign-button"));
+  expect(screen.getByTestId("practice-result").textContent).toBe(
+    "Bạn đã thua.",
+  );
+
+  await playAgainAndWaitReady();
+  await playLearnerCheckmateWin();
+  expect(screen.queryByTestId("practice-level-up-suggestion")).toBeNull();
 });
