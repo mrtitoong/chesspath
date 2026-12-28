@@ -33,6 +33,7 @@
     "draw_declined": "This AI level does not accept draw offers. The game continues.",
     "suggestion": {
       "message": "You're doing great at this level -- try a higher one?",
+      "no_next_level_message": "You're doing great at this level!",
       "level_up_button": "Go up a level",
       "stay_button": "Stay at this level"
     },

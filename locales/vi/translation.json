@@ -67,6 +67,7 @@
     "draw_declined": "AI mức này không nhận lời đề nghị hòa. Ván vẫn tiếp tục.",
     "suggestion": {
       "message": "Bạn chơi tốt ở mức này -- thử mức cao hơn?",
+      "no_next_level_message": "Bạn chơi tốt ở mức này!",
       "level_up_button": "Lên mức kế",
       "stay_button": "Tiếp tục mức này"
     },

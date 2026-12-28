@@ -98,11 +98,25 @@ export function PracticeScreen({
   function finishGame(gameResult: PracticeResult) {
     setResult(gameResult);
     setPhase("ended");
-    setLevelUpSuggestionDismissed(false);
-    // GWT-R009-06: a loss/draw breaks the streak; only a win extends it.
-    setWinStreak((previous) =>
-      gameResult.outcome === "win" ? previous + 1 : 0,
-    );
+    if (gameResult.outcome !== "win") {
+      // GWT-R009-06: a loss/draw breaks the streak.
+      setWinStreak(0);
+      setLevelUpSuggestionDismissed(true);
+      return;
+    }
+    // GWT-R009-06 (Lan, 28/12): the suggestion fires once every 3 *new*
+    // consecutive wins, not once the streak first reaches 3 and then on
+    // every win after -- so the counter resets right when it fires (wins
+    // 1,2,3 -> show, 4,5 -> quiet, 6 -> show again), independent of whether
+    // the learner picked a button on the previous suggestion.
+    const nextStreak = winStreak + 1;
+    if (nextStreak >= 3) {
+      setWinStreak(0);
+      setLevelUpSuggestionDismissed(false);
+    } else {
+      setWinStreak(nextStreak);
+      setLevelUpSuggestionDismissed(true);
+    }
   }
 
   function applyMoveOutcome(outcome: {
@@ -225,25 +239,33 @@ export function PracticeScreen({
   }
 
   if (phase === "ended" && result) {
-    // GWT-R009-06: non-blocking, doesn't auto-switch level -- shown while the
-    // streak holds (>=3), not just on the exact 3rd win, and until the
-    // learner picks either button or starts a new game.
+    // GWT-R009-06: non-blocking, doesn't auto-switch level. finishGame()
+    // already decides whether this win is the 3rd-in-a-row (and resets the
+    // streak when it is), so only the dismissed flag gates display here.
     const showLevelUpSuggestion =
-      result.outcome === "win" && winStreak >= 3 && !levelUpSuggestionDismissed;
+      result.outcome === "win" && !levelUpSuggestionDismissed;
     return (
       <div className="practice-screen">
         <p data-testid="practice-result">{t(`result.${result.outcome}`)}</p>
         {showLevelUpSuggestion && (
           <div data-testid="practice-level-up-suggestion">
-            <p>{t("practice.suggestion.message")}</p>
-            <button
-              type="button"
-              className="practice-screen__button"
-              data-testid="level-up-button"
-              onClick={handleLevelUpSuggestionChoice}
-            >
-              {t("practice.suggestion.level_up_button")}
-            </button>
+            <p>
+              {t(
+                onLevelUp
+                  ? "practice.suggestion.message"
+                  : "practice.suggestion.no_next_level_message",
+              )}
+            </p>
+            {onLevelUp && (
+              <button
+                type="button"
+                className="practice-screen__button"
+                data-testid="level-up-button"
+                onClick={handleLevelUpSuggestionChoice}
+              >
+                {t("practice.suggestion.level_up_button")}
+              </button>
+            )}
             <button
               type="button"
               className="practice-screen__button"
