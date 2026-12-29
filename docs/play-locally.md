@@ -22,12 +22,29 @@ Hướng dẫn này để tự cài và chơi ChessPath trên máy Windows của
   Nếu báo lỗi `EPERM`/"access is denied": đóng PowerShell, mở lại bằng chuột
   phải chọn **Run as administrator**, chạy lại dòng trên.
 - **Code**: tải repo bằng Git vào một thư mục trên máy, ví dụ `C:\chesspath`:
+
   ```
   git clone https://github.com/mrtitoong/chesspath.git C:\chesspath
   ```
-  Không muốn cài Git thì bấm "Download ZIP" trên GitHub rồi giải nén vào
-  `C:\chesspath` — nhưng mỗi lần có bản mới phải tải lại ZIP đè lên, bỏ qua
-  lệnh `git pull` ở bước 2.
+
+  Không muốn cài Git thì tải bằng ZIP, làm đúng theo thứ tự sau (quan trọng,
+  bỏ qua sẽ bị lỗi):
+  1. Trên trang GitHub của repo, bấm nút xanh **Code** → **Download ZIP**.
+  2. Nếu máy đã có thư mục `C:\chesspath` từ lần trước, **xóa hẳn thư mục đó
+     trước** khi giải nén bản mới (giải nén đè lên bản cũ không xóa các file
+     đã bị bỏ khỏi repo, để lại file rác gây lỗi khó hiểu).
+  3. Giải nén file ZIP vừa tải vào ổ `C:\` (chuột phải vào file ZIP → **Extract
+     All...** → chọn `C:\`).
+  4. GitHub luôn giải nén ZIP ra thêm một lớp thư mục tên `chesspath-main`
+     (ví dụ ra `C:\chesspath-main`) — đây **chưa phải** đích cuối cùng. Đổi
+     tên thư mục đó thành `chesspath` (chuột phải vào thư mục → **Rename**)
+     để được đúng đường dẫn `C:\chesspath`.
+  5. Kiểm lại: mở `C:\chesspath`, phải thấy file `package.json` nằm ngay
+     trong đó (không nằm trong một thư mục con nào nữa). Nếu không thấy,
+     chưa đúng — lặp lại bước 4.
+
+  Mỗi lần có bản mới: tải ZIP mới rồi làm lại từ bước 2 (luôn xóa thư mục cũ
+  trước), bỏ qua lệnh `git pull` ở bước 2 của mục kế tiếp bên dưới.
 
 ## 2. Mỗi lần có bản build mới (hoặc lần đầu)
 
@@ -49,8 +66,9 @@ pnpm run build
 pnpm --filter web run preview --port 4173 --strictPort
 ```
 
-(Dùng bản ZIP thay vì git: bỏ dòng `git pull`, tải ZIP mới giải nén đè lên
-trước khi chạy 3 lệnh còn lại.)
+(Dùng bản ZIP thay vì git: bỏ dòng `git pull`; thay vào đó xóa thư mục
+`C:\chesspath` cũ, tải ZIP mới và làm lại đúng các bước giải nén ở mục 1 —
+đừng giải nén đè trực tiếp lên thư mục cũ — rồi mới chạy 3 lệnh còn lại.)
 
 Lệnh cuối sẽ in ra một dòng dạng:
 
