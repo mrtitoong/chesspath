@@ -167,6 +167,21 @@ describe("EngineAdapter", () => {
     expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
 
+  // BUG-01 (QA Hà, 29/12, PR #62 mục 7): "Chơi lại" right after "Xin thua"
+  // sometimes threw "EngineAdapter has no active worker" -- terminate()
+  // does not cancel a message the worker already posted back to the main
+  // thread before termination took effect, so a stray uciok/readyok/
+  // bestmove delivered after dispose() must be ignored, not handled.
+  it("ignores a message that arrives from the worker after dispose(), instead of throwing", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    adapter.dispose();
+
+    expect(() => worker.onmessage?.({ data: "uciok" })).not.toThrow();
+  });
+
   it("dispose() rejects a search that was still in flight", async () => {
     const { worker } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);

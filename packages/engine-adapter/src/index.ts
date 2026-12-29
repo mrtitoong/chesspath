@@ -184,7 +184,18 @@ export class EngineAdapter {
     }
     this.goQueue.length = 0;
     this.send("quit");
-    this.worker?.terminate();
+    if (this.worker) {
+      // BUG-01 (QA Hà, 29/12, PR #62 mục 7): terminate() stops the worker
+      // thread but does not unqueue a message it already posted back to the
+      // main thread -- without clearing these handlers first (same fix
+      // failInit() already applies below), a stray uciok/readyok/bestmove
+      // that was already in flight still reaches handleMessage() after
+      // dispose(), which then throws from send() since `this.worker` is
+      // already null by the time that stray message is handled.
+      this.worker.onmessage = null;
+      this.worker.onerror = null;
+      this.worker.terminate();
+    }
     this.worker = null;
   }
 
