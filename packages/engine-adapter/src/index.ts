@@ -315,10 +315,16 @@ export class EngineAdapter {
   }
 
   private send(command: string): void {
+    // Khoa review #63 non-blocker 5: tell "never called init()" apart from
+    // "already disposed" -- go()/stop()/setPosition() after dispose() used
+    // to throw the same "no active worker" message as calling them before
+    // init(), which reads like a caller bug in both cases even though only
+    // one of them is.
+    if (this.disposed) {
+      throw new Error("EngineAdapter disposed");
+    }
     if (!this.worker) {
-      throw new Error(
-        "EngineAdapter has no active worker (call init() first, or it was disposed)",
-      );
+      throw new Error("EngineAdapter has no active worker (call init() first)");
     }
     this.worker.postMessage(command);
   }

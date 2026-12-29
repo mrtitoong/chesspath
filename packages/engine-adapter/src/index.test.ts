@@ -236,16 +236,47 @@ describe("EngineAdapter", () => {
     await expect(resultPromise).rejects.toThrow(/disposed/);
   });
 
-  it("throws if a command is sent before init() or after dispose()", async () => {
+  it("throws 'no active worker' if a command is sent before init()", () => {
     const { worker } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
 
     expect(() => adapter.stop()).toThrow(/no active worker/);
+  });
 
+  // Khoa review #63 non-blocker 5: go()/stop()/setPosition() after dispose()
+  // used to throw the same "no active worker" message as calling them
+  // before init() ever ran, which reads like a caller bug either way even
+  // though only one of them is -- dispose() is a normal, expected lifecycle
+  // state (e.g. PracticeScreen's unmount cleanup racing a late command).
+  it("throws 'EngineAdapter disposed' when stop() is called after dispose()", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
     await adapter.init(INIT_TIMEOUT_MS);
     adapter.dispose();
 
-    expect(() => adapter.stop()).toThrow(/no active worker/);
+    expect(() => adapter.stop()).toThrow("EngineAdapter disposed");
+  });
+
+  it("throws 'EngineAdapter disposed' when setPosition() is called after dispose()", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+    adapter.dispose();
+
+    expect(() => adapter.setPosition(START_FEN)).toThrow(
+      "EngineAdapter disposed",
+    );
+  });
+
+  it("rejects with 'EngineAdapter disposed' when go() is called after dispose()", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+    adapter.dispose();
+
+    const resultPromise = adapter.go({ movetime: 2000, timeoutMs: 2000 });
+
+    await expect(resultPromise).rejects.toThrow("EngineAdapter disposed");
   });
 
   // CHANGES_REQUESTED #1: worker ignores stop (hung/crashed) -> second deadline
