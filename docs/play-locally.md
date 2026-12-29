@@ -2,7 +2,7 @@
 
 Hướng dẫn này để tự cài và chơi ChessPath trên máy Windows của bạn, không cần
 đưa lên mạng, không tốn chi phí. Verify trên bản build từ `main` sha
-`bc0d4a9`, Node `v24.19.0`, pnpm `9.15.0` (Windows), xem §5.
+`4eb3272`, Node `v24.19.0`, pnpm `9.15.0` (Windows), xem §5.
 
 ## 1. Cài một lần
 
