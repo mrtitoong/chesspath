@@ -189,6 +189,7 @@ it("8/10 shows congrats synchronously, well within 1s (AC1)", () => {
       checkpoint={CHECKPOINT}
       exercises={EXERCISES}
       completedLessonIds={ALL_LESSONS_DONE}
+      onPracticeMatch={() => {}}
     />,
   );
   const flags = [true, true, true, true, true, true, true, true, false, false];
@@ -233,4 +234,17 @@ it("the practice button after passing calls onPracticeMatch (real PracticeScreen
   answerAll([true, true, true, true, true, true, true, true, true, true]);
   fireEvent.click(screen.getByTestId("checkpoint-practice-button"));
   expect(onPracticeMatch).toHaveBeenCalledTimes(1);
+});
+
+it("passing screen has no practice button without onPracticeMatch (Khoa #58 non-blocker 1)", () => {
+  render(
+    <CheckpointScreen
+      checkpoint={CHECKPOINT}
+      exercises={EXERCISES}
+      completedLessonIds={ALL_LESSONS_DONE}
+    />,
+  );
+  answerAll([true, true, true, true, true, true, true, true, true, true]);
+  expect(screen.getByTestId("checkpoint-pass-message")).toBeTruthy();
+  expect(screen.queryByTestId("checkpoint-practice-button")).toBeNull();
 });
