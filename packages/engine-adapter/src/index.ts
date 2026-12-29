@@ -183,15 +183,21 @@ export class EngineAdapter {
       );
     }
     this.goQueue.length = 0;
-    this.send("quit");
     if (this.worker) {
-      // BUG-01 (QA Hà, 29/12, PR #62 mục 7): terminate() stops the worker
-      // thread but does not unqueue a message it already posted back to the
-      // main thread -- without clearing these handlers first (same fix
-      // failInit() already applies below), a stray uciok/readyok/bestmove
-      // that was already in flight still reaches handleMessage() after
-      // dispose(), which then throws from send() since `this.worker` is
-      // already null by the time that stray message is handled.
+      // BUG-01 (Khoa review #63): dispose() must not call this.send("quit")
+      // unconditionally -- failInit() already nulls this.worker when init()
+      // times out or the worker errors, so a "Chơi lại" right after that
+      // (startGame() -> dispose()) hit this.send() with no worker and threw
+      // "EngineAdapter has no active worker", stranding the screen on
+      // load-failed. Send "quit" via the worker directly, only when one
+      // exists.
+      this.worker.postMessage("quit");
+      // Clear the handlers before terminate(): of the 4 message kinds a late
+      // reply could be, only a late "uciok" would otherwise call send() from
+      // inside handleMessage() (it reacts unconditionally, unlike
+      // readyok/info/bestmove which check pendingInit/pendingGo, both already
+      // cleared above) and throw -- from the old worker's own onmessage
+      // callback, so only logged to console, never reaching the screen.
       this.worker.onmessage = null;
       this.worker.onerror = null;
       this.worker.terminate();
