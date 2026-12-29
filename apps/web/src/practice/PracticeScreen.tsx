@@ -78,8 +78,12 @@ export function PracticeScreen({
           setPhase("playing");
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (sessionRef.current === session) {
+          // Khoa review #63 blocker 3: BUG-01 only closes once it's known
+          // *why* the first init() failed (timeout vs. a worker error) --
+          // this was previously swallowed silently.
+          console.error(error);
           setPhase("load-failed");
         }
       });

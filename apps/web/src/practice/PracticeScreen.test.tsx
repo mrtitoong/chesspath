@@ -101,6 +101,51 @@ function createHangingGoWorkerFactory(): () => EngineWorker {
   };
 }
 
+// BUG-01 (Khoa review #63, root cause): the first init() can fail (worker
+// onerror, or a timeout) -- failInit() nulls the adapter's worker. Clicking
+// "Thử lại" then calls startGame() -> dispose() on that same failed session,
+// which used to call send("quit") unconditionally and throw, so the retry
+// click itself threw instead of ever starting a fresh session.
+function createFailOnceWorkerFactory(bestMoves: string[]): () => EngineWorker {
+  let calls = 0;
+  const scripted = createScriptedWorkerFactory(bestMoves);
+  return () => {
+    calls += 1;
+    if (calls === 1) {
+      const worker: EngineWorker = {
+        onmessage: null,
+        onerror: null,
+        postMessage() {
+          queueMicrotask(() => {
+            worker.onerror?.({ message: "boom" });
+          });
+        },
+        terminate() {},
+      };
+      return worker;
+    }
+    return scripted();
+  };
+}
+
+it("recovers via the retry button after the first init() fails, instead of the retry click itself throwing (BUG-01)", async () => {
+  render(
+    <PracticeScreen
+      aiLevel={AI_LEVEL}
+      createWorker={createFailOnceWorkerFactory([])}
+    />,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("practice-load-failed")).toBeTruthy(),
+  );
+
+  fireEvent.click(screen.getByTestId("practice-retry-button"));
+
+  await waitFor(() =>
+    expect(screen.queryByTestId("practice-load-failed")).toBeNull(),
+  );
+});
+
 it("shows loading, then the board once the engine is ready (GWT-R009-01)", async () => {
   render(
     <PracticeScreen

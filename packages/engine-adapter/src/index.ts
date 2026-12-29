@@ -183,8 +183,25 @@ export class EngineAdapter {
       );
     }
     this.goQueue.length = 0;
-    this.send("quit");
-    this.worker?.terminate();
+    if (this.worker) {
+      // BUG-01 (Khoa review #63): dispose() must not call this.send("quit")
+      // unconditionally -- failInit() already nulls this.worker when init()
+      // times out or the worker errors, so a "Chơi lại" right after that
+      // (startGame() -> dispose()) hit this.send() with no worker and threw
+      // "EngineAdapter has no active worker", stranding the screen on
+      // load-failed. Send "quit" via the worker directly, only when one
+      // exists.
+      this.worker.postMessage("quit");
+      // Clear the handlers before terminate(): of the 4 message kinds a late
+      // reply could be, only a late "uciok" would otherwise call send() from
+      // inside handleMessage() (it reacts unconditionally, unlike
+      // readyok/info/bestmove which check pendingInit/pendingGo, both already
+      // cleared above) and throw -- from the old worker's own onmessage
+      // callback, so only logged to console, never reaching the screen.
+      this.worker.onmessage = null;
+      this.worker.onerror = null;
+      this.worker.terminate();
+    }
     this.worker = null;
   }
 

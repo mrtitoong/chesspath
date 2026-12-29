@@ -167,6 +167,64 @@ describe("EngineAdapter", () => {
     expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
 
+  // Khoa review #63 non-blocker 4: a late "uciok" is the one message handleMessage()
+  // reacts to unconditionally (readyok/info/bestmove all check pendingInit/pendingGo,
+  // already cleared by dispose()), so without clearing onmessage first it could still
+  // call send() and throw -- from the worker's own onmessage callback, so only logged
+  // to console, never reaching the screen. This is not BUG-01's actual symptom (see
+  // the "init() timed out" / "worker reports onerror" tests below for that).
+  it("ignores a late uciok that arrives from the worker after dispose(), instead of throwing", async () => {
+    const { worker } = createFakeWorker();
+    const adapter = new EngineAdapter(() => worker);
+    await adapter.init(INIT_TIMEOUT_MS);
+
+    adapter.dispose();
+
+    expect(() => worker.onmessage?.({ data: "uciok" })).not.toThrow();
+  });
+
+  // BUG-01 (Khoa review #63, root cause): init() timing out (or the worker
+  // erroring, below) makes failInit() null this.worker. "Chơi lại" then calls
+  // startGame() -> dispose() on that same session, which used to call
+  // this.send("quit") unconditionally and throw "no active worker", stranding
+  // the UI on load-failed instead of letting a retry start a fresh session.
+  it("dispose() does not throw after init() timed out", async () => {
+    // A worker that never replies to "uci", unlike createFakeWorker(), so the
+    // handshake hangs and the init timeout is what settles it.
+    const worker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const adapter = new EngineAdapter(() => worker);
+    const initPromise = adapter.init(INIT_TIMEOUT_MS);
+    const assertion = expect(initPromise).rejects.toThrow(EngineTimeoutError);
+
+    await vi.advanceTimersByTimeAsync(INIT_TIMEOUT_MS);
+    await assertion;
+
+    expect(() => adapter.dispose()).not.toThrow();
+  });
+
+  it("dispose() does not throw after the worker reported onerror during init()", async () => {
+    const worker: EngineWorker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+    };
+    const adapter = new EngineAdapter(() => worker);
+    const initPromise = adapter.init(INIT_TIMEOUT_MS);
+
+    worker.onerror?.({ message: "boom" });
+
+    await expect(initPromise).rejects.toThrow(
+      "EngineAdapter worker reported an error",
+    );
+    expect(() => adapter.dispose()).not.toThrow();
+  });
+
   it("dispose() rejects a search that was still in flight", async () => {
     const { worker } = createFakeWorker();
     const adapter = new EngineAdapter(() => worker);
