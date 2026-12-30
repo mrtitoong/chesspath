@@ -11,6 +11,7 @@
     "dev": "pnpm --filter web dev",
     "lint": "eslint .",
     "lint:fixtures": "node tests/lint-fixtures/check-fixtures-fail.mjs",
+    "rules:count": "node tools/rules-count.mjs",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b && tsc --noEmit -p packages/chess-core/tsconfig.test.json && pnpm --filter web run typecheck",
     "test": "vitest run",

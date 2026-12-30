@@ -1,0 +1,211 @@
+[
+  {
+    "id": "ep-legal-white",
+    "group": "en-passant",
+    "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["d6", "e6"],
+        "rejected": []
+      }
+    },
+    "source": "Đen vừa đi d7-d5 (hai ô) cạnh Tốt trắng e5 — bắt tốt qua đường e5xd6 hợp lệ cùng với đẩy thẳng e6."
+  },
+  {
+    "id": "ep-legal-black",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d4",
+        "accepted": ["d3", "e3"],
+        "rejected": []
+      }
+    },
+    "source": "Trắng vừa đi e2-e4 (hai ô) cạnh Tốt đen d4 — bắt tốt qua đường d4xe3 hợp lệ cùng với đẩy thẳng d3."
+  },
+  {
+    "id": "ep-wrong-rank-present-unreachable",
+    "group": "en-passant",
+    "fen": "4k3/8/8/3p4/4P3/8/8/4K3 w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["d5", "e5"],
+        "rejected": ["d6"]
+      }
+    },
+    "source": "Cờ bắt tốt qua đường ghi d6 nhưng Tốt trắng đang ở e4 (hàng sai, chưa tới hàng 5) nên không thể với tới d6 — d5 ở đây chỉ là một nước ăn quân bình thường (có Tốt đen đứng sẵn), không liên quan bắt qua đường."
+  },
+  {
+    "id": "ep-horizontal-pin",
+    "group": "en-passant",
+    "fen": "8/8/8/K2pP2r/8/8/8/7k w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["e6"],
+        "rejected": ["d6"]
+      }
+    },
+    "source": "Tốt trắng e5 bị ghim theo hàng ngang (Vua trắng a5 — Xe đen h5) — bắt qua đường e5xd6 sẽ rời hàng 5 và lộ Vua nên bất hợp lệ, chỉ còn đẩy thẳng e6."
+  },
+  {
+    "id": "ep-legal-a-file",
+    "group": "en-passant",
+    "fen": "4k3/8/8/pP6/8/8/8/4K3 w - a6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "b5",
+        "accepted": ["a6", "b6"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột a-b, biên bàn cờ phía trắng — bắt qua đường b5xa6 hợp lệ."
+  },
+  {
+    "id": "ep-legal-h-file-black",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/6Pp/8/8/4K3 b - g3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "h4",
+        "accepted": ["g3", "h3"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột g-h, biên bàn cờ phía đen — bắt qua đường h4xg3 hợp lệ."
+  },
+  {
+    "id": "ep-double-capturer",
+    "group": "en-passant",
+    "fen": "4k3/8/8/2P1P3/8/8/8/4K3 w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "c5",
+        "accepted": ["c6", "d6"],
+        "rejected": []
+      }
+    },
+    "source": "Hai Tốt trắng c5 và e5 đều kề Tốt đen vừa đi qua d6 — cả hai đều có quyền bắt qua đường (ở đây kiểm Tốt c5)."
+  },
+  {
+    "id": "ep-no-flag-baseline",
+    "group": "en-passant",
+    "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["e6"],
+        "rejected": ["d6"]
+      }
+    },
+    "source": "Cùng bố cục quân với ep-legal-white nhưng FEN không ghi cờ bắt qua đường (hết cửa sổ một nước) — chỉ còn đẩy thẳng, không được bắt d6."
+  },
+  {
+    "id": "ep-vertical-pin",
+    "group": "en-passant",
+    "fen": "k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["e6"],
+        "rejected": ["d6"]
+      }
+    },
+    "source": "Tốt trắng e5 bị ghim theo cột e (Xe đen e8 — Vua trắng e1) — bắt qua đường e5xd6 sẽ rời cột e và lộ Vua nên bất hợp lệ, chỉ còn đẩy thẳng e6 (vẫn trên cột e)."
+  },
+  {
+    "id": "ep-b-file-pair",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/1Pp5/8/8/4K3 b - b3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "c4",
+        "accepted": ["b3", "c3"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột b-c phía đen — bắt qua đường c4xb3 hợp lệ."
+  },
+  {
+    "id": "ep-g-file-pair",
+    "group": "en-passant",
+    "fen": "4k3/8/8/5Pp1/8/8/8/4K3 w - g6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "f5",
+        "accepted": ["f6", "g6"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột f-g phía trắng — bắt qua đường f5xg6 hợp lệ."
+  },
+  {
+    "id": "ep-c-file-pair-black",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/1pP5/8/8/4K3 b - c3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "b4",
+        "accepted": ["b3", "c3"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột b-c phía đen (chiều ngược lại ep-b-file-pair) — bắt qua đường b4xc3 hợp lệ."
+  },
+  {
+    "id": "ep-f-file-pair-black",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/4pP2/8/8/4K3 b - f3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e4",
+        "accepted": ["e3", "f3"],
+        "rejected": []
+      }
+    },
+    "source": "Cặp cột e-f phía đen — bắt qua đường e4xf3 hợp lệ."
+  },
+  {
+    "id": "ep-check-resolve",
+    "group": "en-passant",
+    "fen": "k7/8/8/3pP3/4K3/8/8/8 w - d6 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["d6"],
+        "rejected": ["e6"]
+      }
+    },
+    "source": "Vua trắng e4 đang bị Tốt đen d5 chiếu — bắt qua đường e5xd6 loại bỏ chính Tốt đang chiếu nên hợp lệ để thoát chiếu; đẩy thẳng e6 không giải quyết chiếu nên bất hợp lệ."
+  },
+  {
+    "id": "ep-window-expired",
+    "group": "en-passant",
+    "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+    "moves": ["e1d1", "e8d8"],
+    "expect": {
+      "legalMoves": {
+        "from": "e5",
+        "accepted": ["e6"],
+        "rejected": ["d6"]
+      }
+    },
+    "source": "Sau khi cả hai bên đã đi thêm một nước khác, cửa sổ bắt qua đường (chỉ đúng một nước ngay sau khi đối phương đẩy hai ô) đã hết — chỉ còn đẩy thẳng."
+  },
+  {
+    "id": "ep-black-double-capturer",
+    "group": "en-passant",
+    "fen": "4k3/8/8/8/2pPp3/8/8/4K3 b - d3 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "c4",
+        "accepted": ["c3", "d3"],
+        "rejected": []
+      }
+    },
+    "source": "Hai Tốt đen c4 và e4 đều kề Tốt trắng vừa đi qua d3 — cả hai đều có quyền bắt qua đường (ở đây kiểm Tốt c4)."
+  }
+]

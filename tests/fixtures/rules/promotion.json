@@ -1,0 +1,210 @@
+[
+  {
+    "id": "pr-basic-push",
+    "group": "promotion",
+    "fen": "k7/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e7",
+        "accepted": ["e8"],
+        "rejected": []
+      }
+    },
+    "source": "Tốt trắng e7 đẩy thẳng lên e8 (ô trống) — phong cấp cơ bản bằng đẩy thẳng."
+  },
+  {
+    "id": "pr-basic-capture",
+    "group": "promotion",
+    "fen": "3nk3/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e7",
+        "accepted": ["d8"],
+        "rejected": ["e8"]
+      }
+    },
+    "source": "Tốt trắng e7 ăn Mã đen d8 để phong cấp — đẩy thẳng e8 bất hợp lệ vì Vua đen đứng chắn."
+  },
+  {
+    "id": "pr-black-basic-push",
+    "group": "promotion",
+    "fen": "4k3/8/8/8/8/8/4p3/7K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e2",
+        "accepted": ["e1"],
+        "rejected": []
+      }
+    },
+    "source": "Tốt đen e2 đẩy thẳng xuống e1 (ô trống) — phong cấp cơ bản bằng đẩy thẳng, phía đen."
+  },
+  {
+    "id": "pr-black-basic-capture",
+    "group": "promotion",
+    "fen": "4k3/8/8/8/8/8/4p3/3NK3 b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e2",
+        "accepted": ["d1"],
+        "rejected": ["e1"]
+      }
+    },
+    "source": "Tốt đen e2 ăn Mã trắng d1 để phong cấp — đẩy thẳng e1 bất hợp lệ vì Vua trắng đứng chắn."
+  },
+  {
+    "id": "pr-a-file-corner",
+    "group": "promotion",
+    "fen": "4k3/P7/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "a7",
+        "accepted": ["a8"],
+        "rejected": []
+      }
+    },
+    "source": "Phong cấp ở góc bàn cờ, cột a — chỉ có đẩy thẳng (không có cột bên trái để ăn chéo)."
+  },
+  {
+    "id": "pr-h-file-corner-capture",
+    "group": "promotion",
+    "fen": "4k1n1/7P/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "h7",
+        "accepted": ["g8", "h8"],
+        "rejected": []
+      }
+    },
+    "source": "Phong cấp ở góc bàn cờ, cột h — vừa đẩy thẳng h8 (trống) vừa ăn chéo Mã đen g8 đều hợp lệ."
+  },
+  {
+    "id": "pr-blocked-no-capture",
+    "group": "promotion",
+    "fen": "4b1k1/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e7",
+        "accepted": [],
+        "rejected": ["e8", "d8", "f8"]
+      }
+    },
+    "source": "Tượng đen chặn ô phong cấp e8 và không có quân nào ở hai ô ăn chéo d8/f8 — Tốt trắng e7 không còn nước đi hợp lệ nào."
+  },
+  {
+    "id": "pr-two-capture-choices",
+    "group": "promotion",
+    "fen": "2n1n1k1/3P4/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d7",
+        "accepted": ["c8", "d8", "e8"],
+        "rejected": []
+      }
+    },
+    "source": "Tốt trắng d7 có cả ba lựa chọn: đẩy thẳng d8 (trống) hoặc ăn chéo Mã đen ở c8/e8, mỗi lựa chọn đều có 4 quân phong cấp q/r/b/n."
+  },
+  {
+    "id": "pr-horizontal-pin-rank7",
+    "group": "promotion",
+    "fen": "k7/r4PK1/8/8/8/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "f7",
+        "accepted": [],
+        "rejected": ["f8", "e8", "g8"]
+      }
+    },
+    "source": "Tốt trắng f7 bị ghim theo hàng ngang (Xe đen a7 — Vua trắng g7) — mọi nước phong cấp (đẩy f8 hay ăn chéo e8, không có quân để ăn chéo g8) đều lộ Vua nên bất hợp lệ, không còn nước đi nào."
+  },
+  {
+    "id": "pr-black-vertical-pin-zero",
+    "group": "promotion",
+    "fen": "k7/8/8/8/8/8/4p3/4R2K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e2",
+        "accepted": [],
+        "rejected": ["e1", "d1", "f1"]
+      }
+    },
+    "source": "Xe trắng e1 chặn thẳng ô phong cấp của Tốt đen e2 và không có quân để ăn chéo ở d1/f1 — không còn nước đi hợp lệ."
+  },
+  {
+    "id": "pr-diag-pin-capture-attacker",
+    "group": "promotion",
+    "fen": "2n1b2k/3P4/8/1K6/8/8/8/8 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d7",
+        "accepted": ["e8"],
+        "rejected": ["c8", "d8"]
+      }
+    },
+    "source": "Tốt trắng d7 bị ghim theo đường chéo b5-e8 bởi chính Tượng đen e8 — chỉ nước ăn chéo d7xe8 (loại bỏ quân ghim) là hợp lệ; đẩy thẳng d8 hay ăn chéo quân mồi nhử c8 đều lộ Vua nên bất hợp lệ."
+  },
+  {
+    "id": "pr-black-diag-pin-capture-attacker",
+    "group": "promotion",
+    "fen": "8/8/8/8/1k6/8/3p4/2N1B2K b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d2",
+        "accepted": ["e1"],
+        "rejected": ["c1", "d1"]
+      }
+    },
+    "source": "Tốt đen d2 bị ghim theo đường chéo b4-e1 bởi chính Tượng trắng e1 (phiên bản đối xứng của pr-diag-pin-capture-attacker) — chỉ nước ăn chéo d2xe1 là hợp lệ."
+  },
+  {
+    "id": "pr-capture-rook",
+    "group": "promotion",
+    "fen": "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e7",
+        "accepted": ["d8"],
+        "rejected": ["e8"]
+      }
+    },
+    "source": "Tốt trắng e7 ăn Xe đen d8 để phong cấp — đẩy thẳng e8 bất hợp lệ vì Vua đen đứng chắn."
+  },
+  {
+    "id": "pr-check-elsewhere-blocks",
+    "group": "promotion",
+    "fen": "4rk2/7P/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "h7",
+        "accepted": [],
+        "rejected": ["h8", "g8"]
+      }
+    },
+    "source": "Vua trắng e1 đang bị Xe đen e8 chiếu dọc cột e — Tốt h7 ở xa không thể giải quyết chiếu bằng đẩy h8 hay ăn chéo (không có quân ở g8), nên không còn nước đi hợp lệ dù về lý thuyết các ô đó trống/có thể tới."
+  },
+  {
+    "id": "pr-escape-check-by-capture",
+    "group": "promotion",
+    "fen": "k3r3/3P4/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d7",
+        "accepted": ["e8"],
+        "rejected": ["d8"]
+      }
+    },
+    "source": "Vua trắng e1 đang bị Xe đen e8 chiếu dọc cột e — Tốt d7 ăn chéo phong cấp d7xe8 loại bỏ quân đang chiếu nên hợp lệ; đẩy thẳng d8 không giải quyết chiếu nên bất hợp lệ."
+  },
+  {
+    "id": "pr-file-pin-blocked",
+    "group": "promotion",
+    "fen": "k3r3/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e7",
+        "accepted": [],
+        "rejected": ["e8", "d8", "f8"]
+      }
+    },
+    "source": "Xe đen e8 chặn thẳng ô phong cấp của Tốt trắng e7 và không có quân để ăn chéo ở d8/f8 — không còn nước đi hợp lệ."
+  }
+]
