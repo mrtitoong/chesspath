@@ -61,6 +61,11 @@ async function selectAnswer(page, exerciseId, { wantCorrect }) {
       : wrongSquareFor(exercise.correct.squares[0]);
     await page.click(`[data-square="${square}"]`);
   } else if (exercise.correct.steps) {
+    if (!wantCorrect) {
+      throw new Error(
+        `wrong answer not supported for move exercise ${exerciseId}`,
+      );
+    }
     const uci = exercise.correct.steps[0].accepted[0];
     await page.click(`[data-square="${uci.slice(0, 2)}"]`);
     await page.click(`[data-square="${uci.slice(2, 4)}"]`);
@@ -179,26 +184,44 @@ async function runOnce(browser, viewport, videoPath) {
   });
   page.on("pageerror", (error) => consoleErrors.push(error.message));
 
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
-  await page.waitForSelector('[data-testid="roadmap-screen"]');
+  let threwError = null;
+  try {
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="roadmap-screen"]');
 
-  for (let i = 0; i < lessons.length; i++) {
-    await completeLesson(page, lessons[i], { triggerHint: i === 0 });
-    if (i < lessons.length - 1) {
-      await backToRoadmapFromIneligible(page);
+    for (let i = 0; i < lessons.length; i++) {
+      await completeLesson(page, lessons[i], { triggerHint: i === 0 });
+      if (i < lessons.length - 1) {
+        await backToRoadmapFromIneligible(page);
+      }
+    }
+
+    await passCheckpoint(page, level.checkpoints[0]);
+    await playPracticeUntilResign(page);
+    await backToRoadmapFromSummary(page);
+  } catch (error) {
+    threwError = error;
+    console.error(`  run failed at ${page.url()}`);
+    await page
+      .screenshot({ path: videoPath.replace(/\.webm$/, "-FAILED.png") })
+      .catch(() => {});
+  } finally {
+    // Always close the context and save the video, even on failure, so a
+    // failing run never leaks a context or loses its recording (Khoa review,
+    // PR #69).
+    const video = page.video();
+    await context.close();
+    const failed = threwError !== null || consoleErrors.length > 0;
+    if (video) {
+      const finalPath = failed
+        ? videoPath.replace(/\.webm$/, "-FAILED.webm")
+        : videoPath;
+      await video.saveAs(finalPath);
+      await video.delete();
     }
   }
 
-  await passCheckpoint(page, level.checkpoints[0]);
-  await playPracticeUntilResign(page);
-  await backToRoadmapFromSummary(page);
-
-  const video = page.video();
-  await context.close();
-  if (video) {
-    await video.saveAs(videoPath);
-    await video.delete();
-  }
+  if (threwError) throw threwError;
   return consoleErrors;
 }
 
