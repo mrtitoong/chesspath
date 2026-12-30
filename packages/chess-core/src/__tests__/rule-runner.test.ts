@@ -46,22 +46,32 @@ describe("rule-case runner (R-021, TDD v1.3 S14.1.1) - legal-moves", () => {
 // move can offer 4 destinations-with-the-same-square (one per q/r/b/n
 // choice), so `.to` is deduped here before comparing against the fixture's
 // accepted/rejected squares.
+const PROMOTION_PIECES = ["q", "r", "b", "n"].sort();
+
 function runLegalMovesCase(group: "castling" | "en-passant" | "promotion") {
   describe(`rule-case runner - ${group}`, () => {
     for (const ruleCase of loadRuleCases(group)) {
       it(ruleCase.id, () => {
         const chess = buildChess(ruleCase);
         const { from, accepted, rejected } = ruleCase.expect.legalMoves!;
-        const actual = [
-          ...new Set(
-            chess
-              .moves({ square: from as Square, verbose: true })
-              .map((m) => m.to),
-          ),
-        ].sort();
+        const rawMoves = chess.moves({ square: from as Square, verbose: true });
+        const actual = [...new Set(rawMoves.map((m) => m.to))].sort();
 
         if (accepted) {
           expect(actual).toEqual([...accepted].sort());
+
+          // Deduping by `.to` (above) hides whether all 4 underpromotion
+          // choices are actually offered; verify that separately here so a
+          // regression that silently drops q/r/b/n choices still fails.
+          if (group === "promotion") {
+            for (const square of accepted) {
+              const promotions = rawMoves
+                .filter((m) => m.to === square)
+                .map((m) => m.promotion)
+                .sort();
+              expect(promotions).toEqual(PROMOTION_PIECES);
+            }
+          }
         }
         if (rejected) {
           for (const square of rejected) {
@@ -162,7 +172,7 @@ describe("rule-case runner - draw-tournament", () => {
 });
 
 describe("rule-case runner - coverage", () => {
-  it("covers all 163 rule cases (106 from Ha's PR6 + 57 from A5a: castling/en-passant/promotion)", () => {
+  it("covers all 164 rule cases (106 from Ha's PR6 + 58 from A5a: castling/en-passant/promotion)", () => {
     const groups = [
       "legal-moves",
       "castling",
@@ -175,7 +185,7 @@ describe("rule-case runner - coverage", () => {
       "draw-tournament",
     ] as const;
     const total = groups.reduce((sum, g) => sum + loadRuleCases(g).length, 0);
-    expect(total).toBe(163);
+    expect(total).toBe(164);
     expect(KNOWN_GAP_IDS.size).toBe(3);
     expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(0);
   });

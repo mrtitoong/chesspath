@@ -301,8 +301,8 @@
   {
     "id": "ca-rook-captured-loses-rights",
     "group": "castling",
-    "fen": "4k3/8/2b5/8/8/8/P7/4K2R w K - 0 1",
-    "moves": ["a2a3", "c6h1"],
+    "fen": "4k3/8/2b5/8/7R/8/P7/4K2R w K - 0 1",
+    "moves": ["a2a3", "c6h1", "h4h1", "e8d8"],
     "expect": {
       "legalMoves": {
         "from": "e1",
@@ -310,7 +310,7 @@
         "rejected": ["g1"]
       }
     },
-    "source": "Tượng đen ăn Xe h1 — Xe nhập thành kingside biến mất nên quyền O-O mất vĩnh viễn dù cờ quyền trong FEN gốc vẫn ghi K."
+    "source": "Tượng đen ăn Xe h1 — Xe nhập thành kingside biến mất nên quyền O-O mất vĩnh viễn; Xe trắng còn lại (h4) sau đó ăn lại Tượng và đứng ngay trên h1, nhưng O-O vẫn bất hợp lệ vì quyền đã mất trước đó, không phụ thuộc vào có Xe vật lý trên góc bàn hay không."
   },
   {
     "id": "ca-rights-independent-of-rook-presence",
@@ -324,5 +324,18 @@
       }
     },
     "source": "Biến thể minh hoạ: nếu cờ quyền chỉ còn 'q' dù Xe h8 vẫn còn trên bàn, O-O vẫn bất hợp lệ vì quyền đã mất trước đó — quyền nhập thành độc lập với sự hiện diện vật lý của Xe."
+  },
+  {
+    "id": "ca-chess960-not-applicable",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/3K3R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d1",
+        "accepted": ["c1", "c2", "d2", "e1", "e2", "f1"],
+        "rejected": ["g1"]
+      }
+    },
+    "source": "Vua trắng ở d1 (không phải e1) dù FEN vẫn ghi quyền K — luật nhập thành triển khai ở đây là cờ vua chuẩn (Vua/Xe bắt đầu ở e1/h1), không hỗ trợ Chess960 (Vua xuất phát ở ô khác); do đó không có nước O-O nào được sinh ra dù cờ quyền vẫn còn."
   }
 ]

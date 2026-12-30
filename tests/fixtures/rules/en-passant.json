@@ -80,7 +80,7 @@
   {
     "id": "ep-double-capturer",
     "group": "en-passant",
-    "fen": "4k3/8/8/2P1P3/8/8/8/4K3 w - d6 0 1",
+    "fen": "4k3/8/8/2PpP3/8/8/8/4K3 w - d6 0 1",
     "expect": {
       "legalMoves": {
         "from": "c5",
