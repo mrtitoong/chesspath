@@ -44,7 +44,8 @@ function wrongSquareFor(correctSquare) {
 // piece-placement, move) -- same real-content shape as
 // tools/checkpoint-check.mjs's selectAnswer, kept local rather than shared
 // since each script answers a different real subset of exercises.
-async function selectAnswer(page, exerciseId, { wantCorrect }) {
+async function selectAnswer(page, exerciseId, { wantCorrect }, step) {
+  step.name = `selectAnswer(${exerciseId}, wantCorrect=${wantCorrect})`;
   const exercise = loadJson(exercisesDir, exerciseId);
   await page.waitForSelector('[data-testid="exercise-board"]');
   if (exercise.type === "true_false") {
@@ -72,63 +73,72 @@ async function selectAnswer(page, exerciseId, { wantCorrect }) {
   }
 }
 
-async function clickNext(page) {
+async function clickNext(page, step) {
+  step.name = "clickNext";
   await page.click('[data-testid="next-button"]');
 }
 
-async function answerExerciseCorrectly(page, exerciseId) {
-  await selectAnswer(page, exerciseId, { wantCorrect: true });
-  await clickNext(page);
+async function answerExerciseCorrectly(page, exerciseId, step) {
+  await selectAnswer(page, exerciseId, { wantCorrect: true }, step);
+  await clickNext(page, step);
 }
 
 // TC-C4-02/03: deliberately wrong up to the exercise's real
 // hintAfterWrongAttempts threshold must surface the hint UI before moving
 // on with a correct answer.
-async function answerWithHintTriggered(page, exerciseId) {
+async function answerWithHintTriggered(page, exerciseId, step) {
   const exercise = loadJson(exercisesDir, exerciseId);
   const threshold = exercise.hintAfterWrongAttempts ?? 2;
   for (let i = 0; i < threshold; i++) {
-    await selectAnswer(page, exerciseId, { wantCorrect: false });
+    await selectAnswer(page, exerciseId, { wantCorrect: false }, step);
   }
+  step.name = `wait-hint-button(${exerciseId})`;
   await page.waitForSelector('[data-testid="hint-button"]', {
     timeout: 5_000,
   });
+  step.name = `click-hint-button(${exerciseId})`;
   await page.click('[data-testid="hint-button"]');
+  step.name = `wait-exercise-hint(${exerciseId})`;
   await page.waitForSelector('[data-testid="exercise-hint"]');
-  await answerExerciseCorrectly(page, exerciseId);
+  await answerExerciseCorrectly(page, exerciseId, step);
 }
 
 // Finishes one real lesson end to end from the roadmap: picks it, works
 // through its exercises, then its 3-question test. `triggerHint` is only
 // true once per run (the first exercise of the first lesson), matching the
 // spec's "(1 lan sai co goi y)".
-async function completeLesson(page, lesson, { triggerHint }) {
+async function completeLesson(page, lesson, { triggerHint }, step) {
+  step.name = `select-lesson(${lesson.id})`;
   await page.waitForSelector(`[data-testid="lesson-select-${lesson.id}"]`);
   await page.click(`[data-testid="lesson-select-${lesson.id}"]`);
+  step.name = `start-lesson(${lesson.id})`;
   await page.waitForSelector('[data-testid="lesson-start-button"]');
   await page.click('[data-testid="lesson-start-button"]');
   const [firstId, ...restIds] = lesson.exerciseIds;
   if (triggerHint) {
-    await answerWithHintTriggered(page, firstId);
+    await answerWithHintTriggered(page, firstId, step);
   } else {
-    await answerExerciseCorrectly(page, firstId);
+    await answerExerciseCorrectly(page, firstId, step);
   }
   for (const id of restIds) {
-    await answerExerciseCorrectly(page, id);
+    await answerExerciseCorrectly(page, id, step);
   }
   for (const id of lesson.test.exerciseIds) {
-    await answerExerciseCorrectly(page, id);
+    await answerExerciseCorrectly(page, id, step);
   }
 }
 
 // After the first two real lessons the checkpoint is still ineligible (same
 // screen contract as checkpoint-check.mjs's AC2) -- back out to the roadmap
 // so the next lesson can be picked from there.
-async function backToRoadmapFromIneligible(page) {
+async function backToRoadmapFromIneligible(page, step) {
+  step.name = "wait-checkpoint-ineligible";
   await page.waitForSelector('[data-testid="checkpoint-ineligible"]', {
     timeout: 5_000,
   });
+  step.name = "click-checkpoint-back-to-roadmap";
   await page.click('[data-testid="checkpoint-back-to-roadmap"]');
+  step.name = "wait-roadmap-after-ineligible";
   await page.waitForSelector('[data-testid="roadmap-screen"]', {
     timeout: 5_000,
   });
@@ -137,13 +147,15 @@ async function backToRoadmapFromIneligible(page) {
 // "Kiem tra rut gon dat": answers every real checkpoint exercise correctly
 // (always well clear of the real passPercent threshold, TC-C10-02) and
 // waits for the congrats message.
-async function passCheckpoint(page, checkpoint) {
+async function passCheckpoint(page, checkpoint, step) {
+  step.name = "wait-checkpoint-exercise-progress";
   await page.waitForSelector('[data-testid="exercise-progress"]', {
     timeout: 5_000,
   });
   for (const id of checkpoint.exerciseIds) {
-    await answerExerciseCorrectly(page, id);
+    await answerExerciseCorrectly(page, id, step);
   }
+  step.name = "wait-checkpoint-pass-message";
   await page.waitForSelector('[data-testid="checkpoint-pass-message"]', {
     timeout: 5_000,
   });
@@ -152,12 +164,16 @@ async function passCheckpoint(page, checkpoint) {
 // "Tran thuc hanh ... den khi xin thua": resigning ends the match
 // immediately without an AI confirmation or move (TC-C11-10), so this
 // doesn't need to play out real chess moves against the engine.
-async function playPracticeUntilResign(page) {
+async function playPracticeUntilResign(page, step) {
+  step.name = "click-checkpoint-practice-button";
   await page.click('[data-testid="checkpoint-practice-button"]');
+  step.name = "wait-resign-button";
   await page.waitForSelector('[data-testid="resign-button"]', {
     timeout: 15_000,
   });
+  step.name = "click-resign-button";
   await page.click('[data-testid="resign-button"]');
+  step.name = "wait-practice-result";
   await page.waitForSelector('[data-testid="practice-result"]', {
     timeout: 5_000,
   });
@@ -165,8 +181,10 @@ async function playPracticeUntilResign(page) {
 
 // TC-C11-03: the summary screen's "Ve Lo trinh" button returns to the
 // roadmap.
-async function backToRoadmapFromSummary(page) {
+async function backToRoadmapFromSummary(page, step) {
+  step.name = "click-back-to-roadmap-button";
   await page.click('[data-testid="back-to-roadmap-button"]');
+  step.name = "wait-roadmap-after-summary";
   await page.waitForSelector('[data-testid="roadmap-screen"]', {
     timeout: 5_000,
   });
@@ -184,24 +202,29 @@ async function runOnce(browser, viewport, videoPath) {
   });
   page.on("pageerror", (error) => consoleErrors.push(error.message));
 
+  // page.url() is always "/" in this single-page app, so track the step
+  // name instead -- that's what actually says where a run failed (Khoa
+  // review, PR #69).
+  const step = { name: "goto" };
   let threwError = null;
   try {
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+    step.name = "wait-roadmap-screen";
     await page.waitForSelector('[data-testid="roadmap-screen"]');
 
     for (let i = 0; i < lessons.length; i++) {
-      await completeLesson(page, lessons[i], { triggerHint: i === 0 });
+      await completeLesson(page, lessons[i], { triggerHint: i === 0 }, step);
       if (i < lessons.length - 1) {
-        await backToRoadmapFromIneligible(page);
+        await backToRoadmapFromIneligible(page, step);
       }
     }
 
-    await passCheckpoint(page, level.checkpoints[0]);
-    await playPracticeUntilResign(page);
-    await backToRoadmapFromSummary(page);
+    await passCheckpoint(page, level.checkpoints[0], step);
+    await playPracticeUntilResign(page, step);
+    await backToRoadmapFromSummary(page, step);
   } catch (error) {
     threwError = error;
-    console.error(`  run failed at ${page.url()}`);
+    console.error(`  run failed at step "${step.name}" (url ${page.url()})`);
     await page
       .screenshot({ path: videoPath.replace(/\.webm$/, "-FAILED.png") })
       .catch(() => {});
