@@ -11,17 +11,17 @@ Chơi hết 1 lượt theo đúng thứ tự Học → Luyện → Kiểm tra �
 
 ## Phiếu (9 câu)
 
-| #   | Giai đoạn core loop | Câu hỏi                                                                                                                          | Pillar liên quan                        | Điểm (1-5) | Lý do (1 dòng) |
-| --- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------- | -------------- |
-| 1   | **Tổng thể (cổng)**  | Cả vòng Học → Luyện → Kiểm tra → Chơi có vui, có muốn chơi tiếp sang bài/cấp kế không?                                            | Tổng thể / core loop                    |            |                 |
-| 2   | Học bài              | Phần giải thích trước mỗi bài có dễ hiểu, đủ để làm bài tập ngay sau đó không cần đoán?                                           | Pillar 1 — Lộ trình dẫn đường           |            |                 |
-| 3   | Học bài              | Bạn có luôn biết mình đang ở bài nào, cấp nào, và cần làm gì tiếp theo (màn Lộ trình, % hoàn thành)?                              | Pillar 1 — Lộ trình dẫn đường           |            |                 |
-| 4   | Luyện bài tập        | Khi làm bài tập, phản hồi đúng/sai có rõ ràng, nhanh, và không làm bạn thấy bị trách oan (ví dụ vừa kéo quân chưa thả, đặt sai ô)? | Pillar 2 — Phản hồi tức thì, trung thực |            |                 |
-| 5   | Luyện bài tập        | Gợi ý sau 2 lần sai có đúng lúc, đủ giúp mà không làm mất hứng tự nghĩ?                                                            | Pillar 3 — Luyện đúng trình độ          |            |                 |
-| 6   | Kiểm tra cuối bài     | Luật cờ trong bài tập và bài kiểm tra có đúng, không có nước đi kỳ lạ hoặc bị kẹt màn hình?                                       | Pillar 4 — Chơi công bằng, đúng chuẩn   |            |                 |
-| 7   | Kiểm tra rút gọn      | Độ khó có tăng dần hợp lý từ Bài 1 → 2 → 3 → bài kiểm tra rút gọn (không nhảy cóc, không lặp lại quá dễ)?                        | Pillar 3 — Luyện đúng trình độ          |            |                 |
-| 8   | Trận thực hành AI     | Trận thực hành với AI mức 1 có đúng trình độ (không quá dễ/quá khó), đề nghị hòa/kết thúc ván có rõ ràng?                         | Pillar 3 + Pillar 2                     |            |                 |
-| 9   | Toàn phiên            | Giao diện nói chung có đơn giản, dễ đọc, không rối — kể cả nếu bạn hình dung một người chơi là trẻ em?                            | Pillar 5 — Tối giản, mọi lứa tuổi       |            |                 |
+| #   | Giai đoạn core loop | Câu hỏi                                                                                                                            | Pillar liên quan                        | Điểm (1-5) | Lý do (1 dòng) |
+| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------- | -------------- |
+| 1   | **Tổng thể (cổng)** | Cả vòng Học → Luyện → Kiểm tra → Chơi có vui, có muốn chơi tiếp sang bài/cấp kế không?                                             | Tổng thể / core loop                    |            |                |
+| 2   | Học bài             | Phần giải thích trước mỗi bài có dễ hiểu, đủ để làm bài tập ngay sau đó không cần đoán?                                            | Pillar 1 — Lộ trình dẫn đường           |            |                |
+| 3   | Học bài             | Bạn có luôn biết mình đang ở bài nào, cấp nào, và cần làm gì tiếp theo (màn Lộ trình, % hoàn thành)?                               | Pillar 1 — Lộ trình dẫn đường           |            |                |
+| 4   | Luyện bài tập       | Khi làm bài tập, phản hồi đúng/sai có rõ ràng, nhanh, và không làm bạn thấy bị trách oan (ví dụ vừa kéo quân chưa thả, đặt sai ô)? | Pillar 2 — Phản hồi tức thì, trung thực |            |                |
+| 5   | Luyện bài tập       | Gợi ý sau 2 lần sai có đúng lúc, đủ giúp mà không làm mất hứng tự nghĩ?                                                            | Pillar 3 — Luyện đúng trình độ          |            |                |
+| 6   | Kiểm tra cuối bài   | Luật cờ trong bài tập và bài kiểm tra có đúng, không có nước đi kỳ lạ hoặc bị kẹt màn hình?                                        | Pillar 4 — Chơi công bằng, đúng chuẩn   |            |                |
+| 7   | Kiểm tra rút gọn    | Độ khó có tăng dần hợp lý từ Bài 1 → 2 → 3 → bài kiểm tra rút gọn (không nhảy cóc, không lặp lại quá dễ)?                          | Pillar 3 — Luyện đúng trình độ          |            |                |
+| 8   | Trận thực hành AI   | Trận thực hành với AI mức 1 có đúng trình độ (không quá dễ/quá khó), đề nghị hòa/kết thúc ván có rõ ràng?                          | Pillar 3 + Pillar 2                     |            |                |
+| 9   | Toàn phiên          | Giao diện nói chung có đơn giản, dễ đọc, không rối — kể cả nếu bạn hình dung một người chơi là trẻ em?                             | Pillar 5 — Tối giản, mọi lứa tuổi       |            |                |
 
 ## Lỗi / chỗ khó chịu gặp phải
 
