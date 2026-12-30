@@ -6,6 +6,9 @@ import { Chess } from "chess.js";
 
 export type RuleGroup =
   | "legal-moves"
+  | "castling"
+  | "en-passant"
+  | "promotion"
   | "stalemate"
   | "checkmate"
   | "dead-position"

@@ -97,6 +97,17 @@ describe("applyUci", () => {
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.game.fen).toMatch(/^Q7/);
   });
+
+  // R-021/A5a: a genuine promotion move with no trailing piece letter is not
+  // a valid UCI move (which piece to become is required, not optional), and
+  // must be rejected rather than silently defaulting to a queen.
+  it("rejects a promotion move with a missing promotion letter", () => {
+    const game = mustCreate("8/P7/8/8/8/8/8/k6K w - - 0 1");
+    const result = applyUci(game, "a7a8");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.kind).toBe("invalid-move");
+    expect(game.fen).toBe("8/P7/8/8/8/8/8/k6K w - - 0 1");
+  });
 });
 
 describe("legalMoves", () => {
