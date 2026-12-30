@@ -1,7 +1,7 @@
 // CI gate (bug S2 / TC-R054-01): headless-Chromium check that the exercise
-// screen's board squares are >=44px at a 360px viewport, and that no
-// viewport width causes horizontal scroll. Measures the real built app
-// rather than trusting CSS arithmetic.
+// screen's board squares and the roadmap screen's buttons are >=44px at a
+// 360px viewport, and that no viewport width causes horizontal scroll.
+// Measures the real built app rather than trusting CSS arithmetic.
 // Usage: node tools/tap-target-check.mjs (expects apps/web/dist to already
 // exist -- run `pnpm --filter web build` first).
 import { existsSync } from "node:fs";
@@ -15,6 +15,29 @@ const root = path.resolve(here, "..");
 const distDir = path.join(root, "apps/web/dist");
 const PORT = 4175;
 const MIN_SQUARE_PX = 44;
+
+// BUG S2 (R-054): the roadmap screen's lesson + practice buttons must be
+// >=44px before any lesson is picked (.roadmap-screen had no CSS at all).
+async function measureRoadmapButtons(page, viewport) {
+  await page.setViewportSize(viewport);
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "load" });
+  await page.waitForSelector('[data-testid="roadmap-screen"]');
+  const boxes = await page
+    .locator('[data-testid="roadmap-screen"] button')
+    .evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const rect = b.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      }),
+    );
+  const scrollWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  const clientWidth = await page.evaluate(
+    () => document.documentElement.clientWidth,
+  );
+  return { boxes, scrollWidth, clientWidth };
+}
 
 async function measure(page, viewport) {
   await page.setViewportSize(viewport);
@@ -54,6 +77,29 @@ async function main() {
   try {
     const page = await browser.newPage();
 
+    const roadmap = await measureRoadmapButtons(page, {
+      width: 360,
+      height: 740,
+    });
+    const tooSmall = roadmap.boxes.filter(
+      (b) => b.width < MIN_SQUARE_PX || b.height < MIN_SQUARE_PX,
+    );
+    console.log(
+      `360px viewport: ${roadmap.boxes.length} roadmap button(s), smallest ${Math.min(...roadmap.boxes.map((b) => Math.min(b.width, b.height))).toFixed(1)}px`,
+    );
+    if (tooSmall.length > 0) {
+      console.error(
+        `FAIL: ${tooSmall.length} roadmap button(s) below ${MIN_SQUARE_PX}px at 360px viewport (BUG S2 / R-054): ${JSON.stringify(tooSmall)}`,
+      );
+      failures++;
+    }
+    if (roadmap.scrollWidth > roadmap.clientWidth) {
+      console.error(
+        `FAIL: horizontal scroll on roadmap screen at 360px viewport (scrollWidth ${roadmap.scrollWidth} > clientWidth ${roadmap.clientWidth}).`,
+      );
+      failures++;
+    }
+
     const mobile = await measure(page, { width: 360, height: 740 });
     console.log(
       `360px viewport: square ${mobile.squarePx.toFixed(1)}px, board ${mobile.boardPx.toFixed(1)}px, scrollWidth ${mobile.scrollWidth} vs clientWidth ${mobile.clientWidth}`,
@@ -91,7 +137,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "Tap-target check passed: squares >=44px at 360px, no horizontal scroll.",
+    "Tap-target check passed: roadmap buttons and board squares >=44px at 360px, no horizontal scroll.",
   );
 }
 
