@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import "./roadmap.css";
 
 export interface RoadmapLesson {
   id: string;
@@ -32,6 +33,7 @@ export function RoadmapScreen({
             <li key={lesson.id}>
               <button
                 type="button"
+                className="roadmap-screen__button"
                 data-testid={`lesson-select-${lesson.id}`}
                 onClick={() => onSelectLesson(lesson.id)}
               >
@@ -46,6 +48,7 @@ export function RoadmapScreen({
         </ul>
         <button
           type="button"
+          className="roadmap-screen__button"
           data-testid="practice-match-button"
           onClick={onPracticeMatch}
         >
