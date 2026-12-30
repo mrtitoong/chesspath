@@ -19,6 +19,15 @@ import { isLessonCompleted, loadProgress } from "./progress/progressEvents";
 const LEVEL_ID = "level-0";
 const AI_LEVELS = aiLevelsData as AiLevelConfig[];
 
+function resolveAiLevel(level: Level | null): {
+  aiLevelId: string | undefined;
+  aiLevel: AiLevelConfig | undefined;
+} {
+  const aiLevelId = (level?.practice as { aiLevelId?: string } | undefined)
+    ?.aiLevelId;
+  return { aiLevelId, aiLevel: AI_LEVELS.find((lvl) => lvl.id === aiLevelId) };
+}
+
 type View = "roadmap" | "lesson" | "checkpoint" | "practice";
 
 interface CheckpointData {
@@ -98,9 +107,7 @@ export default function App() {
   // an effect only re-logs when view/level actually change.
   useEffect(() => {
     if (view !== "practice" || !level) return;
-    const aiLevelId = (level.practice as { aiLevelId?: string } | undefined)
-      ?.aiLevelId;
-    const aiLevel = AI_LEVELS.find((lvl) => lvl.id === aiLevelId);
+    const { aiLevelId, aiLevel } = resolveAiLevel(level);
     if (!aiLevel) {
       console.error(
         `practice: no AiLevelConfig found for aiLevelId "${aiLevelId}"`,
@@ -169,9 +176,7 @@ export default function App() {
   }
 
   if (view === "practice") {
-    const aiLevelId = (level.practice as { aiLevelId?: string } | undefined)
-      ?.aiLevelId;
-    const aiLevel = AI_LEVELS.find((lvl) => lvl.id === aiLevelId);
+    const { aiLevel } = resolveAiLevel(level);
     if (aiLevel) {
       return (
         <div id="app">
