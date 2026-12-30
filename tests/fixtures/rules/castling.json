@@ -1,0 +1,341 @@
+[
+  {
+    "id": "ca-wk-f1-attacked",
+    "group": "castling",
+    "fen": "4kr2/8/8/8/8/8/8/4K2R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2"],
+        "rejected": ["f1", "g1"]
+      }
+    },
+    "source": "Xe đen f8 kiểm soát cột f — ô f1 trên đường nhập thành bị tấn công nên O-O bất hợp lệ (và f1 cũng không phải nước Vua thường hợp lệ)."
+  },
+  {
+    "id": "ca-wk-g1-attacked",
+    "group": "castling",
+    "fen": "4k1r1/8/8/8/8/8/8/4K2R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2"],
+        "rejected": ["g1"]
+      }
+    },
+    "source": "Xe đen g8 kiểm soát cột g — ô đích g1 của O-O bị tấn công nên nhập thành bất hợp lệ, dù f1 vẫn an toàn."
+  },
+  {
+    "id": "ca-wk-path-blocked",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/4KB1R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f2"],
+        "rejected": ["f1", "g1"]
+      }
+    },
+    "source": "Tượng trắng đứng chắn f1 — đường nhập thành O-O bị chặn bởi quân nhà nên bất hợp lệ."
+  },
+  {
+    "id": "ca-wq-d1-attacked",
+    "group": "castling",
+    "fen": "3rk3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["e2", "f1", "f2"],
+        "rejected": ["d1", "c1"]
+      }
+    },
+    "source": "Xe đen d8 kiểm soát cột d — ô d1 trên đường nhập thành bị tấn công nên O-O-O bất hợp lệ."
+  },
+  {
+    "id": "ca-wq-c1-attacked",
+    "group": "castling",
+    "fen": "2r1k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2"],
+        "rejected": ["c1"]
+      }
+    },
+    "source": "Xe đen c8 kiểm soát cột c — ô đích c1 của O-O-O bị tấn công nên nhập thành bất hợp lệ, dù d1 vẫn an toàn."
+  },
+  {
+    "id": "ca-wq-path-blocked",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/RN2K3 w Q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2"],
+        "rejected": ["c1"]
+      }
+    },
+    "source": "Mã trắng đứng chắn b1 — đường nhập thành O-O-O bị chặn bởi quân nhà nên bất hợp lệ."
+  },
+  {
+    "id": "ca-wk-in-check",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/4r3/4K2R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "e2", "f1"],
+        "rejected": ["g1", "f2", "d2"]
+      }
+    },
+    "source": "Vua trắng đang bị chiếu bởi Xe đen e2 (và Xe kiểm soát cả hàng 2) — không được nhập thành khi đang bị chiếu; d2/f2 cũng bất hợp lệ vì cùng hàng 2."
+  },
+  {
+    "id": "ca-wk-legal-basic",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2", "g1"],
+        "rejected": []
+      }
+    },
+    "source": "Không có cản trở — O-O (e1-g1) hợp lệ bên cạnh các nước Vua thường."
+  },
+  {
+    "id": "ca-wq-legal-basic",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["c1", "d1", "d2", "e2", "f1", "f2"],
+        "rejected": []
+      }
+    },
+    "source": "Không có cản trở — O-O-O (e1-c1) hợp lệ bên cạnh các nước Vua thường."
+  },
+  {
+    "id": "ca-bk-legal-basic",
+    "group": "castling",
+    "fen": "4k2r/8/8/8/8/8/8/4K3 b k - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7", "f8", "g8"],
+        "rejected": []
+      }
+    },
+    "source": "Bên đen, không có cản trở — O-O (e8-g8) hợp lệ."
+  },
+  {
+    "id": "ca-bq-legal-basic",
+    "group": "castling",
+    "fen": "r3k3/8/8/8/8/8/8/4K3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["c8", "d7", "d8", "e7", "f7", "f8"],
+        "rejected": []
+      }
+    },
+    "source": "Bên đen, không có cản trở — O-O-O (e8-c8) hợp lệ."
+  },
+  {
+    "id": "ca-wk-no-rights",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/4K2R w - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2"],
+        "rejected": ["g1"]
+      }
+    },
+    "source": "Mất hết quyền nhập thành (FEN không ghi K/Q) dù đường đi và Xe vẫn nguyên — O-O bất hợp lệ."
+  },
+  {
+    "id": "ca-bk-f8-attacked",
+    "group": "castling",
+    "fen": "4k2r/8/8/8/8/8/8/5R1K b k - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7"],
+        "rejected": ["f7", "f8", "g8"]
+      }
+    },
+    "source": "Xe trắng f1 kiểm soát cột f — f8 (ô trên đường nhập thành) và f7 đều bị tấn công nên O-O đen bất hợp lệ."
+  },
+  {
+    "id": "ca-bk-g8-attacked",
+    "group": "castling",
+    "fen": "4k1r1/8/8/8/8/7K/8/6R1 b k - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7", "f8"],
+        "rejected": ["g8"]
+      }
+    },
+    "source": "Xe trắng g1 kiểm soát cột g — ô đích g8 của O-O bị tấn công nên nhập thành bất hợp lệ, dù f8 vẫn an toàn."
+  },
+  {
+    "id": "ca-bk-path-blocked",
+    "group": "castling",
+    "fen": "4kb1r/8/8/8/8/8/8/4K3 b k - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7"],
+        "rejected": ["f8", "g8"]
+      }
+    },
+    "source": "Tượng đen đứng chắn f8 — đường nhập thành O-O bị chặn bởi quân nhà nên bất hợp lệ."
+  },
+  {
+    "id": "ca-bq-d8-attacked",
+    "group": "castling",
+    "fen": "r3k3/8/8/8/8/8/8/3RK3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["e7", "f7", "f8"],
+        "rejected": ["d8", "d7", "c8"]
+      }
+    },
+    "source": "Xe trắng d1 kiểm soát cột d — d8 (ô trên đường nhập thành) và d7 đều bị tấn công nên O-O-O đen bất hợp lệ."
+  },
+  {
+    "id": "ca-bq-c8-attacked",
+    "group": "castling",
+    "fen": "r3k3/8/8/8/8/8/8/2R1K3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7", "f8"],
+        "rejected": ["c8"]
+      }
+    },
+    "source": "Xe trắng c1 kiểm soát cột c — ô đích c8 của O-O-O bị tấn công nên nhập thành bất hợp lệ, dù d8 vẫn an toàn."
+  },
+  {
+    "id": "ca-bq-path-blocked",
+    "group": "castling",
+    "fen": "rn2k3/8/8/8/8/8/8/4K3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7", "f8"],
+        "rejected": ["c8"]
+      }
+    },
+    "source": "Mã đen đứng chắn b8 — đường nhập thành O-O-O bị chặn bởi quân nhà nên bất hợp lệ."
+  },
+  {
+    "id": "ca-bk-in-check",
+    "group": "castling",
+    "fen": "4k2r/8/8/8/8/8/8/4R2K b k - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "f7", "f8"],
+        "rejected": ["g8", "e7"]
+      }
+    },
+    "source": "Vua đen đang bị chiếu bởi Xe trắng e1 (và Xe kiểm soát cả cột e) — không được nhập thành khi đang bị chiếu; e7 cũng bất hợp lệ vì cùng cột e."
+  },
+  {
+    "id": "ca-bq-no-rights",
+    "group": "castling",
+    "fen": "r3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["d7", "d8", "e7", "f7", "f8"],
+        "rejected": ["c8"]
+      }
+    },
+    "source": "Mất hết quyền nhập thành (FEN không ghi k/q) dù đường đi và Xe vẫn nguyên — O-O-O bất hợp lệ."
+  },
+  {
+    "id": "ca-both-rights-white",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["c1", "d1", "d2", "e2", "f1", "f2", "g1"],
+        "rejected": []
+      }
+    },
+    "source": "Còn cả hai quyền nhập thành (KQ) — cả O-O và O-O-O đều hợp lệ cùng lúc."
+  },
+  {
+    "id": "ca-both-rights-black",
+    "group": "castling",
+    "fen": "r3k2r/8/8/8/8/8/8/4K3 b kq - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["c8", "d7", "d8", "e7", "f7", "f8", "g8"],
+        "rejected": []
+      }
+    },
+    "source": "Bên đen còn cả hai quyền nhập thành (kq) — cả O-O và O-O-O đều hợp lệ cùng lúc."
+  },
+  {
+    "id": "ca-bq-b8-attacked-still-legal",
+    "group": "castling",
+    "fen": "r3k3/8/8/8/8/8/8/1Q2K3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["c8", "d7", "d8", "e7", "f7", "f8"],
+        "rejected": []
+      }
+    },
+    "source": "Hậu trắng b1 tấn công b8 (ô Xe sẽ đi qua) nhưng luật chỉ yêu cầu các ô Vua đi qua (e8/d8/c8) an toàn — O-O-O vẫn hợp lệ."
+  },
+  {
+    "id": "ca-rook-captured-loses-rights",
+    "group": "castling",
+    "fen": "4k3/8/2b5/8/7R/8/P7/4K2R w K - 0 1",
+    "moves": ["a2a3", "c6h1", "h4h1", "e8d8"],
+    "expect": {
+      "legalMoves": {
+        "from": "e1",
+        "accepted": ["d1", "d2", "e2", "f1", "f2"],
+        "rejected": ["g1"]
+      }
+    },
+    "source": "Tượng đen ăn Xe h1 — Xe nhập thành kingside biến mất nên quyền O-O mất vĩnh viễn; Xe trắng còn lại (h4) sau đó ăn lại Tượng và đứng ngay trên h1, nhưng O-O vẫn bất hợp lệ vì quyền đã mất trước đó, không phụ thuộc vào có Xe vật lý trên góc bàn hay không."
+  },
+  {
+    "id": "ca-rights-independent-of-rook-presence",
+    "group": "castling",
+    "fen": "r3k2r/8/8/8/8/8/8/4K3 b q - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "e8",
+        "accepted": ["c8", "d7", "d8", "e7", "f7", "f8"],
+        "rejected": ["g8"]
+      }
+    },
+    "source": "Biến thể minh hoạ: nếu cờ quyền chỉ còn 'q' dù Xe h8 vẫn còn trên bàn, O-O vẫn bất hợp lệ vì quyền đã mất trước đó — quyền nhập thành độc lập với sự hiện diện vật lý của Xe."
+  },
+  {
+    "id": "ca-chess960-not-applicable",
+    "group": "castling",
+    "fen": "4k3/8/8/8/8/8/8/3K3R w K - 0 1",
+    "expect": {
+      "legalMoves": {
+        "from": "d1",
+        "accepted": ["c1", "c2", "d2", "e1", "e2", "f1"],
+        "rejected": ["g1"]
+      }
+    },
+    "source": "Vua trắng ở d1 (không phải e1) dù FEN vẫn ghi quyền K — luật nhập thành triển khai ở đây là cờ vua chuẩn (Vua/Xe bắt đầu ở e1/h1), không hỗ trợ Chess960 (Vua xuất phát ở ô khác); do đó không có nước O-O nào được sinh ra dù cờ quyền vẫn còn."
+  }
+]

@@ -11,6 +11,7 @@
     "dev": "pnpm --filter web dev",
     "lint": "eslint .",
     "lint:fixtures": "node tests/lint-fixtures/check-fixtures-fail.mjs",
+    "rules:count": "node tools/rules-count.mjs",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b && tsc --noEmit -p packages/chess-core/tsconfig.test.json && pnpm --filter web run typecheck",
     "test": "vitest run",
@@ -20,6 +21,7 @@
     "tap-target-check": "pnpm --filter web build && node tools/tap-target-check.mjs",
     "lesson-reload-check": "pnpm --filter web build && node tools/lesson-reload-check.mjs",
     "checkpoint-check": "pnpm --filter web build && node tools/checkpoint-check.mjs",
+    "e2e": "pnpm --filter web build && node tools/e2e-first-playable.mjs",
     "license-check:selftest": "node tools/license-check.test.mjs",
     "license-check": "node tools/license-check.mjs"
   },

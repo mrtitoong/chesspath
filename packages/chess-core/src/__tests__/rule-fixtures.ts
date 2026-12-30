@@ -12,6 +12,9 @@ const FIXTURES_DIR = join(__dirname, "../../../../tests/fixtures/rules");
 
 const FIXTURE_FILES: Record<RuleGroup, string> = {
   "legal-moves": "legal-moves.json",
+  castling: "castling.json",
+  "en-passant": "en-passant.json",
+  promotion: "promotion.json",
   stalemate: "stalemate.json",
   checkmate: "checkmate.json",
   "dead-position": "dead-position.json",
