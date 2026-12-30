@@ -189,7 +189,7 @@ Test tay theo `docs/qa/test-plan-first-playable.md` (TC-R054-01, TC-R054-02, TC-
 **Kết quả:**
 
 - TC-R054-01 (màn bài tập, C5): **PASS** — không cuộn ngang, ô cờ 44×44px, nút "Tiếp" 352×44px.
-- TC-R054-01 (màn Lộ trình, C9 — TC-C9-04 mới): **FAIL** — không cuộn ngang, nhưng 4 nút (3 bài + "Trận thực hành") cao **21px**. Xem BUG-02.
+- TC-R054-01 (màn Lộ trình, C9 — TC-C9-07 mới): **FAIL** — không cuộn ngang, nhưng 4 nút (3 bài + "Trận thực hành") cao **21px**. Xem BUG-02.
 - TC-R054-02: **PASS 20/20** — chạm 20 ô khác nhau (a1–c4, né ô đúng e4), cả 20 lần đều ghi đúng ô (feedback hiển thị đúng theo từng ô chạm).
 - TC-C5-06: **PASS** — nút "Tiếp" sticky, vẫn trong khung nhìn (viewport cao 640px) trước và sau khi cuộn xuống đáy trang.
 - Landscape (GDD Q-TP3): **FAIL một phần** — không crash, không tràn ngang (`scrollWidth = clientWidth = 640`), nhưng bàn cờ không co theo chiều cao. Xem BUG-03.
@@ -219,7 +219,7 @@ Test tay theo `docs/qa/test-plan-first-playable.md` (TC-R054-01, TC-R054-02, TC-
 
 **Task/R-xxx:** R-054 (TC-R054-01, TC-R054-02, TC-C5-06, landscape Q-TP3), TC-B1-02 — build `7d7618d`.
 
-**Đã làm:** test tay mobile 360px + landscape qua Playwright thật (không phải sự kiện giả lập) trên clone/cổng riêng; đo TC-B1-02; mở 2 bug mới theo mức Lan đã chốt (S2, S3); cập nhật `docs/qa/test-plan-first-playable.md` (TC-C9-04, phạm vi R-054 toàn app) và mục 9 này trong 1 PR nhỏ.
+**Đã làm:** test tay mobile 360px + landscape qua Playwright thật (không phải sự kiện giả lập) trên clone/cổng riêng; đo TC-B1-02; mở 2 bug mới theo mức Lan đã chốt (S2, S3); cập nhật `docs/qa/test-plan-first-playable.md` (TC-C9-07, phạm vi R-054 toàn app) và mục 9 này trong 1 PR nhỏ.
 
 **Bằng chứng:** mục 9 ở trên; ảnh chụp + `results.json` tại `scratch/qa-scripts/shots/` (local, ngoài repo, không đính kèm PR).
 
