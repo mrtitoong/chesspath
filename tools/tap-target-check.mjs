@@ -4,7 +4,7 @@
 // Measures the real built app rather than trusting CSS arithmetic.
 // Usage: node tools/tap-target-check.mjs (expects apps/web/dist to already
 // exist -- run `pnpm --filter web build` first).
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -15,6 +15,12 @@ const root = path.resolve(here, "..");
 const distDir = path.join(root, "apps/web/dist");
 const PORT = 4175;
 const MIN_SQUARE_PX = 44;
+
+const level0 = JSON.parse(
+  readFileSync(path.join(root, "data/content/levels/level-0.json"), "utf8"),
+);
+// lesson-select buttons + the practice-match button.
+const MIN_ROADMAP_BUTTONS = level0.lessonIds.length + 1;
 
 // BUG S2 (R-054): the roadmap screen's lesson + practice buttons must be
 // >=44px before any lesson is picked (.roadmap-screen had no CSS at all).
@@ -37,6 +43,36 @@ async function measureRoadmapButtons(page, viewport) {
     () => document.documentElement.clientWidth,
   );
   return { boxes, scrollWidth, clientWidth };
+}
+
+// Returns how many problems it found, so callers can accumulate.
+function checkRoadmapButtons(roadmap, label) {
+  let failures = 0;
+  if (roadmap.boxes.length < MIN_ROADMAP_BUTTONS) {
+    console.error(
+      `FAIL: only ${roadmap.boxes.length} roadmap button(s) found at ${label} (expected >=${MIN_ROADMAP_BUTTONS}: ${level0.lessonIds.length} lesson(s) + practice button) -- selector may be stale.`,
+    );
+    failures++;
+  }
+  const tooSmall = roadmap.boxes.filter(
+    (b) => b.width < MIN_SQUARE_PX || b.height < MIN_SQUARE_PX,
+  );
+  console.log(
+    `${label}: ${roadmap.boxes.length} roadmap button(s), smallest ${Math.min(...roadmap.boxes.map((b) => Math.min(b.width, b.height))).toFixed(1)}px`,
+  );
+  if (tooSmall.length > 0) {
+    console.error(
+      `FAIL: ${tooSmall.length} roadmap button(s) below ${MIN_SQUARE_PX}px at ${label} (BUG S2 / R-054): ${JSON.stringify(tooSmall)}`,
+    );
+    failures++;
+  }
+  if (roadmap.scrollWidth > roadmap.clientWidth) {
+    console.error(
+      `FAIL: horizontal scroll on roadmap screen at ${label} (scrollWidth ${roadmap.scrollWidth} > clientWidth ${roadmap.clientWidth}).`,
+    );
+    failures++;
+  }
+  return failures;
 }
 
 async function measure(page, viewport) {
@@ -81,24 +117,15 @@ async function main() {
       width: 360,
       height: 740,
     });
-    const tooSmall = roadmap.boxes.filter(
-      (b) => b.width < MIN_SQUARE_PX || b.height < MIN_SQUARE_PX,
-    );
-    console.log(
-      `360px viewport: ${roadmap.boxes.length} roadmap button(s), smallest ${Math.min(...roadmap.boxes.map((b) => Math.min(b.width, b.height))).toFixed(1)}px`,
-    );
-    if (tooSmall.length > 0) {
-      console.error(
-        `FAIL: ${tooSmall.length} roadmap button(s) below ${MIN_SQUARE_PX}px at 360px viewport (BUG S2 / R-054): ${JSON.stringify(tooSmall)}`,
-      );
-      failures++;
-    }
-    if (roadmap.scrollWidth > roadmap.clientWidth) {
-      console.error(
-        `FAIL: horizontal scroll on roadmap screen at 360px viewport (scrollWidth ${roadmap.scrollWidth} > clientWidth ${roadmap.clientWidth}).`,
-      );
-      failures++;
-    }
+    failures += checkRoadmapButtons(roadmap, "360x740 viewport");
+
+    // Exact viewport from the BUG S2 report (360x640), not just the usual
+    // 360x740 mobile constant -- re-measure at the reporter's own size.
+    const roadmap640 = await measureRoadmapButtons(page, {
+      width: 360,
+      height: 640,
+    });
+    failures += checkRoadmapButtons(roadmap640, "360x640 viewport");
 
     const mobile = await measure(page, { width: 360, height: 740 });
     console.log(
