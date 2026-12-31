@@ -179,3 +179,52 @@ Chấm 1-5, mỗi persona chấm ngay sau khi chơi xong (không chấm giữa c
 **Câu hỏi/rủi ro:**
 
 - BUG-01 mẫu nhỏ — nếu Nam/Tuấn không tái hiện được ngay, QA sẵn sàng chạy lại nhiều vòng hơn để đo tỉ lệ chính xác, báo Minh nếu cần thêm thời gian cho việc này.
+
+---
+
+## 9. Cập nhật 30/12 — Mobile 360px (R-054) + TC-B1-02, build `7d7618d`
+
+Test tay theo `docs/qa/test-plan-first-playable.md` (TC-R054-01, TC-R054-02, TC-C5-06, landscape GDD Q-TP3, TC-B1-02) trên clone riêng (`chesspath-qa-mobile`, cổng 4180 — không đụng cổng 4173 của Product Owner), qua script Playwright local-only (`page.tap()` thật, không phải sự kiện giả lập), vì test-plan ghi "Test type: Playwright" cho các case này.
+
+**Kết quả:**
+
+- TC-R054-01 (màn bài tập, C5): **PASS** — không cuộn ngang, ô cờ 44×44px, nút "Tiếp" 352×44px.
+- TC-R054-01 (màn Lộ trình, C9 — TC-C9-07 mới): **FAIL** — không cuộn ngang, nhưng 4 nút (3 bài + "Trận thực hành") cao **21px**. Xem BUG-02.
+- TC-R054-02: **PASS 20/20** — chạm 20 ô khác nhau (a1–c4, né ô đúng e4), cả 20 lần đều ghi đúng ô (feedback hiển thị đúng theo từng ô chạm).
+- TC-C5-06: **PASS** — nút "Tiếp" sticky, vẫn trong khung nhìn (viewport cao 640px) trước và sau khi cuộn xuống đáy trang.
+- Landscape (GDD Q-TP3): **FAIL một phần** — không crash, không tràn ngang (`scrollWidth = clientWidth = 640`), nhưng bàn cờ không co theo chiều cao. Xem BUG-03.
+- TC-B1-02: đo "bấm Trận thực hành → bàn cờ hiện" (tương ứng `phase: "playing"`, tức sau khi `session.start()` resolve): init #1 (lạnh) = **253ms**, init #2 (sau cache HTTP trình duyệt) = **353ms** — cả hai ≤1s. **Kết luận: PASS**, theo xác nhận của Khoa (qua Minh, 30/12): số đo này là cận trên hợp lệ của thời gian tới `readyok` vì bàn cờ chỉ hiện sau khi `init()` trả `readyok`. Hai lưu ý Khoa nêu: (a) kết luận PASS chỉ đúng khi code còn giữ nguyên việc chờ engine xong mới hiện bàn cờ — nếu sau này đổi thành hiện bàn cờ sớm hơn (optimistic UI) thì phải đo lại bằng cách khác; (b) server preview local chưa cấu hình `Cache-Control: immutable` nên số 353ms **chưa chứng minh được hiệu quả cache thật** ở môi trường deploy — cần đo lại khi có môi trường deploy theo đúng cấu hình cache trong TDD.
+
+### BUG-02 — S2 — Nút màn Lộ trình (C9) chỉ cao 21px, dưới ngưỡng ≥44px (R-054)
+
+- **Bước tái hiện:** Mở app lần đầu ở viewport 360×640 (portrait) → quan sát màn Lộ trình (`data-testid="roadmap-screen"`).
+- **Kết quả kỳ vọng:** mọi vùng chạm (3 nút chọn bài + nút "Trận thực hành") có chiều cao và chiều rộng ≥44px (R-054, áp dụng toàn app — Lan chốt 30/12).
+- **Kết quả thực tế:** cả 4 nút cao **21px** (đo bằng `getBoundingClientRect()` qua Playwright) — do `.roadmap-screen` và các phần tử con của nó không có rule CSS riêng nào (dùng mặc định trình duyệt); đối chiếu `apps/web/src/exercise/exercise.css` cho thấy màn bài tập/thực hành đã được làm đúng ≥44px, nên đây là khoảng trống bị bỏ sót riêng ở màn Lộ trình.
+- **Build:** `main` `7d7618d`. **Môi trường:** Chromium qua Playwright (`isMobile:true, hasTouch:true`), viewport 360×640, static preview `apps/web/dist` ở `localhost:4180`.
+- **Bằng chứng:** `scratch/qa-scripts/shots/01-roadmap-360x640.png` (ảnh chụp cục bộ, chưa đính kèm PR này — QA giữ local theo quy tắc harness local-only; mô tả bằng số đo ở trên).
+- **Mức độ:** **S2** (Lan chốt 30/12 — chặn cổng RC, đã giao Tuấn sửa).
+
+### BUG-03 — S3 — Landscape: bàn cờ không co theo chiều ngắn hơn, che một phần nút "Tiếp"
+
+- **Bước tái hiện:** Vào màn bài tập (Lộ trình → Bài 1) ở portrait 360×640 → xoay/đổi viewport sang 640×360 (landscape).
+- **Kết quả kỳ vọng:** theo định nghĩa R-054 đã chốt trong test-plan — landscape chỉ cần "không vỡ": không crash, không tràn ngang, **bàn cờ tự co theo chiều ngắn hơn**.
+- **Kết quả thực tế:** không crash, không tràn ngang (`scrollWidth = clientWidth = 640`), nhưng bàn cờ giữ nguyên 632×632 (co theo chiều rộng, bỏ qua chiều cao 360px) → `document.documentElement.scrollHeight = 790` trong viewport cao 360px; nút "Tiếp" bị bàn cờ đè/che một phần, phải cuộn mới thấy và bấm được rõ ràng. Vẫn dùng được bằng cách cuộn (không phải ngõ cụt).
+- **Build:** `main` `7d7618d`. **Môi trường:** như BUG-02.
+- **Bằng chứng:** `scratch/qa-scripts/shots/05-landscape-640x360.png` và ảnh cận cảnh cho thấy nút "Tiếp" mờ, bị đè sau hàng 5 của bàn cờ (local, chưa đính kèm PR — mô tả số đo ở trên).
+- **Mức độ:** **S3** (Lan chốt 30/12 — backlog, không chặn cổng; đúng theo quy ước có sẵn trong test-plan: landscape không crash/vẫn dùng được thì không FAIL cứng).
+
+---
+
+**HANDOFF**
+
+**Task/R-xxx:** R-054 (TC-R054-01, TC-R054-02, TC-C5-06, landscape Q-TP3), TC-B1-02 — build `7d7618d`.
+
+**Đã làm:** test tay mobile 360px + landscape qua Playwright thật (không phải sự kiện giả lập) trên clone/cổng riêng; đo TC-B1-02; mở 2 bug mới theo mức Lan đã chốt (S2, S3); cập nhật `docs/qa/test-plan-first-playable.md` (TC-C9-07, phạm vi R-054 toàn app) và mục 9 này trong 1 PR nhỏ.
+
+**Bằng chứng:** mục 9 ở trên; ảnh chụp + `results.json` tại `scratch/qa-scripts/shots/` (local, ngoài repo, không đính kèm PR).
+
+**Chưa làm/giới hạn:** chưa test landscape ở các màn khác ngoài màn bài tập; TC-B1-02 đo gián tiếp qua thời điểm bàn cờ hiện (không có hook lộ `readyok` ra UI/console) — Khoa đã xác nhận cách đo này hợp lệ với 2 lưu ý ghi ở trên.
+
+**Người nhận tiếp theo và việc cần làm:** Lan review PR; Tuấn đã được giao sửa BUG-02 (S2); BUG-03 (S3) vào backlog.
+
+**Câu hỏi/rủi ro:** không có câu hỏi mới — phạm vi R-054 và mức độ 2 bug đã được Lan/Khoa chốt qua Minh trước khi viết mục này.
