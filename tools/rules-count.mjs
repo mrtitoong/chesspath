@@ -8,23 +8,15 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const fixturesDir = path.join(root, "tests", "fixtures", "rules");
-const perftSpecPath = path.join(
-  root,
-  "packages",
-  "chess-core",
-  "src",
-  "__tests__",
-  "perft.spec.ts",
-);
 
 // TDD §14.1.1 table: [file, min, perftCap?]. A group whose file doesn't exist
 // yet (not landed by this card or a later one) counts as 0, same as an empty
 // file would.
 const GROUPS = [
-  // perft-cpw has no JSON fixture file: the 6 standard chessprogramming.org
-  // positions live as a hardcoded array in perft.spec.ts (R-021/A4), counted
-  // below by a dedicated reader instead of loadCases().
-  { group: "perft-cpw", file: null, min: 6, reader: countPerftCpw },
+  // perft-cpw / perft-external (A5b-2): positions live in shared JSON data
+  // files, counted the same structural way as every other group below (no
+  // more regex-matching perft.spec.ts's source text).
+  { group: "perft-cpw", file: "perft-cpw.json", min: 6 },
   { group: "perft-external", file: "perft-external.json", min: 0, cap: 50 },
   { group: "legal-moves", file: "legal-moves.json", min: 0 },
   { group: "castling", file: "castling.json", min: 15 },
@@ -60,17 +52,7 @@ function dedupKey(ruleCase) {
   return `${fenHead}|${moves}`;
 }
 
-// Each CPW position is its own `id: "cpw-..."` entry in PERFT_POSITIONS; the
-// id itself is already guaranteed distinct (it's the array key), so a plain
-// occurrence count is the distinct-case count per TDD §14.1.
-function countPerftCpw() {
-  const source = readFileSync(perftSpecPath, "utf-8");
-  const matches = source.match(/id:\s*"cpw-[^"]*"/g) ?? [];
-  return matches.length;
-}
-
-function countGroup({ file, reader }) {
-  if (reader) return reader();
+function countGroup({ file }) {
   const cases = loadCases(file);
   const seen = new Set();
   let distinct = 0;

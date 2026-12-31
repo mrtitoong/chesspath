@@ -1,0 +1,283 @@
+[
+  {
+    "id": "ext-illegal-ep-1",
+    "fen": "3k4/3p4/8/K1P4r/8/8/8/8 b - - 0 1",
+    "nodesByDepth": [0, 18, 92, 1670, 10138, 185429, 1134888],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-illegal-ep-2",
+    "fen": "8/8/4k3/8/2p5/8/B2P2K1/8 w - - 0 1",
+    "nodesByDepth": [0, 13, 102, 1266, 10276, 135655, 1015133],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-ep-capture-checks-opponent",
+    "fen": "8/8/1k6/2b5/2pP4/8/5K2/8 b - d3 0 1",
+    "nodesByDepth": [0, 15, 126, 1928, 13931, 206379, 1440467],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-short-castle-gives-check",
+    "fen": "5k2/8/8/8/8/8/8/4K2R w K - 0 1",
+    "nodesByDepth": [0, 15, 66, 1198, 6399, 120330, 661072],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-long-castle-gives-check",
+    "fen": "3k4/8/8/8/8/8/8/R3K3 w Q - 0 1",
+    "nodesByDepth": [0, 16, 71, 1286, 7418, 141077, 803711],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-castle-rights",
+    "fen": "r3k2r/1b4bq/8/8/8/8/7B/R3K2R w KQkq - 0 1",
+    "nodesByDepth": [0, 26, 1141, 27826, 1274206],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-castling-prevented",
+    "fen": "r3k2r/8/3Q4/8/8/5q2/8/R3K2R b KQkq - 0 1",
+    "nodesByDepth": [0, 44, 1494, 50509, 1720476],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-promote-out-of-check",
+    "fen": "2K2r2/4P3/8/8/8/8/8/3k4 w - - 0 1",
+    "nodesByDepth": [0, 11, 133, 1442, 19174, 266199, 3821001],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-discovered-check",
+    "fen": "8/8/1P2K3/8/2n5/1q6/8/5k2 b - - 0 1",
+    "nodesByDepth": [0, 29, 165, 5160, 31961, 1004658],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-promote-to-give-check",
+    "fen": "4k3/1P6/8/8/8/8/K7/8 w - - 0 1",
+    "nodesByDepth": [0, 9, 40, 472, 2661, 38983, 217342],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-under-promote-to-give-check",
+    "fen": "8/P1k5/K7/8/8/8/8/8 w - - 0 1",
+    "nodesByDepth": [0, 6, 27, 273, 1329, 18135, 92683],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-self-stalemate",
+    "fen": "K1k5/8/P7/8/8/8/8/8 w - - 0 1",
+    "nodesByDepth": [0, 2, 6, 13, 63, 382, 2217],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-stalemate-and-checkmate-1",
+    "fen": "8/k1P5/8/1K6/8/8/8/8 w - - 0 1",
+    "nodesByDepth": [0, 10, 25, 268, 926, 10857, 43261, 567584],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-stalemate-and-checkmate-2",
+    "fen": "8/8/2k5/5q2/5n2/8/5K2/8 b - - 0 1",
+    "nodesByDepth": [0, 37, 183, 6559, 23527],
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-rook-vs-bishop-endgame",
+    "fen": "1k6/1b6/8/8/7R/8/8/4K2R b K - 0 1",
+    "nodesByDepth": [0, 13, 284, 3529, 85765, 1063513],
+    "note": "bonus position from the same chessprogramming.net page's earlier CPW-sourced list, not part of the 14-position Sedlak set proper",
+    "source": "Martin Sedlak's TalkChess PERFT test suite, as republished at https://www.chessprogramming.net/perfect-perft/ (fetched 2026-12-31); long-standing, freely-reproduced chess-engine move-generator test positions.",
+    "license": "No formal license stated by the original author or republishing page; treated as community test data on the same basis as the existing perft-cpw positions (also sourced without a formal license grant)."
+  },
+  {
+    "id": "ext-gen-ruy-lopez",
+    "fen": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 4 6",
+    "nodesByDepth": [0, 25, 746, 20396],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-italian",
+    "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R w KQ - 1 6",
+    "nodesByDepth": [0, 39, 1251, 47360],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-sicilian-najdorf",
+    "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 43, 1256, 53934],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-sicilian-dragon",
+    "fen": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 43, 1335, 57279],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-french-advance",
+    "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+    "nodesByDepth": [0, 35, 1200, 42641],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-caro-kann",
+    "fen": "rn1qkbnr/pp2pppp/2p3b1/8/3P4/6N1/PPP2PPP/R1BQKBNR w KQkq - 3 6",
+    "nodesByDepth": [0, 37, 1061, 38954],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-pirc",
+    "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/3PPP2/2N2N2/PPP3PP/R1BQKB1R w KQ - 3 6",
+    "nodesByDepth": [0, 36, 1144, 41963],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-queens-gambit-accepted",
+    "fen": "rnbqkb1r/pp3ppp/4pn2/2p5/2BP4/4PN2/PP3PPP/RNBQK2R w KQkq - 0 6",
+    "nodesByDepth": [0, 40, 1272, 49463],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-queens-gambit-declined",
+    "fen": "rnbq1rk1/ppp1bppp/4pn2/3p2B1/2PP4/2N1P3/PP3PPP/R2QKBNR w KQ - 1 6",
+    "nodesByDepth": [0, 43, 1246, 51803],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-slav",
+    "fen": "rn1qkb1r/pp2pppp/2p2n2/5b2/P1pP4/2N2N2/1P2PPPP/R1BQKB1R w KQkq - 1 6",
+    "nodesByDepth": [0, 34, 1319, 45271],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-nimzo-indian",
+    "fen": "rnbq1rk1/ppp2ppp/4pn2/3p4/1bPP4/2NBP3/PP3PPP/R1BQK1NR w KQ - 0 6",
+    "nodesByDepth": [0, 36, 1158, 41307],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-kings-indian",
+    "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6",
+    "nodesByDepth": [0, 38, 1208, 46664],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-grunfeld",
+    "fen": "rnbqkb1r/ppp1pp1p/6p1/8/3PP3/2n5/PP3PPP/R1BQKBNR w KQkq - 0 6",
+    "nodesByDepth": [0, 37, 1292, 47519],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-english-reversed-sicilian",
+    "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/8/2N2NP1/PP1PPP1P/R1BQKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 28, 1185, 35650],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-catalan",
+    "fen": "rnbq1rk1/ppp1bppp/4pn2/3p4/2PP4/5NP1/PP2PPBP/RNBQK2R w KQ - 4 6",
+    "nodesByDepth": [0, 36, 1074, 38138],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-scandinavian",
+    "fen": "rnb1kb1r/pp2pppp/2p2n2/q7/3P4/2N2N2/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 31, 1277, 43260],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-alekhine",
+    "fen": "rnbqkb1r/ppp1pp1p/1n1p2p1/4P3/2BP4/5N2/PPP2PPP/RNBQK2R w KQkq - 2 6",
+    "nodesByDepth": [0, 42, 1153, 47137],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-vienna",
+    "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+    "nodesByDepth": [0, 30, 1265, 38691],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-scotch",
+    "fen": "r1bqk2r/pppp1ppp/2n2n2/8/1b1NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 3 6",
+    "nodesByDepth": [0, 37, 1247, 47355],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-petrov",
+    "fen": "rnbqkb1r/ppp2ppp/8/3p4/3Pn3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 33, 1334, 44778],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-london",
+    "fen": "rnbq1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP2PPP/RN1QKB1R w KQ - 3 6",
+    "nodesByDepth": [0, 33, 1044, 35215],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-benoni",
+    "fen": "rnbqkb1r/pp3ppp/3p1n2/2pP4/8/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 6",
+    "nodesByDepth": [0, 31, 965, 31555],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-dutch",
+    "fen": "rnbq1rk1/ppppb1pp/4pn2/5p2/3P4/5NP1/PPP1PPBP/RNBQ1RK1 w - - 4 6",
+    "nodesByDepth": [0, 32, 954, 31432],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-reti",
+    "fen": "r2qkbnr/pppn1ppp/8/4p3/1PPp2b1/4PN2/PB1P1PPP/RN1QKB1R w KQkq - 0 6",
+    "nodesByDepth": [0, 30, 1197, 36439],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  },
+  {
+    "id": "ext-gen-bird",
+    "fen": "rnbq1rk1/ppp1ppbp/5np1/3p4/5P2/4PN2/PPPPB1PP/RNBQ1RK1 w - - 4 6",
+    "nodesByDepth": [0, 30, 955, 29682],
+    "source": "Generated by this import script (scratch-perft-import.mjs, A5b-2) by replaying fixed opening move sequences from the start position via chess.js; not copied from a third-party publication.",
+    "license": "Not a copyrightable work (mechanically-generated chess positions and node counts); no third-party license applies."
+  }
+]
