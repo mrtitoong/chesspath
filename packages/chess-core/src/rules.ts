@@ -216,10 +216,28 @@ export interface DrawPolicyResult {
   isDraw: boolean;
 }
 
-// Signature is (fen, moves) by design (see F3) -- never RuleCase. The
-// Game-accepting overload lives in game.ts, which can import this and the
-// Game type together without the circular import rules.ts<->game.ts would
-// otherwise require.
+/**
+ * Evaluates the casual/fide repetition and halfmove-clock draw rules for a
+ * position reached by replaying `moves` (UCI) from `fen`.
+ *
+ * Article 5.2.2 (dead position) is merged into this result: a dead position
+ * is an automatic, policy-independent draw (`isDraw: true`,
+ * `canClaimDraw: true`), checked ahead of the repetition/clock thresholds.
+ *
+ * Article 6.9 (flag-fall vs. a side with no mating material) is NOT covered
+ * here -- it only applies on a timeout, which this function has no concept
+ * of. Callers resolving a timeout must combine this with
+ * `evaluateTimeoutResult` (and/or `computeStatus`) separately; do not infer
+ * an Article 6.9 outcome from this result alone.
+ *
+ * Throws if `moves` contains a move that is illegal from the position it is
+ * played from (same as the underlying chess.js `move()` call).
+ *
+ * Signature is (fen, moves) by design (see F3) -- never RuleCase. The
+ * Game-accepting overload lives in game.ts, which can import this and the
+ * Game type together without the circular import rules.ts<->game.ts would
+ * otherwise require.
+ */
 export function evaluateDrawPolicy(
   fen: string,
   moves: readonly string[],
@@ -251,6 +269,17 @@ export function evaluateDrawPolicy(
       halfmoveClock: clock,
       canClaimDraw: false,
       isDraw: false,
+    };
+  }
+
+  // Article 5.2.2: a dead position is an automatic draw regardless of
+  // policy, repetition count, or halfmove clock.
+  if (chess.isInsufficientMaterial()) {
+    return {
+      repetitionCount,
+      halfmoveClock: clock,
+      canClaimDraw: true,
+      isDraw: true,
     };
   }
 

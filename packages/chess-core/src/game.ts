@@ -67,8 +67,10 @@ export class Game {
 
   // UCI moves applied since this Game's initial position (see GameState
   // comment above) -- not chess.js's own history, which applyUci resets.
+  // Returns a copy: the internal array must stay unreachable from outside
+  // so a caller can never mutate this Game's history in place.
   get moves(): readonly string[] {
-    return stateOfGame(this).moves;
+    return [...stateOfGame(this).moves];
   }
 }
 

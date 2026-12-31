@@ -2,41 +2,41 @@
   {
     "id": "dc-3fold-automatic",
     "group": "draw-casual",
-    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "fen": "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1",
     "expect": {
       "result": "1/2-1/2"
     },
-    "source": "R-021 A5b-1/ADR-003: ván thường (casual), thế cờ lặp lại đúng 3 lần (sau 8 nước đảo Vua qua lại) -> TỰ ĐỘNG hòa ngay, không cần claim (khác DrawPolicy fide).",
+    "source": "R-021 A5b-1/ADR-003 (sửa theo CHANGES_REQUESTED của Khoa trên #74: thêm Xe mỗi bên để thế cờ KHÔNG còn là thế chết Điều 5.2.2, tránh nhầm với test lặp thế): ván thường (casual), thế cờ lặp lại đúng 3 lần (sau 8 nước đảo Vua qua lại) -> TỰ ĐỘNG hòa ngay, không cần claim (khác DrawPolicy fide). Đã xác nhận bằng chess.js: isInsufficientMaterial=false ở mọi bước.",
     "moves": ["e1d1", "e8d8", "d1e1", "d8e8", "e1d1", "e8d8", "d1e1", "d8e8"]
   },
   {
     "id": "dc-2fold-not-yet-draw",
     "group": "draw-casual",
-    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "fen": "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1",
     "expect": {
       "result": "*"
     },
-    "source": "R-021 A5b-1: ván thường, thế cờ mới lặp lại 2 lần (sau 4 nước) -> chưa tự động hòa (cần đúng 3 lần).",
+    "source": "R-021 A5b-1 (sửa theo CHANGES_REQUESTED của Khoa trên #74: thêm Xe mỗi bên để thế cờ KHÔNG còn là thế chết Điều 5.2.2 -- nếu không, DrawPolicy sau khi gộp Điều 5.2.2 sẽ trả isDraw=true sai cho ca này): ván thường, thế cờ mới lặp lại 2 lần (sau 4 nước) -> chưa tự động hòa (cần đúng 3 lần). Đã xác nhận bằng chess.js: isInsufficientMaterial=false.",
     "moves": ["e1d1", "e8d8", "d1e1", "d8e8"]
   },
   {
     "id": "dc-50move-automatic",
     "group": "draw-casual",
-    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 98 50",
+    "fen": "r3k3/8/8/8/8/8/8/R3K3 w - - 98 50",
     "expect": {
       "result": "1/2-1/2"
     },
-    "source": "R-021 A5b-1/ADR-003: ván thường, đồng hồ nửa nước xuất phát 98, thêm 2 nước Vua (không ăn quân, không đẩy Tốt) -> đạt 100 -> TỰ ĐỘNG hòa (khác fide chỉ claim được ở mốc này).",
+    "source": "R-021 A5b-1/ADR-003 (sửa theo CHANGES_REQUESTED của Khoa trên #74: thêm Xe mỗi bên để thế cờ KHÔNG còn là thế chết Điều 5.2.2): ván thường, đồng hồ nửa nước xuất phát 98, thêm 2 nước Vua (không ăn quân, không đẩy Tốt) -> đạt 100 -> TỰ ĐỘNG hòa (khác fide chỉ claim được ở mốc này). Đã xác nhận bằng chess.js: isInsufficientMaterial=false, clock cuối=100.",
     "moves": ["e1d1", "e8d8"]
   },
   {
     "id": "dc-49move-not-yet-draw",
     "group": "draw-casual",
-    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 98 50",
+    "fen": "r3k3/8/8/8/8/8/8/R3K3 w - - 98 50",
     "expect": {
       "result": "*"
     },
-    "source": "R-021 A5b-1: ván thường, đồng hồ nửa nước mới đạt 99 (còn thiếu 1 nước mới tới 100) -> chưa tự động hòa.",
+    "source": "R-021 A5b-1 (sửa theo CHANGES_REQUESTED của Khoa trên #74: thêm Xe mỗi bên để thế cờ KHÔNG còn là thế chết Điều 5.2.2): ván thường, đồng hồ nửa nước mới đạt 99 (còn thiếu 1 nước mới tới 100) -> chưa tự động hòa. Đã xác nhận bằng chess.js: isInsufficientMaterial=false, clock cuối=99.",
     "moves": ["e1d1"]
   },
   {
@@ -52,11 +52,11 @@
   {
     "id": "dc-repetition-by-position-not-move-order",
     "group": "draw-casual",
-    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "fen": "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1",
     "expect": {
       "result": "1/2-1/2"
     },
-    "source": "R-021 A5b-1: thế xuất phát được lặp lại đúng 3 lần qua 2 đường đi KHÁC NHAU (vòng 1 qua d1/d8, vòng 2 qua f1/f8) -- đếm lặp theo THẾ CỜ (4 trường đầu FEN), không theo chuỗi nước đi -> tự động hòa.",
+    "source": "R-021 A5b-1 (sửa theo CHANGES_REQUESTED của Khoa trên #74: thêm Xe mỗi bên để thế cờ KHÔNG còn là thế chết Điều 5.2.2): thế xuất phát được lặp lại đúng 3 lần qua 2 đường đi KHÁC NHAU (vòng 1 qua d1/d8, vòng 2 qua f1/f8) -- đếm lặp theo THẾ CỜ (4 trường đầu FEN), không theo chuỗi nước đi -> tự động hòa. Đã xác nhận bằng chess.js: isInsufficientMaterial=false.",
     "moves": ["e1d1", "e8d8", "d1e1", "d8e8", "e1f1", "e8f8", "f1e1", "f8e8"]
   }
 ]

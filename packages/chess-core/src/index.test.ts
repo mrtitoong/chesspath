@@ -143,8 +143,12 @@ describe("isSquareAttacked", () => {
 
 describe("evaluateDrawPolicy", () => {
   it("accepts a plain (fen, moves) pair", () => {
+    // Rooks added (CHANGES_REQUESTED on #74): bare K-vs-K is now an
+    // automatic Article 5.2.2 dead-position draw (see below), which would
+    // make this smoke test's isDraw:false expectation wrong for an
+    // unrelated reason.
     const state = evaluateDrawPolicy(
-      { fen: "4k3/8/8/8/8/8/8/4K3 w - - 0 1", moves: [] },
+      { fen: "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1", moves: [] },
       "casual",
     );
     expect(state).toEqual({
@@ -172,7 +176,10 @@ describe("evaluateDrawPolicy", () => {
       "d1e1",
       "d8e8",
     ];
-    let current = mustCreate("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+    // Rooks added (CHANGES_REQUESTED on #74): bare K-vs-K is now an
+    // automatic Article 5.2.2 dead-position draw, which would force
+    // isDraw:true under fide too and defeat the point of this test.
+    let current = mustCreate("r3k3/8/8/8/8/8/8/R3K3 w - - 0 1");
     for (const uci of shuffle) {
       const result = applyUci(current, uci);
       if (!result.ok) throw new Error(`unexpected illegal move: ${uci}`);
@@ -182,6 +189,74 @@ describe("evaluateDrawPolicy", () => {
     expect(evaluateDrawPolicy(current, "casual").isDraw).toBe(true);
     expect(evaluateDrawPolicy(current, "fide").canClaimDraw).toBe(true);
     expect(evaluateDrawPolicy(current, "fide").isDraw).toBe(false);
+  });
+
+  // Khoa review on #74 (blocker): these five pin down the exact fide
+  // thresholds (5-fold / 75-move i.e. 150 half-moves) so a future change to
+  // the 3/5 or 100/150 constants in evaluateDrawPolicy fails a test instead
+  // of silently shipping. Every FEN/move sequence below was replayed
+  // through chess.js directly to confirm the resulting repetitionCount /
+  // halfmoveClock / isCheckmate before being hardcoded as an expectation.
+  const ROOK_KINGS_FEN = "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1";
+  const shuffleRoundTrips = (n: number) =>
+    Array.from({ length: n }, () => ["e1d1", "e8d8", "d1e1", "d8e8"]).flat();
+
+  it("(a) fide: 4-fold repetition is claimable but not yet an automatic draw", () => {
+    const state = evaluateDrawPolicy(
+      { fen: ROOK_KINGS_FEN, moves: shuffleRoundTrips(3) },
+      "fide",
+    );
+    expect(state.repetitionCount).toBe(4);
+    expect(state.isDraw).toBe(false);
+    expect(state.canClaimDraw).toBe(true);
+  });
+
+  it("(b) fide: 5-fold repetition is an automatic draw", () => {
+    const state = evaluateDrawPolicy(
+      { fen: ROOK_KINGS_FEN, moves: shuffleRoundTrips(4) },
+      "fide",
+    );
+    expect(state.repetitionCount).toBe(5);
+    expect(state.isDraw).toBe(true);
+  });
+
+  it("(c) fide: halfmove clock reaching 100 is claimable but not yet an automatic draw", () => {
+    const before = evaluateDrawPolicy(
+      { fen: "r3k3/8/8/8/8/8/8/R3K3 w - - 99 50", moves: [] },
+      "fide",
+    );
+    expect(before.halfmoveClock).toBe(99);
+    expect(before.canClaimDraw).toBe(false);
+
+    const at = evaluateDrawPolicy(
+      { fen: "r3k3/8/8/8/8/8/8/R3K3 w - - 99 50", moves: ["e1d1"] },
+      "fide",
+    );
+    expect(at.halfmoveClock).toBe(100);
+    expect(at.canClaimDraw).toBe(true);
+    expect(at.isDraw).toBe(false);
+  });
+
+  it("(d) fide: halfmove clock reaching 150 is an automatic draw", () => {
+    const state = evaluateDrawPolicy(
+      { fen: "r3k3/8/8/8/8/8/8/R3K3 w - - 149 50", moves: ["e1d1"] },
+      "fide",
+    );
+    expect(state.halfmoveClock).toBe(150);
+    expect(state.isDraw).toBe(true);
+  });
+
+  it("(e) fide: checkmate delivered exactly at halfmove 150 is not counted as a draw", () => {
+    const state = evaluateDrawPolicy(
+      {
+        fen: "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 149 90",
+        moves: ["d1d8"],
+      },
+      "fide",
+    );
+    expect(state.halfmoveClock).toBe(150);
+    expect(state.isDraw).toBe(false);
+    expect(state.canClaimDraw).toBe(false);
   });
 });
 
