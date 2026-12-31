@@ -20,6 +20,7 @@ const FIXTURE_FILES: Record<RuleGroup, string> = {
   "dead-position": "dead-position.json",
   "article-6-9": "article-6-9.json",
   "draw-tournament": "draw-tournament.json",
+  "draw-casual": "draw-casual.json",
 };
 
 export function loadRuleCases(group: RuleGroup): RuleCase[] {

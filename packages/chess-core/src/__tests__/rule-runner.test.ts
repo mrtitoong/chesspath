@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildChess,
   computeStatus,
+  evaluateDrawPolicy,
   evaluateTimeoutResult,
   evaluateTournamentDraw,
 } from "../rules";
@@ -171,8 +172,34 @@ describe("rule-case runner - draw-tournament", () => {
   }
 });
 
+describe("rule-case runner - draw-casual", () => {
+  for (const ruleCase of loadRuleCases("draw-casual")) {
+    it(ruleCase.id, () => {
+      const state = evaluateDrawPolicy(
+        ruleCase.fen,
+        ruleCase.moves ?? [],
+        "casual",
+      );
+      const expected = ruleCase.expect.result;
+      if (expected === "1/2-1/2") {
+        expect(state.isDraw).toBe(true);
+      } else if (expected === "*") {
+        expect(state.isDraw).toBe(false);
+      } else if (expected === "1-0" || expected === "0-1") {
+        // Checkmate overrides the draw threshold (FIDE 9.6.2 principle):
+        // DrawPolicy must report isDraw=false, and the decisive winner
+        // comes from the underlying chess engine, not from DrawPolicy.
+        expect(state.isDraw).toBe(false);
+        const chess = buildChess(ruleCase);
+        expect(chess.isCheckmate()).toBe(true);
+        expect(chess.turn() === "w" ? "0-1" : "1-0").toBe(expected);
+      }
+    });
+  }
+});
+
 describe("rule-case runner - coverage", () => {
-  it("covers all 164 rule cases (106 from Ha's PR6 + 58 from A5a: castling/en-passant/promotion)", () => {
+  it("covers all 170 rule cases (106 from Ha's PR6 + 58 from A5a: castling/en-passant/promotion + 6 from A5b-1: draw-casual)", () => {
     const groups = [
       "legal-moves",
       "castling",
@@ -183,9 +210,10 @@ describe("rule-case runner - coverage", () => {
       "dead-position",
       "article-6-9",
       "draw-tournament",
+      "draw-casual",
     ] as const;
     const total = groups.reduce((sum, g) => sum + loadRuleCases(g).length, 0);
-    expect(total).toBe(164);
+    expect(total).toBe(170);
     expect(KNOWN_GAP_IDS.size).toBe(3);
     expect(Object.keys(FIXTURE_BUG_IDS).length).toBe(0);
   });
