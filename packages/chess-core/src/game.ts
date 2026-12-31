@@ -1,5 +1,14 @@
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
-import { computeStatus, uciToMove, type RuleStatus } from "./rules";
+import {
+  computeStatus,
+  evaluateDrawPolicy as evaluateDrawPolicyCore,
+  uciToMove,
+  type DrawPolicyKind,
+  type DrawPolicyResult,
+  type RuleStatus,
+} from "./rules";
+
+export type { DrawPolicyKind, DrawPolicyResult };
 
 // Thin, import-pure wrapper around chess.js (TDD §3): this is the public
 // surface the web client and lesson-engine should depend on instead of
@@ -14,17 +23,38 @@ import { computeStatus, uciToMove, type RuleStatus } from "./rules";
 // new Game(new Chess(...)) to bypass createGame's FEN validation). index.ts
 // exports only `type Game`, not the class value, so outside the package a
 // Game can only come from createGame/applyUci.
-const chessOf = new WeakMap<Game, Chess>();
+//
+// applyUci (below) re-derives its clone from `chess.fen()` on every call, so
+// chess.js's own in-instance move history never accumulates across separate
+// applyUci calls. `initialFen` + `moves` are carried forward here instead,
+// independent of chess.js's internals, so repetition/draw-policy checks
+// spanning several applyUci calls (not just one big replay) still see the
+// full history (R-021 A5b-1, v1.4.1).
+interface GameState {
+  chess: Chess;
+  initialFen: string;
+  moves: string[];
+}
+
+const stateOf = new WeakMap<Game, GameState>();
+
+function stateOfGame(game: Game): GameState {
+  const state = stateOf.get(game);
+  if (!state) throw new Error("Game: missing internal chess.js instance");
+  return state;
+}
 
 function rawChess(game: Game): Chess {
-  const chess = chessOf.get(game);
-  if (!chess) throw new Error("Game: missing internal chess.js instance");
-  return chess;
+  return stateOfGame(game).chess;
 }
 
 export class Game {
-  constructor(chess: Chess) {
-    chessOf.set(this, chess);
+  constructor(
+    chess: Chess,
+    initialFen: string = chess.fen(),
+    moves: string[] = [],
+  ) {
+    stateOf.set(this, { chess, initialFen, moves });
   }
 
   get fen(): string {
@@ -33,6 +63,12 @@ export class Game {
 
   get turn(): Color {
     return rawChess(this).turn();
+  }
+
+  // UCI moves applied since this Game's initial position (see GameState
+  // comment above) -- not chess.js's own history, which applyUci resets.
+  get moves(): readonly string[] {
+    return stateOfGame(this).moves;
   }
 }
 
@@ -136,10 +172,14 @@ export function applyUci(game: Game, uci: string): ApplyUciResult {
     }
   }
 
+  const state = stateOfGame(game);
   const clone = new Chess(chess.fen());
   try {
     clone.move(move);
-    return { ok: true, game: new Game(clone) };
+    return {
+      ok: true,
+      game: new Game(clone, state.initialFen, [...state.moves, uci]),
+    };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     return { ok: false, error: { kind: "invalid-move", uci, reason } };
@@ -156,4 +196,21 @@ export function isSquareAttacked(
   byColor: Color,
 ): boolean {
   return rawChess(game).isAttacked(square, byColor);
+}
+
+// Accepts a plain (fen, moves) pair or a live Game -- never a RuleCase (see
+// F3): RuleCase is a fixture-runner/test concern, not a production-API one.
+// The Game branch replays from the Game's own carried-forward initialFen +
+// moves (not chess.js's internal history, which applyUci resets on every
+// call), so repetition reached across several separate applyUci calls is
+// still detected correctly.
+export function evaluateDrawPolicy(
+  input: { fen: string; moves: readonly string[] } | Game,
+  policy: DrawPolicyKind,
+): DrawPolicyResult {
+  if (input instanceof Game) {
+    const state = stateOfGame(input);
+    return evaluateDrawPolicyCore(state.initialFen, state.moves, policy);
+  }
+  return evaluateDrawPolicyCore(input.fen, input.moves, policy);
 }

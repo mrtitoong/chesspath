@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dc-3fold-automatic",
+    "group": "draw-casual",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "R-021 A5b-1/ADR-003: ván thường (casual), thế cờ lặp lại đúng 3 lần (sau 8 nước đảo Vua qua lại) -> TỰ ĐỘNG hòa ngay, không cần claim (khác DrawPolicy fide).",
+    "moves": ["e1d1", "e8d8", "d1e1", "d8e8", "e1d1", "e8d8", "d1e1", "d8e8"]
+  },
+  {
+    "id": "dc-2fold-not-yet-draw",
+    "group": "draw-casual",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "result": "*"
+    },
+    "source": "R-021 A5b-1: ván thường, thế cờ mới lặp lại 2 lần (sau 4 nước) -> chưa tự động hòa (cần đúng 3 lần).",
+    "moves": ["e1d1", "e8d8", "d1e1", "d8e8"]
+  },
+  {
+    "id": "dc-50move-automatic",
+    "group": "draw-casual",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 98 50",
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "R-021 A5b-1/ADR-003: ván thường, đồng hồ nửa nước xuất phát 98, thêm 2 nước Vua (không ăn quân, không đẩy Tốt) -> đạt 100 -> TỰ ĐỘNG hòa (khác fide chỉ claim được ở mốc này).",
+    "moves": ["e1d1", "e8d8"]
+  },
+  {
+    "id": "dc-49move-not-yet-draw",
+    "group": "draw-casual",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 98 50",
+    "expect": {
+      "result": "*"
+    },
+    "source": "R-021 A5b-1: ván thường, đồng hồ nửa nước mới đạt 99 (còn thiếu 1 nước mới tới 100) -> chưa tự động hòa.",
+    "moves": ["e1d1"]
+  },
+  {
+    "id": "dc-checkmate-overrides-50move",
+    "group": "draw-casual",
+    "fen": "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 99 60",
+    "expect": {
+      "result": "1-0"
+    },
+    "source": "R-021 A5b-1 v1.4/FIDE 9.6.2 (áp dụng cùng nguyên tắc cho ván thường): đồng hồ nửa nước = 99, nước thứ 100 (Xe d1-d8) chiếu bí ngay -- ván kết thúc THẮNG cho bên chiếu bí theo Điều 5.1.1, KHÔNG hòa 50 nước dù đồng hồ đúng lúc chạm mốc 100.",
+    "moves": ["d1d8"]
+  },
+  {
+    "id": "dc-repetition-by-position-not-move-order",
+    "group": "draw-casual",
+    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+    "expect": {
+      "result": "1/2-1/2"
+    },
+    "source": "R-021 A5b-1: thế xuất phát được lặp lại đúng 3 lần qua 2 đường đi KHÁC NHAU (vòng 1 qua d1/d8, vòng 2 qua f1/f8) -- đếm lặp theo THẾ CỜ (4 trường đầu FEN), không theo chuỗi nước đi -> tự động hòa.",
+    "moves": ["e1d1", "e8d8", "d1e1", "d8e8", "e1f1", "e8f8", "f1e1", "f8e8"]
+  }
+]

@@ -6,6 +6,7 @@ import * as chessCore from "./index";
 import {
   applyUci,
   createGame,
+  evaluateDrawPolicy,
   isSquareAttacked,
   legalMoves,
   status,
@@ -137,6 +138,50 @@ describe("isSquareAttacked", () => {
     const game = mustCreate(START_FEN);
     expect(isSquareAttacked(game, "e4", "w")).toBe(false);
     expect(isSquareAttacked(game, "a6", "b")).toBe(true);
+  });
+});
+
+describe("evaluateDrawPolicy", () => {
+  it("accepts a plain (fen, moves) pair", () => {
+    const state = evaluateDrawPolicy(
+      { fen: "4k3/8/8/8/8/8/8/4K3 w - - 0 1", moves: [] },
+      "casual",
+    );
+    expect(state).toEqual({
+      repetitionCount: 1,
+      halfmoveClock: 0,
+      canClaimDraw: false,
+      isDraw: false,
+    });
+  });
+
+  // R-021 A5b-1 v1.4.1: applyUci rebuilds its Chess clone from a FEN string
+  // on every call, so chess.js's own move history can never accumulate --
+  // Game must carry its own history forward instead, independent of that,
+  // so a 3-fold repetition reached via several SEPARATE applyUci calls (not
+  // one big batch of .moves()) is still detected correctly when evaluating
+  // the resulting Game directly.
+  it("detects 3-fold repetition reached via separate applyUci calls, given a Game", () => {
+    const shuffle = [
+      "e1d1",
+      "e8d8",
+      "d1e1",
+      "d8e8",
+      "e1d1",
+      "e8d8",
+      "d1e1",
+      "d8e8",
+    ];
+    let current = mustCreate("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+    for (const uci of shuffle) {
+      const result = applyUci(current, uci);
+      if (!result.ok) throw new Error(`unexpected illegal move: ${uci}`);
+      current = result.game;
+    }
+
+    expect(evaluateDrawPolicy(current, "casual").isDraw).toBe(true);
+    expect(evaluateDrawPolicy(current, "fide").canClaimDraw).toBe(true);
+    expect(evaluateDrawPolicy(current, "fide").isDraw).toBe(false);
   });
 });
 

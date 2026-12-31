@@ -4,6 +4,7 @@ export {
   applyUci,
   status,
   isSquareAttacked,
+  evaluateDrawPolicy,
 } from "./game";
 export type {
   Game,
@@ -12,5 +13,7 @@ export type {
   CreateGameResult,
   ApplyUciResult,
   LegalMove,
+  DrawPolicyKind,
+  DrawPolicyResult,
 } from "./game";
 export type { RuleStatus } from "./rules";

@@ -13,7 +13,8 @@ export type RuleGroup =
   | "checkmate"
   | "dead-position"
   | "article-6-9"
-  | "draw-tournament";
+  | "draw-tournament"
+  | "draw-casual";
 
 export type RuleStatus =
   "check" | "checkmate" | "stalemate" | "dead-position" | "normal";
@@ -198,5 +199,74 @@ export function evaluateTournamentDraw(
     halfmoveClock: clock,
     canClaimDraw: repetitionCount >= 3 || clock >= 100,
     automaticDraw: repetitionCount >= 5 || clock >= 150,
+  };
+}
+
+// A4/R-021 "DrawPolicy": casual auto-draws at 3-fold repetition / 50 moves;
+// fide only makes those claimable (canClaimDraw) and auto-draws at 5-fold /
+// 75 moves instead (same thresholds as evaluateTournamentDraw above, kept
+// separate per F3 -- that function's RuleCase-typed signature is deferred
+// tech debt, not something this new code should inherit).
+export type DrawPolicyKind = "casual" | "fide";
+
+export interface DrawPolicyResult {
+  repetitionCount: number;
+  halfmoveClock: number;
+  canClaimDraw: boolean;
+  isDraw: boolean;
+}
+
+// Signature is (fen, moves) by design (see F3) -- never RuleCase. The
+// Game-accepting overload lives in game.ts, which can import this and the
+// Game type together without the circular import rules.ts<->game.ts would
+// otherwise require.
+export function evaluateDrawPolicy(
+  fen: string,
+  moves: readonly string[],
+  policy: DrawPolicyKind,
+): DrawPolicyResult {
+  const chess = new Chess(fen);
+  const counts = new Map<string, number>();
+  const bump = () => {
+    const key = positionKey(chess);
+    const next = (counts.get(key) ?? 0) + 1;
+    counts.set(key, next);
+    return next;
+  };
+
+  let repetitionCount = bump();
+  for (const uci of moves) {
+    chess.move(uciToMove(uci));
+    repetitionCount = bump();
+  }
+
+  const clock = halfmoveClock(chess);
+
+  // FIDE 9.6.2 / Article 5.1.1: checkmate on the triggering move always
+  // ends the game outright, taking precedence over whatever
+  // repetition/move-count threshold that same move happened to also cross.
+  if (chess.isCheckmate()) {
+    return {
+      repetitionCount,
+      halfmoveClock: clock,
+      canClaimDraw: false,
+      isDraw: false,
+    };
+  }
+
+  if (policy === "casual") {
+    return {
+      repetitionCount,
+      halfmoveClock: clock,
+      canClaimDraw: false,
+      isDraw: repetitionCount >= 3 || clock >= 100,
+    };
+  }
+
+  return {
+    repetitionCount,
+    halfmoveClock: clock,
+    canClaimDraw: repetitionCount >= 3 || clock >= 100,
+    isDraw: repetitionCount >= 5 || clock >= 150,
   };
 }
